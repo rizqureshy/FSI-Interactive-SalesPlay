@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FSI Playbook - Building scalable hybrid infrastructure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../css/play-main.css">
+<!-- DL-CSS -->
+<link rel="stylesheet" href="../css/play-components.css">
+<!-- /DL-CSS -->
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="logo"><!-- Generator: Adobe Illustrator 28.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 855.18 470.45" style="enable-background:new 0 0 855.18 470.45;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#FFFFFF;}
+</style>
+<polygon class="st0" points="360.02,0 288.02,25.08 288.02,402.81 240.02,386.11 240.02,41.88 96.02,92.17 96.02,335.82 
+	48.04,319.05 48.04,108.9 0,125.7 0,353.16 144.01,403.42 144.01,126.23 192.04,109.49 192.04,420.19 336.04,470.45 336.04,59.19 
+	360.02,50.82 384.01,59.19 384.01,470.45 528.07,420.19 528.07,109.49 576,126.23 576,403.42 720,353.16 720,125.7 671.99,108.9 
+	671.99,319.05 624.04,335.82 624.04,92.17 480.01,41.88 480.01,386.11 431.98,402.81 431.98,25.08 "/>
+<path class="st0" d="M811.93,337.24c24.12,0,43.24-19.94,43.24-43.49v-0.28c0-23.61-18.9-43.27-43.24-43.27
+	c-24.11,0-43.23,19.92-43.23,43.55v0.21C768.7,317.57,787.57,337.24,811.93,337.24 M811.93,332.49c-21.85,0-38.25-17.37-38.25-38.52
+	v-0.21c0-21.14,16.62-38.78,38.25-38.78c21.86,0,38.26,17.37,38.26,38.5v0.28C850.19,314.83,833.55,332.49,811.93,332.49
+	 M794.04,315.34h10.92v-14.15h6.97l9.71,14.15h13.17l-11.44-16.14c5.98-2,9.95-6.69,9.95-13.89c0-10.18-7.73-14.95-18.15-14.95
+	h-21.12V315.34z M804.96,292.24v-12.43h9.46c4.69,0,7.72,2.26,7.72,6.2c0,3.74-2.74,6.23-7.72,6.23H804.96z"/>
+</svg>
+</span>
+    <div class="titles">
+      <div class="play-kicker">GVA FSI Knowledge Spine</div>
+      <h1>Playbook 2 - Building scalable hybrid infrastructure</h1>
+    </div>
+  </div>
+  <div class="header-actions"><a class="ghost-btn" href="../index.html" id="backToHub">&#8592; FSI playbook hub</a><button type="button" class="ghost-btn" id="dlFullDeck">&#11015;&#65039; Download this playbook (.pptx)</button></div>
+</header>
+
+<nav class="section-nav ribbon-nav">
+  <div class="nav-inner ribbon-inner" id="navInner">
+    <div class="ribbon-home">
+        <button type="button" class="ribbon-pill ribbon-pill-home nav-pill active" data-tab="overview">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="rp-label">Overview</span>
+        </button>
+    </div>
+    <button type="button" class="ribbon-arrow ribbon-arrow-left" id="ribbonArrowL" aria-label="Scroll navigation left">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
+    </button>
+    <div class="ribbon-scroll" id="ribbonScroll">
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="personas">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M2 20c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5"/></svg></span>
+          <span class="rp-label">Persona maps & progression</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-customer nav-pill" data-tab="l1">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+          <span class="rp-label">Pitch deck template</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-customer nav-pill" data-tab="customers">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><polyline points="6 20 9 16 12 18 15 16 18 20"/></svg></span>
+          <span class="rp-label">Customer references</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="customization">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          <span class="rp-label">Customization</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="objections">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3.5-6.6L21 4l-1 4"/><path d="M9 11h.01"/><path d="M12 11h.01"/><path d="M15 11h.01"/></svg></span>
+          <span class="rp-label">Objection handling</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="competitive">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+          <span class="rp-label">Competitive positioning</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-customer nav-pill" data-tab="l2">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg></span>
+          <span class="rp-label">Leave-behind</span>
+        </button>
+    </div>
+    <button type="button" class="ribbon-arrow ribbon-arrow-right" id="ribbonArrowR" aria-label="Scroll navigation right">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+    <div class="ribbon-legend" aria-hidden="true">
+      <span class="rl-item rl-customer">Customer-facing</span>
+      <span class="rl-item rl-seller">Seller-facing</span>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="tab active" id="tab-overview">
+
+    <!-- WHAT IS THIS PLAYBOOK -->
+    <div class="overview-hero what-is-hero">
+      <h2>What is this playbook?</h2>
+      <p>This is a vertical-specific FSI playbook for <strong>value-based selling, focused on building scalable hybrid infrastructure</strong>. It is built for banking, capital markets, payments and fintech teams whose business depends on hybrid / multi-cloud infrastructure across private environments, public clouds, data centers and critical operating hubs - for latency-sensitive financial services such as payments, trading, risk scoring and embedded finance.</p>
+      <p>It moves the conversation away from capacity and technical-architecture diagrams toward a storyline grounded in <strong>workload placement, cloud-to-cloud data mobility, distributed AI, sovereignty and ecosystem connectivity</strong>. It equips sellers with business-value narratives, objection handling, competitive positioning and sub-segment-specific use cases tied to measurable operational and financial outcomes. It includes quick-start materials (play-at-a-glance, when to use this play), customer-facing materials (pitch deck, take-away leave-behind, customer references), and enablement materials (persona map, targeted questions and exit criteria for each level of conversation).</p>
+    </div>
+
+    <!-- SOLUTIONS TO POSITION -->
+    <div class="sol-wrap">
+      <div class="sol-wrap-label">Solutions to position</div>
+      <div class="sol-boxes">
+        <div class="sol-box"><span class="sol-num">1</span><span class="sol-text">AI-ready private data connection to Cloud</span></div>
+        <div class="sol-box"><span class="sol-num">2</span><span class="sol-text">Optimized workload placement</span></div>
+        <div class="sol-box"><span class="sol-num">3</span><span class="sol-text">Distributed cloud security</span></div>
+      </div>
+    </div>
+
+    <!-- SALES PLAY PROGRESSION -->
+    <div class="prog-wrap">
+      <div class="prog-head-row">
+        <h2>Sales play progression</h2>
+        <span class="prog-sub">How a hybrid infrastructure deal advances from first meeting to technical workshop - who to engage, what to land, and what to capture at each level.</span>
+      </div>
+      <div class="prog-grid">
+      <div class="prog-card prog-l1">
+        <div class="prog-head">
+          <span class="prog-tag">L1</span>
+          <span class="prog-titles">
+            <span class="prog-name">Discovery</span>
+            <span class="prog-theme">Value identification</span>
+          </span>
+        </div>
+        <div class="prog-objective">
+          <h4 class="prog-sec-h">Objective</h4>
+          <p class="prog-oneliner">We understand hybrid is now the default architecture - but it is creating new pressure across cost, performance, control and security.</p>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">Typical personas</h4>
+          <div class="prog-personas">
+          <span class="prog-chip">Head of Cloud</span>
+          <span class="prog-chip">Head of Infrastructure</span>
+          <span class="prog-chip">Head of Networking</span>
+          </div>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">What to achieve</h4>
+          <ul class="prog-bullets">
+          <li>Hold the first discovery conversation and confirm there is a meaningful hybrid / multi-cloud modernization opportunity.</li>
+          <li>Understand the customer's growth priorities and qualify where workload placement and connectivity create business value.</li>
+          <li>Set the stage for a value-based conversation and influence the next sessions.</li>
+          </ul>
+        </div>
+        <div class="prog-capture">
+          <h4 class="prog-sec-h">Information to capture</h4>
+          <ul class="prog-bullets">
+          <li>Top 2-3 hybrid / multi-cloud workloads or modernization initiatives.</li>
+          <li>Current cloud estate (key clouds, private environments, data centers, hubs) and the biggest blocker - cloud cost, egress, latency, security complexity, data movement, workload control or vendor lock-in.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prog-card prog-l2">
+        <div class="prog-head">
+          <span class="prog-tag">L2</span>
+          <span class="prog-titles">
+            <span class="prog-name">Strategy briefing</span>
+            <span class="prog-theme">Value quantification & workload discovery</span>
+          </span>
+        </div>
+        <div class="prog-objective">
+          <h4 class="prog-sec-h">Objective</h4>
+          <p class="prog-oneliner">We understand your constraints - your current cloud and network architecture may not scale as data moves across clouds, regions and private environments.</p>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">Typical personas</h4>
+          <div class="prog-personas">
+          <span class="prog-chip plus">All L1 personas</span>
+          <span class="prog-chip">CIO / CTO</span>
+          <span class="prog-chip">CISO / Security leader</span>
+          <span class="prog-chip">Finance / Procurement</span>
+          </div>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">What to achieve</h4>
+          <ul class="prog-bullets">
+          <li>Hold a CxO / LoB conversation to align on a hybrid infrastructure direction.</li>
+          <li>Identify overlapping opportunities across business units, platforms and workloads; prioritize and quantify impact.</li>
+          <li>Align on the target architecture direction and secure an L3 design workshop.</li>
+          </ul>
+        </div>
+        <div class="prog-capture">
+          <h4 class="prog-sec-h">Information to capture</h4>
+          <ul class="prog-bullets">
+          <li>Priority use case and regions for the L3 design.</li>
+          <li>Decision-makers' top business outcomes and guardrails - risk, compliance, sovereignty, security, latency.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prog-card prog-l3">
+        <div class="prog-head">
+          <span class="prog-tag">L3</span>
+          <span class="prog-titles">
+            <span class="prog-name">Technical workshop</span>
+            <span class="prog-theme">Value demonstration & workload solutioning</span>
+          </span>
+        </div>
+        <div class="prog-objective">
+          <h4 class="prog-sec-h">Objective</h4>
+          <p class="prog-oneliner">We can translate your hybrid requirements into a concrete architecture across cloud on-ramps, cloud-to-cloud routing, private infrastructure and distributed security.</p>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">Typical personas</h4>
+          <div class="prog-personas">
+          <span class="prog-chip">Cloud architects / platform engineering</span>
+          <span class="prog-chip">Infrastructure & network architects</span>
+          <span class="prog-chip">Security architects / engineers</span>
+          <span class="prog-chip">30+ participants (legal, finance, procurement)</span>
+          </div>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">What to achieve</h4>
+          <ul class="prog-bullets">
+          <li>Run a detailed technical infrastructure discussion with a large cross-functional group.</li>
+          <li>Validate solution fit, prove feasibility, and quantify the technical and economic impact.</li>
+          <li>Define next steps toward POC, RFP, or implementation.</li>
+          </ul>
+        </div>
+        <div class="prog-capture">
+          <h4 class="prog-sec-h">Information to capture</h4>
+          <ul class="prog-bullets">
+          <li>Detailed workload requirements by use case - latency, throughput, data gravity, security controls, compliance needs, cloud dependencies.</li>
+          <li>Preferred design option, agreed next step (POC / RFP), and owners on both sides.</li>
+          </ul>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- MEGA TOOLKIT GRID -->
+    <div class="toolkit-mega">
+
+      <button type="button" class="play-glance" data-go-anchor="overview-viewer">
+        <span class="pg-eyebrow">Start here</span>
+        <span class="pg-title">Play at a glance</span>
+        <span class="pg-desc">Pain points &middot; outcomes &middot; Equinix solutions &middot; differentiation.</span>
+        <span class="pg-cta">View slides &darr;</span>
+      </button>
+
+      <div class="tk-side customer-side">
+        <div class="tk-banner customer-banner">Customer-facing materials</div>
+        <div class="tk-tiles">
+
+          <button type="button" class="tk-tile" data-go="l1">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+            <span class="tk-tile-title">Pitch deck template</span>
+            <span class="tk-tile-desc">Open the customer conversation - outcomes, pitfalls, solutions, differentiation.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="l2">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg></span>
+            <span class="tk-tile-title">Take-away / Exec summary</span>
+            <span class="tk-tile-desc">Pre-read or post-meeting brief for CIO / CTO.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="customers">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><polyline points="6 20 9 16 12 18 15 16 18 20"/></svg></span>
+            <span class="tk-tile-title">Customer references</span>
+            <span class="tk-tile-desc">Peer hybrid modernization stories by sub-segment.</span>
+          </button>
+
+        </div>
+      </div>
+
+      <div class="tk-side seller-side">
+        <div class="tk-banner seller-banner">Seller-facing materials</div>
+        <div class="tk-tiles seller-tiles">
+
+          <button type="button" class="tk-tile" data-go="personas">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M2 20c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5"/></svg></span>
+            <span class="tk-tile-title">Persona maps &amp; progression</span>
+            <span class="tk-tile-desc">Who to engage at each level &middot; key messages to land.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="customization">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+            <span class="tk-tile-title">Customization &amp; enablement</span>
+            <span class="tk-tile-desc">Tailor the play by FSI sub-segment &middot; deal flow &middot; progression.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="competitive">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+            <span class="tk-tile-title">Competitive positioning</span>
+            <span class="tk-tile-desc">Battlecards vs. cloud-only, on-prem and other colo.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="objections">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3.5-6.6L21 4l-1 4"/><path d="M9 11h.01"/><path d="M12 11h.01"/><path d="M15 11h.01"/></svg></span>
+            <span class="tk-tile-title">Objection handling</span>
+            <span class="tk-tile-desc">Crisp responses to common hybrid pushbacks.</span>
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PLAY AT A GLANCE - SLIDE VIEWER -->
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="overview" data-dl-label="Play at a glance"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" id="overview-viewer" data-viewer="overview" data-range="7-8"></div>
+  </section>
+
+
+  <section class="tab" id="tab-l1">
+    <div class="sec-head">
+      <h2>Pitch deck template</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Persona: Head of Cloud / Infrastructure / Networking, CIO / CTO</span>
+        <span class="meta-pill">Customer-facing material</span>
+      </div>
+    </div>
+
+    <div class="info-card industry-picker-card">
+      <div class="industry-picker-row">
+        <label for="industrySelect" class="industry-picker-label">Choose the sub-segment</label>
+        <select id="industrySelect" class="industry-select">
+          <option value="banking" selected>Banking</option>
+          <option value="capmkts">Capital markets</option>
+          <option value="payments">Payments</option>
+          <option value="fintech">Fintechs / Digital natives</option>
+        </select>
+      </div>
+      <p class="industry-picker-help">The sub-segment-specific opening slides in the viewer below switch to the selected sub-segment (outcomes, infrastructure shift, common pitfalls); the rest of the hybrid storyline stays the same.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Objective</h3>
+      <ul class="bullet-list">
+        <li>Business outcomes / value levers that are top of mind for FSI peers building hybrid infrastructure.</li>
+        <li>Market trends, pain points and business risks, with real-life examples for each.</li>
+        <li>Equinix differentiation and solutions to position, with clear linkage to the customer's business outcomes.</li>
+        <li>Reference architecture (high-level).</li>
+        <li>Value delivered at previous deployments.</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>Four outcomes FSIs target from scalable hybrid infrastructure</h3>
+      <ul>
+        <li><strong>Cost optimization</strong> - reduce cloud, network and operating costs, including token and egress costs, by placing workloads where the unit economics are strongest.</li>
+        <li><strong>Scale AI with confidence</strong> - support production AI across governed cloud, private and edge environments while keeping sensitive data controlled.</li>
+        <li><strong>Improve performance globally</strong> - deliver low-latency experiences for fraud, payments, trading, servicing and decisioning across key markets.</li>
+        <li><strong>Strengthen resilience and compliance</strong> - maintain uptime, governance and sovereign control across hybrid estates (DORA, SEC, third-party risk).</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>Three Equinix solutions to build scalable hybrid infrastructure</h3>
+      <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-2);">Click any solution to jump to the matching slide in the viewer below.</p>
+      <div class="info-grid">
+        <button type="button" class="info-tile clickable" data-slide-jump="29"><div class="it-label">1 - AI-ready private data connection to Cloud</div><div class="it-value">Private, high-speed connectivity supporting cloud-to-cloud routing and mobility and access to cloud on-ramps - without public internet exposure.</div></button>
+        <button type="button" class="info-tile clickable" data-slide-jump="30"><div class="it-label">2 - Optimized workload placement</div><div class="it-value">Place workloads in the best environment based on latency, compliance and cost requirements across cloud and private infrastructure.</div></button>
+        <button type="button" class="info-tile clickable" data-slide-jump="31"><div class="it-label">3 - Distributed cloud security</div><div class="it-value">Virtualized security and network services deployed closer to clouds, workloads and users to simplify control across hybrid environments.</div></button>
+      </div>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="l1" data-dl-label="Pitch deck"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="l1" data-slides="14,15,16,17,27,28,29,30,31,32,33"></div>
+  </section>
+
+
+  <section class="tab" id="tab-l2">
+    <div class="sec-head">
+      <h2>Take-away messages / Exec summary</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Persona: CIO / CTO, Chief Risk Officer</span>
+        <span class="meta-pill">Exec brief / leave-behind</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Objective</h3>
+      <ul class="bullet-list">
+        <li>High-level synthesis of the discovery deck to share as a pre-read or post-meeting leave-behind.</li>
+        <li>Executive-level overview of market trends, pain points and value drivers for scalable hybrid infrastructure in FSI.</li>
+        <li>Equinix solutions to position, with linkage to the reference architecture.</li>
+        <li>Equinix differentiation and a clear call to action.</li>
+      </ul>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="l2" data-dl-label="Take-away messages"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="l2" data-range="35-38"></div>
+  </section>
+
+
+  <section class="tab" id="tab-personas">
+    <div class="sec-head">
+      <h2>Persona map &amp; sales play progression</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Seller-facing material</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Who to engage with and what to achieve in each conversation</h3>
+      <p style="margin: 0 0 8px; color: var(--ink-2);">Two slides that together set up the conversation strategy for a hybrid infrastructure deal:</p>
+      <ul class="bullet-list" style="margin-top: 6px;">
+        <li><strong>Persona map</strong> - the typical buying committee across L1 / L2 / L3 (Cloud, Infrastructure, Networking, Security, CIO / CTO, Finance / Procurement) and the objective for each level.</li>
+        <li><strong>Key messages &amp; information to capture</strong> - what to land and what to learn at each level to move the account from discovery to technical workshop.</li>
+      </ul>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="personas" data-dl-label="Persona map and progression"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="personas" data-range="10-11"></div>
+  </section>
+
+
+  <section class="tab" id="tab-customization">
+    <div class="sec-head">
+      <h2>Customization &amp; enablement</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Seller-facing material</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>How to run the hybrid motion - personas, triggers, and progression</h3>
+      <p style="margin: 0 0 8px; color: var(--ink-2);">Core materials to tailor the FSI sales play by sub-segment and guide conversations from initial outreach through the sales progression:</p>
+      <ul class="bullet-list" style="margin-top: 6px;">
+        <li><strong>Key personas &amp; deal flow</strong> - the typical deal flow for building scalable hybrid infrastructure and the personas that own each step.</li>
+        <li><strong>Sales play progression - L1</strong> - buying triggers to initiate an L1 (cloud / VMware renewals, AI to production, latency or resilience events), plus the knowledge-spine artefacts for the discussion.</li>
+        <li><strong>Sales play progression - L2 / L3</strong> - exploratory questions, exit criteria, and relevant artefacts for the strategy briefing and technical workshop.</li>
+        <li><strong>Digital natives vs. large established FSI</strong> - persona, buying triggers, message and use cases by sub-segment, with what to change in the pitch.</li>
+      </ul>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="customization" data-dl-label="Customization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="customization" data-range="45-49"></div>
+  </section>
+
+
+  <section class="tab" id="tab-customers">
+    <div class="sec-head">
+      <h2>Customer references</h2>
+      <div class="meta">
+        <span class="meta-pill">3 references available</span>
+        <span class="meta-pill hard">Use to anchor proof at L1 / L2 / L3</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Pick a reference to open the case study</h3>
+      <p style="margin: 0 0 14px; color: var(--ink-2); font-size: 13px;">Click a tile to view the customer story slide for hybrid infrastructure modernization.</p>
+      <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="customers" data-dl-label="Customer references"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="cust-ref-grid">
+        <div class="cust-ref-row-label fsi-label">FSI references</div>
+        <button type="button" class="cust-ref-tile" data-ref="banking">
+          <span class="cust-ref-title">Banking network modernization</span>
+          <span class="cust-ref-sub">Global bank - hybrid network modernization across cloud and colocation</span>
+          <span class="cust-ref-cta">View slide &rarr;</span>
+        </button>
+        <button type="button" class="cust-ref-tile" data-ref="payments">
+          <span class="cust-ref-title">Payments player network modernization</span>
+          <span class="cust-ref-sub">Payments player - 80% faster payment processing than the industry average</span>
+          <span class="cust-ref-cta">View slide &rarr;</span>
+        </button>
+        <button type="button" class="cust-ref-tile" data-ref="insurance">
+          <span class="cust-ref-title">Insurance multi-cloud modernization</span>
+          <span class="cust-ref-sub">EMEA insurer - multi-cloud modernization across 20+ locations, shifting CAPEX to OPEX</span>
+          <span class="cust-ref-cta">View slide &rarr;</span>
+        </button>
+        <div class="cust-ref-spacer" aria-hidden="true"></div>
+        <div class="cust-ref-spacer" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="tab" id="tab-objections">
+    <div class="sec-head">
+      <h2>Objection handling</h2>
+    </div>
+    <iframe class="inline-embed-frame" data-embed-inline="obj" title="Objection handling - interactive"></iframe>
+  </section>
+
+
+  <section class="tab" id="tab-competitive">
+    <div class="sec-head">
+      <h2>Competitive positioning</h2>
+    </div>
+    <iframe class="inline-embed-frame inline-embed-frame-tall" data-embed-inline="comp" title="Competitive battlecard - interactive"></iframe>
+  </section>
+
+</main>
+
+<!-- Zoom lightbox (click slide image to enlarge) -->
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <button class="lb-arrow lb-prev" id="lbPrev" type="button" aria-label="Previous slide">&lsaquo;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-arrow lb-next" id="lbNext" type="button" aria-label="Next slide">&rsaquo;</button>
+  <button class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+</div>
+
+<!-- Embedded slide data: WebP-encoded base64 data URIs keyed by slide number. -->
+<script type="application/json" id="slidesData">
+{
+ "7": "../assets/img/hybrid/slide-07.webp",
+ "8": "../assets/img/hybrid/slide-08.webp",
+ "10": "../assets/img/hybrid/slide-10.webp",
+ "11": "../assets/img/hybrid/slide-11.webp",
+ "14": "../assets/img/hybrid/slide-14.webp",
+ "15": "../assets/img/hybrid/slide-15.webp",
+ "16": "../assets/img/hybrid/slide-16.webp",
+ "17": "../assets/img/hybrid/slide-17.webp",
+ "18": "../assets/img/hybrid/slide-18.webp",
+ "19": "../assets/img/hybrid/slide-19.webp",
+ "20": "../assets/img/hybrid/slide-20.webp",
+ "21": "../assets/img/hybrid/slide-21.webp",
+ "22": "../assets/img/hybrid/slide-22.webp",
+ "23": "../assets/img/hybrid/slide-23.webp",
+ "24": "../assets/img/hybrid/slide-24.webp",
+ "25": "../assets/img/hybrid/slide-25.webp",
+ "26": "../assets/img/hybrid/slide-26.webp",
+ "27": "../assets/img/hybrid/slide-27.webp",
+ "28": "../assets/img/hybrid/slide-28.webp",
+ "29": "../assets/img/hybrid/slide-29.webp",
+ "30": "../assets/img/hybrid/slide-30.webp",
+ "31": "../assets/img/hybrid/slide-31.webp",
+ "32": "../assets/img/hybrid/slide-32.webp",
+ "33": "../assets/img/hybrid/slide-33.webp",
+ "35": "../assets/img/hybrid/slide-35.webp",
+ "36": "../assets/img/hybrid/slide-36.webp",
+ "37": "../assets/img/hybrid/slide-37.webp",
+ "38": "../assets/img/hybrid/slide-38.webp",
+ "41": "../assets/img/hybrid/slide-41.webp",
+ "42": "../assets/img/hybrid/slide-42.webp",
+ "43": "../assets/img/hybrid/slide-43.webp",
+ "45": "../assets/img/hybrid/slide-45.webp",
+ "46": "../assets/img/hybrid/slide-46.webp",
+ "47": "../assets/img/hybrid/slide-47.webp",
+ "48": "../assets/img/hybrid/slide-48.webp",
+ "49": "../assets/img/hybrid/slide-49.webp"
+}
+</script>
+
+<script src="../js/play/viewer-hybrid.js"></script>
+<script>
+window.TOOL_FILES = {
+ "comp": {
+  "src": "tools/hybrid-comp.html",
+  "embedSrc": "tools/hybrid-comp-embed.html",
+  "name": "Competitive battlecard"
+ },
+ "obj": {
+  "src": "tools/hybrid-obj.html",
+  "embedSrc": "tools/hybrid-obj-embed.html",
+  "name": "Objection handler"
+ }
+};
+</script>
+
+
+<!-- =============== Embedded-tool modal =============== -->
+<div class="tool-modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+  <div class="tool-modal-bar">
+    <div class="tm-title"><span id="tmTitle">Tool</span><span class="tm-sub" id="tmSub"></span></div>
+    <a class="tm-btn" id="tmOpenNew" href="#" target="_blank" rel="noopener">Open in new tab &rarr;</a>
+    <button class="tm-close" id="tmClose" type="button" aria-label="Close">&times;</button>
+  </div>
+  <div class="tool-modal-frame">
+    <iframe id="tmFrame" title="Embedded interactive tool"></iframe>
+  </div>
+</div>
+<!-- =============== Lightweight alert popup =============== -->
+<div class="alert-popup" id="alertPopup" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+  <div class="alert-popup-card">
+    <h3 id="alertTitle">Notice</h3>
+    <p id="alertBody"></p>
+    <button id="alertClose" type="button">OK</button>
+  </div>
+</div>
+<!-- =============== v6 customer reference popup =============== -->
+<div class="ref-popup" id="refPopup" role="dialog" aria-modal="true" aria-labelledby="refTitle">
+  <div class="ref-popup-card">
+    <div class="ref-popup-bar">
+      <h3 id="refTitle">Customer reference</h3>
+      <span class="ref-sub" id="refSub"></span>
+      <button class="ref-close" id="refClose" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="ref-popup-body">
+      <img class="ref-popup-img" id="refImg" alt="" />
+    </div>
+  </div>
+</div>
+
+
+
+<script src="../js/play/tool-modal.js"></script>
+
+
+<script src="../js/play/alerts.js"></script>
+
+
+<script src="../js/play/extras-hybrid.js"></script>
+
+<!-- DL-SCRIPTS -->
+
+<script src="../js/lib/jszip.min.js"></script>
+<script src="../js/lib/pptx-subset.js"></script>
+<script src="../js/play/download-hybrid.js"></script>
+<!-- /DL-SCRIPTS -->
+<script src="../js/play/back.js"></script></body>
+</html>

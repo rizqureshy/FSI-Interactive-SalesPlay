@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Equinix Ecosystem Value-Based Calculator</title>
+<style>
+  :root {
+    --brand-blue: #1F2F8C;
+    --brand-blue-deep: #0F1B6B;
+    --brand-purple: #5C2A8C;
+    --brand-purple-deep: #3B1B6B;
+    --brand-purple-soft: #F1ECF8;
+    --brand-magenta: #7C2BA8;
+    --brand-gradient: linear-gradient(135deg, #0F1B6B 0%, #2B2B97 35%, #4A2BA8 65%, #6B2A99 100%);
+    --brand-gradient-soft: linear-gradient(135deg, #ECEEF8 0%, #F1ECF8 100%);
+    --ink: #14132A;
+    --ink-2: #424158;
+    --ink-3: #75748A;
+    --line: #E5E6EE;
+    --line-2: #D2D3DE;
+    --bg: #F6F6FB;
+    --card: #FFFFFF;
+    --good: #2E7D5B;
+    --good-deep: #065F46;
+    --good-soft: #E6F3EC;
+    --soft-blue: #2563EB;
+    --soft-blue-deep: #1E40AF;
+    --soft-blue-soft: #EBF1FE;
+    --radius: 14px;
+    --radius-lg: 18px;
+    --shadow-sm: 0 1px 2px rgba(15,27,107,0.06), 0 1px 3px rgba(15,27,107,0.04);
+    --shadow-md: 0 4px 14px rgba(15,27,107,0.10);
+    --shadow-lg: 0 12px 32px rgba(15,27,107,0.16);
+    --transition: 0.18s ease;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============== Header ============== */
+  header.app-header {
+    background: var(--brand-gradient);
+    color: white;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  header.app-header::before {
+    content: '';
+    position: absolute;
+    right: -10%; top: -50%;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(255,90,200,0.18), transparent 60%);
+    pointer-events: none;
+  }
+  header.app-header > * { position: relative; z-index: 1; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-mark { display: grid; place-items: center; }
+  .logo-mark svg { height: 34px; width: auto; display: block; }
+  .logo-word {
+    color: white; font-weight: 800; font-size: 18px;
+    letter-spacing: 2px;
+    margin-right: 18px; padding-right: 18px;
+    border-right: 1px solid rgba(255,255,255,0.25);
+  }
+  .title-block h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.2px; }
+  .title-block p  { margin: 3px 0 0; font-size: 12px; opacity: 0.85; font-style: italic; }
+  .header-actions { display: flex; gap: 10px; }
+  .ghost-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+  .ghost-btn:hover { background: rgba(255,255,255,0.08); }
+
+  /* ============== Disclaimer bar ============== */
+  .disclaimer-bar {
+    background: #FFFDF5;
+    border-bottom: 1px solid #F0E6C8;
+  }
+  .disclaimer-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 9px 32px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .disclaimer-tag {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8A6D00;
+    background: #FCEFC4;
+    border: 1px solid #F0DC9A;
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .disclaimer-text {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    font-style: italic;
+  }
+  @media (max-width: 600px) {
+    .disclaimer-inner { padding: 9px 18px; }
+  }
+
+  /* ============== Progress ============== */
+  .progress-wrap {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 18px 32px;
+  }
+  .progress {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px;
+    border-bottom: 3px solid var(--line);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .step.active { border-bottom-color: var(--brand-purple); }
+  .step.done { border-bottom-color: var(--brand-blue); }
+  .step.skipped { opacity: 0.5; }
+  .step .num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--ink-2);
+    display: grid; place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: var(--transition);
+  }
+  .step.active .num { background: var(--brand-gradient); color: white; }
+  .step.done   .num { background: var(--brand-blue);    color: white; }
+  .step .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.2;
+  }
+  .step.active .label { color: var(--ink); }
+
+  /* ============== Layout ============== */
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 32px 140px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .screen-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.5px;
+  }
+  .screen-subtitle {
+    color: var(--ink-2);
+    font-size: 15px;
+    margin: 0 0 32px;
+    max-width: 800px;
+  }
+  .section-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink-3);
+    font-weight: 700;
+    margin: 28px 0 12px;
+  }
+  .section-title.brand { color: var(--brand-purple); }
+
+  /* ============== Solution cards ============== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .select-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+  .select-card:hover {
+    border-color: var(--brand-purple);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .select-card.selected {
+    border-color: var(--brand-purple);
+    background: var(--brand-purple-soft);
+    box-shadow: var(--shadow-md);
+  }
+  .select-card .sc-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-purple);
+    margin-bottom: 4px;
+  }
+  .select-card .sc-title { font-size: 15px; font-weight: 700; color: var(--ink); margin: 0; }
+  .select-card .sc-desc  { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; line-height: 1.45; }
+  .select-card .sc-check {
+    position: absolute; top: 14px; right: 14px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--line-2);
+    display: grid; place-items: center;
+    transition: var(--transition);
+  }
+  .select-card.selected .sc-check { background: var(--brand-purple); border-color: var(--brand-purple); }
+  .select-card.selected .sc-check::after {
+    content: '';
+    width: 6px; height: 11px;
+    border-right: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: rotate(45deg) translate(-1px, -2px);
+  }
+
+  /* ============== Region + currency picker (Sov ROI pattern) ============== */
+  .region-block { display: flex; flex-direction: column; gap: 14px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    appearance: none;
+    background: white;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+    min-width: 110px;
+    text-align: center;
+  }
+  .pill:hover { border-color: var(--ink-3); }
+  .pill.selected {
+    border-color: transparent;
+    background: var(--brand-gradient);
+    color: white;
+    box-shadow: 0 4px 12px rgba(75, 43, 168, 0.28);
+  }
+  .currency-tray {
+    background: linear-gradient(135deg, rgba(126, 27, 230, 0.06), rgba(48, 21, 159, 0.06));
+    border: 1px dashed rgba(126, 27, 230, 0.30);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: fadeSlide 0.18s ease-out;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .currency-tray-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--brand-purple);
+  }
+  .currency-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .currency-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-2);
+    transition: var(--transition);
+  }
+  .currency-pill:hover { border-color: var(--brand-purple); color: var(--brand-purple); }
+  .currency-pill.selected {
+    background: var(--brand-gradient);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 3px 10px rgba(75, 43, 168, 0.22);
+  }
+  .currency-pill .cp-symbol { font-weight: 700; font-size: 15px; }
+  .currency-pill .cp-code   { font-weight: 500; opacity: 0.85; }
+
+  /* ============== Input cards ============== */
+  .input-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .input-card + .input-card { margin-top: 14px; }
+  .input-card.slider-card { padding: 20px 22px; }
+  .input-card-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+  .input-card-label > span:first-of-type {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .input-card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .input-card-row .input-card { box-shadow: none; margin-top: 0; }
+  .input-card h3 { font-size: 15px; margin: 0 0 4px; font-weight: 700; }
+  .input-card .desc { color: var(--ink-3); font-size: 13px; margin: 0 0 14px; }
+  .input-card .helper {
+    color: var(--ink-3);
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  .archetype-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--brand-purple-soft);
+    color: var(--brand-purple);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .archetype-pill .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--brand-purple);
+  }
+
+  /* ============== Slider component (Sov ROI styling) ============== */
+  .slider-field { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .slider-field.compact { gap: 4px; }
+
+  .sf-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sf-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .sf-value-display {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--brand-purple-soft);
+    color: var(--brand-purple);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+    cursor: text;
+    border: 1px solid transparent;
+    transition: var(--transition);
+    font-variant-numeric: tabular-nums;
+  }
+  .sf-value-display:hover { background: white; border-color: var(--brand-purple); }
+  .sf-value-display.big { font-size: 22px; padding: 8px 18px; }
+  .sf-value-display input {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+    font-size: inherit;
+    font-family: inherit;
+    width: 150px;
+    text-align: center;
+    outline: none;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .sf-value-display .suffix {
+    font-size: 0.8em;
+    opacity: 0.7;
+    font-weight: 600;
+  }
+
+  .sf-row { position: relative; padding: 10px 0 4px; }
+  .sf-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+    height: 22px;
+  }
+  .sf-range:focus { outline: none; }
+  .sf-range::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(to right,
+      var(--brand-blue) 0%,
+      var(--brand-purple) var(--sf-fill, 50%),
+      var(--line) var(--sf-fill, 50%),
+      var(--line) 100%);
+    border-radius: 999px;
+  }
+  .sf-range::-moz-range-track {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+  }
+  .sf-range::-moz-range-progress {
+    height: 6px;
+    background: linear-gradient(to right, var(--brand-blue), var(--brand-purple));
+    border-radius: 999px;
+  }
+  .sf-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--brand-purple);
+    box-shadow: 0 2px 8px rgba(75, 43, 168, 0.30);
+    cursor: grab;
+    margin-top: -8px;
+    transition: transform 0.12s ease;
+  }
+  .sf-range::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+    box-shadow: 0 4px 14px rgba(75, 43, 168, 0.45);
+  }
+  .sf-range::-moz-range-thumb {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--brand-purple);
+    box-shadow: 0 2px 8px rgba(75, 43, 168, 0.30);
+    cursor: grab;
+  }
+  .sf-ticks {
+    position: relative;
+    height: 22px;
+    margin-top: 2px;
+    padding: 0 11px;
+  }
+  .sf-ticks .tick {
+    position: absolute;
+    transform: translateX(-50%);
+    top: 0;
+    font-size: 10.5px;
+    color: var(--ink-3);
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .sf-ticks .tick::before {
+    content: '';
+    display: block;
+    width: 1px; height: 5px;
+    background: var(--line-2);
+    margin: 0 auto 3px;
+  }
+  .sf-ticks .tick.archetype::before {
+    background: var(--brand-purple);
+    height: 7px; width: 2px;
+  }
+  .sf-ticks .tick.archetype { color: var(--brand-purple); font-weight: 700; }
+
+  /* ============== Step 2: option-card (benchmark / custom) pattern ============== */
+  .nudge {
+    background: linear-gradient(135deg, #FFF6E0, #FFF1D6);
+    border: 1px solid #F0E0B0;
+    color: #6D4D00;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+  .nudge strong { color: #4D3800; }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .option-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option-card:hover {
+    border-color: var(--ink-3);
+    box-shadow: var(--shadow-md);
+  }
+  .option-card.selected {
+    border-color: var(--brand-purple);
+    background: var(--brand-purple-soft);
+  }
+  .option-card .opt-header { display: flex; align-items: center; gap: 10px; }
+  .opt-radio {
+    width: 20px; height: 20px;
+    border: 2px solid var(--line-2);
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: var(--transition);
+  }
+  .option-card.selected .opt-radio { border-color: var(--brand-purple); }
+  .option-card.selected .opt-radio::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--brand-gradient);
+    border-radius: 50%;
+  }
+  .opt-title { font-weight: 700; font-size: 15px; }
+  .opt-desc { font-size: 13px; color: var(--ink-2); }
+  .opt-value-display {
+    margin-top: 6px;
+    padding: 12px 14px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .opt-value-display .v {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .opt-value-display .v-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .opt-source {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--ink-3);
+    font-style: italic;
+    line-height: 1.4;
+  }
+  .opt-card-section { margin-bottom: 26px; }
+  .opt-card-section h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  .opt-card-section .sub {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin: 0 0 14px;
+  }
+
+  /* ============== Latency opt-in (compact, strong selection) ============== */
+  .opt-in-section {
+    margin-top: 30px;
+    background: linear-gradient(135deg, var(--brand-blue-deep) 0%, var(--brand-purple) 100%);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt-in-section::after {
+    content: '';
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.10), transparent 70%);
+    pointer-events: none;
+  }
+  .opt-in-section > * { position: relative; z-index: 1; }
+  .opt-in-section h2 { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
+  .opt-in-section p.sub {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.92);
+    max-width: 100%;
+  }
+  .opt-in-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .opt-in-card {
+    background: white;
+    color: var(--ink);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 3px solid transparent;
+    text-align: left;
+    font: inherit;
+    appearance: none;
+  }
+  .opt-in-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .opt-in-card.selected {
+    background: linear-gradient(135deg, #F1ECF8 0%, #E2D5F3 100%);
+    border-color: var(--brand-purple);
+    box-shadow: 0 0 0 4px rgba(92, 42, 140, 0.32), var(--shadow-lg);
+  }
+  .opt-in-card .o-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: var(--brand-purple);
+  }
+  .opt-in-card .o-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+
+  /* ============== Workload selection (Step 3) ============== */
+  .group-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 14px;
+  }
+  .group-banner .g-bar {
+    height: 26px; width: 6px;
+    border-radius: 3px;
+    background: var(--brand-gradient);
+  }
+  .group-banner h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .group-banner .g-count { margin-left: auto; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+
+  .wl-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: var(--transition);
+  }
+  .wl-card.selected {
+    border-color: var(--brand-purple);
+    box-shadow: var(--shadow-md);
+  }
+  .wl-card.selected.incomplete {
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 1px #F59E0B, var(--shadow-md);
+  }
+  .wl-card.selected.incomplete .wl-uplift .num { color: #B45309; }
+  .wl-incomplete-badge {
+    display: none;
+    align-self: flex-end;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: #92400E;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .wl-card.selected.incomplete .wl-incomplete-badge { display: inline-block; }
+  .wl-head {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .wl-check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: white;
+    border: 2px solid var(--line-2);
+    display: grid; place-items: center;
+    transition: var(--transition);
+  }
+  .wl-card.selected .wl-check {
+    background: var(--brand-purple);
+    border-color: var(--brand-purple);
+  }
+  .wl-card.selected .wl-check::after {
+    content: '';
+    width: 5px; height: 9px;
+    border-right: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .wl-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0; }
+  .wl-latency { font-size: 12px; color: var(--ink-3); margin: 2px 0 0; }
+  .wl-uplift {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .wl-uplift .num {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--brand-purple);
+  }
+  .wl-card:not(.selected) .wl-uplift .num { color: var(--ink-3); }
+  .wl-body {
+    border-top: 1px solid var(--line);
+    background: #FAFAFD;
+    padding: 18px 22px;
+    display: none;
+  }
+  .wl-card.selected .wl-body { display: block; }
+  .wl-note {
+    background: #FFF7E5;
+    border: 1px solid #FFE2A8;
+    color: #74541A;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  .wl-note strong { color: #5D3F0F; }
+  .wl-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+  }
+  .wl-input-block { display: flex; flex-direction: column; gap: 6px; }
+  .wl-input-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .wl-input-label .unit-tag {
+    margin-left: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand-purple);
+    background: var(--brand-purple-soft);
+    padding: 1px 6px;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+  .wl-input-note {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    font-style: italic;
+  }
+  .wl-unselect {
+    margin-top: 18px;
+    padding: 10px 14px;
+    border: 1px dashed var(--line-2);
+    border-radius: 10px;
+    background: white;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+    text-align: center;
+  }
+  .wl-unselect:hover {
+    border-color: var(--brand-purple);
+    color: var(--brand-purple);
+    background: var(--brand-purple-soft);
+  }
+  .running-total {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 1px solid var(--line);
+    margin: 28px -32px -140px;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 -6px 16px rgba(15,27,107,0.08);
+    z-index: 20;
+  }
+  .running-total .rt-label { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+  .running-total .rt-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--brand-purple);
+    margin-left: 12px;
+  }
+  .step3-hint {
+    display: none;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #92400E;
+  }
+  .step3-hint.show { display: block; }
+  .nav-row.right { justify-content: flex-end; gap: 10px; }
+
+  /* ============== Results (Step 4) ============== */
+  .results-profile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .results-profile .pchip {
+    background: var(--brand-purple-soft);
+    border: 1px solid rgba(92, 42, 140, 0.18);
+    color: var(--brand-purple);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .results-profile .pchip strong { font-weight: 800; }
+
+  .benefit-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .benefit-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .benefit-group-banner {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+  .benefit-group-banner.hard {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #065f46;
+    border: 1px solid rgba(5, 150, 105, 0.30);
+  }
+  .benefit-group-banner.soft {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1e40af;
+    border: 1px solid rgba(37, 99, 235, 0.30);
+  }
+  .benefit-group-banner .bg-sub {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .benefit-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .benefit-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .benefit-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .benefit-card:focus-visible {
+    outline: 3px solid var(--brand-purple);
+    outline-offset: 2px;
+  }
+  .benefit-card.hard { border-top-color: #10b981; }
+  .benefit-card.soft { border-top-color: #2563eb; }
+  .benefit-card .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .benefit-card.hard .badge { background: #d1fae5; color: #065f46; }
+  .benefit-card.soft .badge { background: #dbeafe; color: #1e40af; }
+  .benefit-card .b-label {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .benefit-card .b-value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .benefit-card.hard .b-value { color: #065f46; }
+  .benefit-card.soft .b-value { color: #1e40af; font-size: 20px; }
+  .benefit-card .b-sub {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+
+  /* Other value levers card */
+  .other-levers-card {
+    margin-top: 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand-purple);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    box-shadow: var(--shadow-sm);
+  }
+  .other-levers-card h3 { font-size: 15px; margin: 0 0 4px; color: var(--ink); }
+  .other-levers-card .lead { font-size: 13.5px; color: var(--ink-2); margin: 0 0 12px; }
+  .other-levers-card ul { margin: 0; padding-left: 18px; }
+  .other-levers-card li { margin: 6px 0; color: var(--ink-2); font-size: 14px; }
+  .strategic-levers {
+    list-style: none;
+    padding-left: 0 !important;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 22px;
+  }
+  .strategic-levers li {
+    margin: 0 !important;
+    padding-left: 16px;
+    position: relative;
+  }
+  .strategic-levers li::before {
+    content: '';
+    position: absolute; left: 0; top: 8px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--brand-purple);
+  }
+  .strategic-levers .sl-name { font-weight: 700; color: var(--ink); display: block; font-size: 13.5px; }
+  .strategic-levers .sl-desc { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.4; }
+  .strategic-levers .sl-why { display: block; margin-top: 3px; color: var(--ink-3); font-size: 12px; line-height: 1.4; font-style: italic; opacity: 0.92; }
+  @media (max-width: 760px) { .strategic-levers { grid-template-columns: 1fr; } }
+
+  /* ============== Value-lever selection chips ============== */
+  .lever-select {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+  .lever-select-label {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 10px;
+  }
+  .lever-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lever-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 14px 7px 10px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ink-2); cursor: pointer; transition: var(--transition);
+  }
+  .lever-chip .lc-box {
+    width: 16px; height: 16px; border-radius: 5px;
+    border: 1.5px solid var(--line-2);
+    display: grid; place-items: center; flex: 0 0 auto;
+    transition: var(--transition);
+  }
+  .lever-chip.on {
+    border-color: var(--brand-purple);
+    background: var(--brand-purple-soft);
+    color: var(--brand-purple-deep);
+  }
+  .lever-chip.on .lc-box { background: var(--brand-purple); border-color: var(--brand-purple); }
+  .lever-chip.on .lc-box::after {
+    content: ''; width: 4px; height: 8px;
+    border-right: 2px solid white; border-bottom: 2px solid white;
+    transform: rotate(45deg) translate(0, -1px);
+  }
+  .lever-chip.off { opacity: 0.7; }
+  .lever-chip.off .lc-label { text-decoration: line-through; color: var(--ink-3); }
+  .lever-chip:hover { border-color: var(--brand-purple); }
+
+  /* ============== Benchmark assumptions panel (Step 2) ============== */
+  .assump-section {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    margin: 22px 0 10px;
+    overflow: hidden;
+  }
+  .assump-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; cursor: pointer;
+    font-size: 14px; font-weight: 700; color: var(--ink);
+    user-select: none;
+  }
+  .assump-toggle .assump-adv {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--brand-purple); background: var(--brand-purple-soft);
+    border-radius: 999px; padding: 2px 8px; margin-left: 6px;
+  }
+  .assump-toggle .chev { transition: transform 0.2s ease; color: var(--ink-3); }
+  .assump-toggle.open .chev { transform: rotate(180deg); }
+  .assump-content { display: none; padding: 0 18px 18px; }
+  .assump-content.open { display: block; }
+  .assump-intro { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
+  .assump-group { margin-bottom: 14px; }
+  .assump-group-title {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--brand-purple); margin-bottom: 8px;
+    border-bottom: 1px solid var(--line); padding-bottom: 5px;
+  }
+  .assump-field { margin: 10px 0; }
+  .assump-field label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .assump-hint { font-weight: 500; color: var(--ink-3); font-size: 11.5px; }
+  .assump-input {
+    display: inline-flex; align-items: center; gap: 0;
+    border: 1.5px solid var(--line); border-radius: 9px;
+    overflow: hidden; background: white;
+  }
+  .assump-input:focus-within { border-color: var(--brand-purple); }
+  .assump-input .ai-prefix, .assump-input .ai-suffix {
+    padding: 8px 10px; color: var(--ink-3); font-size: 13px; background: var(--bg);
+  }
+  .assump-input input {
+    border: 0; outline: none; padding: 8px 10px; font-family: inherit; font-size: 14px;
+    width: 150px; color: var(--ink);
+  }
+  .assump-reset {
+    margin-top: 4px; background: transparent; border: 1px solid var(--line-2);
+    border-radius: 8px; padding: 7px 14px; font-family: inherit; font-size: 12.5px;
+    font-weight: 600; color: var(--ink-2); cursor: pointer; transition: var(--transition);
+  }
+  .assump-reset:hover { border-color: var(--brand-purple); color: var(--brand-purple); }
+  .modal-note { font-size: 12.5px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 12px; margin: 4px 0 0; }
+
+  /* Numbers behind the analysis (expandable detail) */
+  .results-section { margin-top: 28px; }
+  .results-section h3 { font-size: 17px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.2px; }
+  .results-section .sec-sub { font-size: 13px; color: var(--ink-3); margin: 0 0 14px; }
+  .detail-toggle {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .detail-toggle:hover { border-color: var(--brand-purple); color: var(--brand-purple); }
+  .detail-toggle .chev { transition: var(--transition); }
+  .detail-toggle.open .chev { transform: rotate(180deg); }
+  .detail-content {
+    background: white;
+    border: 1px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 22px 24px 18px;
+    margin-top: -2px;
+    display: none;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .detail-content.open { display: block; }
+  .detail-content h4 {
+    font-size: 12px;
+    color: var(--brand-blue);
+    margin: 18px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 700;
+  }
+  .detail-content h4:first-child { margin-top: 0; }
+  .detail-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+  .detail-content td, .detail-content th {
+    padding: 7px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    vertical-align: top;
+  }
+  .detail-content th {
+    color: var(--ink-3);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  .detail-content td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .detail-content .formula {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin: 6px 0 12px;
+  }
+
+  /* ============== Nav row & buttons ============== */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 36px;
+  }
+  .btn {
+    border: 0;
+    background: var(--brand-gradient);
+    color: white;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:hover:not(:disabled) {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.secondary {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn.secondary:hover { border-color: var(--brand-purple); color: var(--brand-purple); }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink-2);
+    box-shadow: none;
+  }
+  .btn.ghost:hover { color: var(--brand-purple); }
+
+  /* ============== Modal ============== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,27,107,0.42);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: var(--radius-lg);
+    max-width: 560px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border-top: 5px solid #10b981;
+  }
+  .modal.soft { border-top-color: #2563eb; }
+  .modal-header {
+    padding: 22px 26px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .modal-header h3 { margin: 0; font-size: 18px; font-weight: 700; }
+  .modal-close {
+    border: 0;
+    background: transparent;
+    font-size: 22px;
+    color: var(--ink-3);
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-body {
+    padding: 8px 26px 26px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* ============== Responsive ============== */
+  @media (max-width: 900px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .input-card-row { grid-template-columns: 1fr; }
+    .opt-grid { grid-template-columns: 1fr; }
+    .opt-in-grid { grid-template-columns: 1fr; }
+    .wl-inputs { grid-template-columns: 1fr; }
+    .progress { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    main { padding: 24px 16px 140px; }
+    header.app-header { padding: 14px 18px; }
+    .progress-wrap { padding: 14px 18px; }
+  }
+</style>
+<style>
+  /* Playbook embed-mode overrides */
+  html, body { min-height: 0 !important; overflow: hidden !important; }
+  header.hero { display: none !important; }
+  .toolbar { margin: 14px auto 0 !important; padding: 0 24px !important; }
+  main { margin: 16px auto 32px !important; padding: 0 24px !important; }
+  footer { padding: 10px 24px 22px !important; font-size: 11px !important; }
+  body { font-size: 13.5px !important; }
+  h2 { font-size: 18px !important; }
+  h3 { font-size: 13px !important; }
+  .goal-title { font-size: 14px !important; line-height: 1.3 !important; }
+  .competitor-head h2 { font-size: 20px !important; }
+  .competitor-head .one-liner { font-size: 13px !important; }
+  .section { padding: 14px 16px 6px !important; margin-bottom: 14px !important; }
+  .pill { font-size: 11px !important; }
+  .play h3 { font-size: 15px !important; }
+  .play ol li { font-size: 13px !important; }
+  .goal-head { padding: 14px 16px 12px !important; }
+  .obj > button { padding: 10px 12px !important; font-size: 13px !important; }
+  .firm-cell.numeric .val { font-size: 16px !important; }
+</style></head>
+<body>
+
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-mark" aria-label="Equinix">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 855.18 470.45" role="img" aria-hidden="true">
+        <polygon fill="#FFFFFF" points="360.02,0 288.02,25.08 288.02,402.81 240.02,386.11 240.02,41.88 96.02,92.17 96.02,335.82 48.04,319.05 48.04,108.9 0,125.7 0,353.16 144.01,403.42 144.01,126.23 192.04,109.49 192.04,420.19 336.04,470.45 336.04,59.19 360.02,50.82 384.01,59.19 384.01,470.45 528.07,420.19 528.07,109.49 576,126.23 576,403.42 720,353.16 720,125.7 671.99,108.9 671.99,319.05 624.04,335.82 624.04,92.17 480.01,41.88 480.01,386.11 431.98,402.81 431.98,25.08"/>
+        <path fill="#FFFFFF" d="M811.93,337.24c24.12,0,43.24-19.94,43.24-43.49v-0.28c0-23.61-18.9-43.27-43.24-43.27c-24.11,0-43.23,19.92-43.23,43.55v0.21C768.7,317.57,787.57,337.24,811.93,337.24 M811.93,332.49c-21.85,0-38.25-17.37-38.25-38.52v-0.21c0-21.14,16.62-38.78,38.25-38.78c21.86,0,38.26,17.37,38.26,38.5v0.28C850.19,314.83,833.55,332.49,811.93,332.49 M794.04,315.34h10.92v-14.15h6.97l9.71,14.15h13.17l-11.44-16.14c5.98-2,9.95-6.69,9.95-13.89c0-10.18-7.73-14.95-18.15-14.95h-21.12V315.34z M804.96,292.24v-12.43h9.46c4.69,0,7.72,2.26,7.72,6.2c0,3.74-2.74,6.23-7.72,6.23H804.96z"/>
+      </svg>
+    </div>
+    <span class="logo-word">EQUINIX</span>
+    <div class="title-block">
+      <h1>Ecosystem Value-Based Calculator</h1>
+      <p>Quantify the value of joining the Equinix financial ecosystem</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="ghost-btn" id="resetBtn">Start over</button>
+  </div>
+</header>
+
+<div class="disclaimer-bar">
+  <div class="disclaimer-inner">
+    <span class="disclaimer-tag">Disclaimer</span>
+    <span class="disclaimer-text">This calculator provides directional value estimates based on benchmark assumptions and user-provided inputs. Outputs are for discussion purposes only, are not legally binding, and do not constitute a contractual commitment, pricing quote, or guaranteed performance outcome. Results should be validated through further customer discovery, solution design, and commercial review.</span>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress" id="progress">
+    <div class="step active" data-step="1"><div class="num">1</div><div class="label">Required inputs</div></div>
+    <div class="step"        data-step="2"><div class="num">2</div><div class="label">Optional inputs & latency</div></div>
+    <div class="step"        data-step="3"><div class="num">3</div><div class="label">Workload uplift</div></div>
+    <div class="step"        data-step="4"><div class="num">4</div><div class="label">Results</div></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- =================== STEP 1 =================== -->
+  <section class="screen active" id="screen-1">
+    <h1 class="screen-title">Tell us about the customer and the play</h1>
+    <p class="screen-subtitle">A few seller inputs are all we need to ground the calculation. Use what you already know - the rest auto-populates from internal Equinix benchmarks.</p>
+
+    <div class="section-title brand">Choose the play / scenario</div>
+    <div class="card-grid" id="solutionCards"></div>
+
+    <div class="section-title brand">Region &amp; currency</div>
+    <div class="region-block">
+      <div class="pill-row" id="regionPills">
+        <button class="pill" data-region="AMER">AMER</button>
+        <button class="pill" data-region="EMEA">EMEA</button>
+        <button class="pill" data-region="APAC">APAC</button>
+      </div>
+      <div class="currency-tray" id="currencyTray" hidden>
+        <div class="currency-tray-label">Choose your currency</div>
+        <div class="currency-pills" id="currencyPills"></div>
+      </div>
+    </div>
+
+    <div class="section-title brand">Customer annual revenue
+      <span class="archetype-pill" id="archetypePill" style="display:none"><span class="dot"></span><span id="archetypeText">National</span></span>
+    </div>
+    <div class="input-card slider-card">
+      <p class="desc">Revenue determines the company archetype - which sets benchmark outage cost / hr and other size-scaled assumptions.</p>
+      <div class="slider-field" id="slider-revenue"></div>
+    </div>
+
+    <div class="input-card-row" style="margin-top: 14px;">
+      <div class="input-card slider-card">
+        <h3>Scope for customer</h3>
+        <p class="desc">Share of the connectivity footprint in scope for this conversation. Required - move the slider to the right value to continue.</p>
+        <div class="slider-field" id="slider-scope"></div>
+      </div>
+      <div class="input-card slider-card">
+        <h3>Number of connections in scope</h3>
+        <p class="desc">How many partner / cloud / market-data / fintech connections are in scope for this play.</p>
+        <div class="slider-field" id="slider-conns"></div>
+      </div>
+    </div>
+
+    <div class="nav-row" style="justify-content:flex-end;">
+      <button class="btn" id="toStep2" data-goto="2" disabled>Continue to optional inputs &rarr;</button>
+    </div>
+  </section>
+
+  <!-- =================== STEP 2 =================== -->
+  <section class="screen" id="screen-2">
+    <h1 class="screen-title">Optional customer inputs</h1>
+    <p class="screen-subtitle">For each input below, choose whether to use the industry benchmark or pop in a customer-provided number. You need to pick one option on every row before we move on.</p>
+
+    <div class="nudge">
+      <strong>How this works:</strong> the calculation works fine with the benchmarks alone. Every customer-provided number you can capture makes the result more accurate - and more credible at L2 / L3.
+    </div>
+
+    <!-- Onboarding row -->
+    <div class="opt-card-section">
+      <h3>1. Current onboarding time</h3>
+      <p class="sub">How long it typically takes the customer to provision a new partner / cloud / market-data connection today.</p>
+      <div class="opt-grid" data-opt="onboarding">
+        <div class="option-card" data-mode="benchmark">
+          <div class="opt-header"><div class="opt-radio"></div><div class="opt-title">Use the industry benchmark</div></div>
+          <div class="opt-desc">Start with the average onboarding time for businesses similar to yours. A good starting point if no closer benchmark is available.</div>
+          <div class="opt-value-display">
+            <span class="v-label">Benchmark</span>
+            <span class="v">3-4 weeks</span>
+          </div>
+          <div class="opt-source">Source: based on internal Equinix data and external benchmarks and experts.</div>
+        </div>
+        <div class="option-card" data-mode="custom">
+          <div class="opt-header"><div class="opt-radio"></div><div class="opt-title">Enter your own onboarding time</div></div>
+          <div class="opt-desc">If you or your account team has the customer's true onboarding time on file, drop it in here for a more tailored result.</div>
+          <div class="slider-field" id="slider-onboarding"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Downtime row -->
+    <div class="opt-card-section">
+      <h3>2. Downtime per year</h3>
+      <p class="sub">Total minutes of unplanned downtime the customer experiences annually on connectivity-driven workloads.</p>
+      <div class="opt-grid" data-opt="downtime">
+        <div class="option-card" data-mode="benchmark">
+          <div class="opt-header"><div class="opt-radio"></div><div class="opt-title">Use the industry benchmark</div></div>
+          <div class="opt-desc">Start with the average yearly downtime for businesses similar to yours. A good starting point if no closer benchmark is available.</div>
+          <div class="opt-value-display">
+            <span class="v-label">Benchmark</span>
+            <span class="v">240 min / yr (4 hrs)</span>
+          </div>
+          <div class="opt-source">Source: based on internal Equinix data and external benchmarks and experts.</div>
+        </div>
+        <div class="option-card" data-mode="custom">
+          <div class="opt-header"><div class="opt-radio"></div><div class="opt-title">Enter your own downtime</div></div>
+          <div class="opt-desc">If the customer has a true annual outage figure on file (or your team has reliable monitoring data), drop it in here for a tailored result.</div>
+          <div class="slider-field" id="slider-downtime"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cost per connection row -->
+    <div class="opt-card-section">
+      <h3>3. Cost per connection (monthly)</h3>
+      <p class="sub">All-in fully-loaded monthly cost per connection (carrier + network + operations) the customer pays today with traditional NSP-provider connectivity.</p>
+      <div class="opt-grid" data-opt="costPerConn">
+        <div class="option-card" data-mode="benchmark">
+          <div class="opt-header"><div class="opt-radio"></div><div class="opt-title">Use the industry benchmark</div></div>
+          <div class="opt-desc">Start with the average per-connection cost for businesses similar to yours. A good starting point if no closer benchmark is available.</div>
+          <div class="opt-value-display">
+            <span class="v-label">Benchmark</span>
+            <span class="v" id="bench-costPerConn">-</span>
+          </div>
+          <div class="opt-source">Source: based on internal Equinix data and external benchmarks and experts.</div>
+        </div>
+        <div class="option-card" data-mode="custom">
+          <div class="opt-header"><div class="opt-radio"></div><div class="opt-title">Enter your own cost per connection</div></div>
+          <div class="opt-desc">If you or your account team know what the customer pays per connection today, drop it in here for a tailored result.</div>
+          <div class="slider-field" id="slider-costPerConn"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benchmark assumptions (advanced) -->
+    <div class="assump-section">
+      <div class="assump-toggle" id="assumpToggle">
+        <span>Adjust benchmark assumptions <span class="assump-adv">advanced</span></span>
+        <span class="chev">&#9662;</span>
+      </div>
+      <div class="assump-content" id="assumpContent">
+        <p class="assump-intro">These are pre-filled from Equinix global assumptions. Adjust them if you have better figures for this customer or solution - otherwise leave them on the benchmark default.</p>
+
+        <div class="assump-group">
+          <div class="assump-group-title">Customer-specific</div>
+          <div class="assump-field">
+            <label>Outage cost / hour <span class="assump-hint" id="outageHint"></span></label>
+            <div class="assump-input">
+              <span class="ai-prefix"></span>
+              <input type="number" id="inp-outageCost" min="0" step="50000" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+
+        <div class="assump-group">
+          <div class="assump-group-title">Equinix solution-tailored</div>
+          <div class="assump-field">
+            <label>Equinix cost per connection (monthly) <span class="assump-hint" id="eqxConnHint"></span></label>
+            <div class="assump-input">
+              <span class="ai-prefix"></span>
+              <input type="number" id="inp-eqxConn" min="0" step="10" inputmode="numeric">
+            </div>
+          </div>
+          <div class="assump-field">
+            <label>Annual downtime achieved with Equinix <span class="assump-hint" id="eqxDowntimeHint"></span></label>
+            <div class="assump-input">
+              <input type="number" id="inp-eqxDowntime" min="0" step="1" inputmode="numeric">
+              <span class="ai-suffix">min / yr</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="assump-reset" id="assumpReset">Reset to benchmarks</button>
+      </div>
+    </div>
+
+    <!-- Latency opt-in -->
+    <div class="opt-in-section">
+      <h2>Want to quantify the revenue uplift from latency improvements?</h2>
+      <p class="sub">For latency-sensitive workloads - trading, payments, fraud scoring, real-time decisioning - moving onto Equinix typically unlocks an additional layer of business value on top of connectivity cost optimization, downtime avoided savings, and faster onboarding. Quantifying it requires customer input on revenue, volumes and current latency per workload.</p>
+      <div class="opt-in-grid">
+        <button type="button" class="opt-in-card yes" data-optin="yes">
+          <div class="o-tag">Yes - quantify uplift</div>
+          <div class="o-title">Walk through workload-level latency uplift</div>
+        </button>
+        <button type="button" class="opt-in-card no" data-optin="no">
+          <div class="o-tag">No - skip to results</div>
+          <div class="o-title">Show the three core value levers only</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn ghost" data-goto="1">&larr; Back</button>
+      <button class="btn" id="toStep3" disabled>Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- =================== STEP 3 =================== -->
+  <section class="screen" id="screen-3">
+    <h1 class="screen-title">Latency uplift by workload</h1>
+    <p class="screen-subtitle">Select every workload where Equinix can deliver a meaningful latency improvement. For each one, enter the customer's revenue / volume base and the lift you expect to claim. Workloads you do not select stay at zero. If the customer already has latency at or near our target, unselect that workload and exclude it from the analysis.</p>
+
+    <div id="workloadList"></div>
+
+    <div class="running-total">
+      <div>
+        <div>
+          <span class="rt-label">Total latency-specific annual business impact:</span>
+          <span class="rt-num" id="rtTotal"></span>
+        </div>
+        <div class="step3-hint" id="step3Hint">Fill every input on the workloads you selected to continue.</div>
+      </div>
+      <div class="nav-row right" style="margin: 0;">
+        <button class="btn ghost" data-goto="2">&larr; Back</button>
+        <button class="btn" id="toStep4" data-goto="4">Continue to results &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== STEP 4 =================== -->
+  <section class="screen" id="screen-4">
+    <h1 class="screen-title">Estimated annual ecosystem value</h1>
+    <p class="screen-subtitle" id="resultsSubtitle">All ranges below are annualised. Replace any assumption with customer-specific input on the previous steps for a more tailored result.</p>
+
+    <div class="results-profile" id="profileChips"></div>
+
+    <div class="lever-select" id="leverSelect">
+      <div class="lever-select-label">Value levers to include</div>
+      <div class="lever-chips" id="leverChips"></div>
+    </div>
+
+    <div class="benefit-grid" id="benefitGrid"></div>
+
+    <div class="other-levers-card">
+      <h3 id="otherLeversTitle">Other value levers</h3>
+      <p class="lead">These are additional strategic value levers - qualitative and not quantified here - that are relevant to this ecosystem play.</p>
+      <ul class="strategic-levers" id="otherLeversList"></ul>
+    </div>
+
+    <div class="results-section">
+      <h3>The numbers behind the analysis</h3>
+      <p class="sec-sub">Expand if you'd like to see the underlying assumptions, formulas, and lever-by-lever breakdown.</p>
+      <div class="detail-toggle" id="detailToggle">
+        <span>Show the supporting assumptions and breakdown</span>
+        <span class="chev">&#9662;</span>
+      </div>
+      <div class="detail-content" id="detailContent"></div>
+    </div>
+
+    <p style="text-align:center; margin-top:26px; font-size:12px; color:var(--ink-3); font-style:italic;">Source: based on internal Equinix data and external benchmarks and experts. Adjust customer-specific inputs in the prior steps for a more tailored result.</p>
+
+    <div class="nav-row">
+      <button class="btn ghost" id="editInputsBtn">&larr; Edit inputs</button>
+      <button class="btn secondary" id="restartBtn">Start over</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ * Equinix Ecosystem Value-Based Calculator v3
+ * Source workbook: Ecosystem_value_calculator_v2.xlsx
+ * ============================================================ */
+
+/* ----- Region + currency picker ----- */
+const REGION_CURRENCIES = {
+  AMER: [
+    { code: 'USD', symbol: '$',    name: 'US Dollar' },
+    { code: 'CAD', symbol: 'C$',   name: 'Canadian Dollar' },
+    { code: 'MXN', symbol: 'Mex$', name: 'Mexican Peso' },
+    { code: 'BRL', symbol: 'R$',   name: 'Brazilian Real' },
+  ],
+  EMEA: [
+    { code: 'EUR', symbol: '\u20AC', name: 'Euro' },
+    { code: 'GBP', symbol: '\u00A3', name: 'British Pound' },
+    { code: 'CHF', symbol: 'CHF',     name: 'Swiss Franc' },
+    { code: 'SEK', symbol: 'kr',      name: 'Swedish Krona' },
+    { code: 'ZAR', symbol: 'R',       name: 'South African Rand' },
+  ],
+  APAC: [
+    { code: 'JPY', symbol: '\u00A5',  name: 'Japanese Yen' },
+    { code: 'CNY', symbol: '\u00A5',  name: 'Chinese Yuan' },
+    { code: 'AUD', symbol: 'A$',       name: 'Australian Dollar' },
+    { code: 'SGD', symbol: 'S$',       name: 'Singapore Dollar' },
+    { code: 'HKD', symbol: 'HK$',      name: 'Hong Kong Dollar' },
+    { code: 'INR', symbol: '\u20B9',   name: 'Indian Rupee' },
+    { code: 'KRW', symbol: '\u20A9',   name: 'South Korean Won' },
+  ],
+};
+
+/* ----- Solutions (Ecosystem_value_calculator_v2.xlsx, Global assumptions row 17..28) ----- */
+const SOLUTIONS = [
+  {
+    id: 'hub',
+    name: 'Financial ecosystem access hub',
+    short: 'A single, secure private fabric into clouds, neoclouds, exchanges, market data, fintechs and service partners.',
+    tag: 'Most common',
+    benchCostPerConnection: 1250,
+    eqxCostPerConnection: 350,
+    onboardingFrom: '3-4 weeks',
+    onboardingTo: 'minutes to provision',
+  },
+  {
+    id: 'fabric',
+    name: 'Configurable on-demand network',
+    short: 'Software-defined, programmable connectivity you can right-size, activate, modify, or retire on demand. Lowest per-connection cost, highest automation.',
+    tag: 'Highest automation',
+    benchCostPerConnection: 1250,
+    eqxCostPerConnection: 100,
+    onboardingFrom: '3-4 weeks',
+    onboardingTo: '24-48 hours to provision',
+  },
+  {
+    id: 'cross',
+    name: 'Cross-industry embedded access',
+    short: 'Connect into adjacent industry ecosystems (healthcare, travel, retail, etc.) for embedded financial services use cases.',
+    tag: 'Adjacent industries',
+    benchCostPerConnection: 1250,
+    eqxCostPerConnection: 350,
+    onboardingFrom: '3-4 weeks',
+    onboardingTo: 'minutes to provision',
+  },
+];
+
+/* ----- Archetype-scaled assumptions ----- */
+const OUTAGE_COST_PER_HR = {
+  Regional: 2_250_000,
+  National: 4_500_000,
+  Global:   9_500_000,
+};
+const BASELINE_DOWNTIME_MIN_PER_YR = 240;
+const POST_EQX_DOWNTIME_MIN_PER_YR = 52;
+
+/* ----- Strategic / non-quantifiable value levers (shown as context on results) ----- */
+const STRATEGIC_LEVERS = [
+  ['Ecosystem optionality', 'Ability to add, swap, or test partners without redesigning architecture', 'Customers avoid being locked into one processor, rail, cloud, fintech, data provider, or market venue'],
+  ['Partner-of-choice advantage', 'Becoming easier for partners to connect to and collaborate with', 'Banks, fintechs, merchants, exchanges, and data providers prefer ecosystems that are faster and safer to join'],
+  ['Regulatory trust signal', 'Demonstrating a more controlled, auditable, and governed ecosystem architecture', 'Helps with third-party risk, data movement, sovereignty, DORA / FFIEC / SEC conversations, and board scrutiny'],
+  ['Innovation velocity', 'Ability to experiment with new partners, data sources, rails, and AI providers faster', 'Helps launch new products without waiting on one-off network builds or security exceptions'],
+  ['Operating model simplicity', 'A standard way to connect partners instead of a unique pattern for each relationship', 'Makes ecosystem growth easier to govern, explain, operate, and scale internally'],
+  ['Brand and trust protection', 'Better ability to avoid ecosystem failures that customers experience as \u201Cyour fault\u201D', 'In payments, banking, and capital markets, partner failures can still damage the institution\u2019s brand'],
+  ['Future-proofing for AI and embedded finance', 'Architecture ready for new data, model, cloud, and partner dependencies', 'Supports the next wave of AI-driven financial workflows and embedded financial services'],
+  ['Strategic ecosystem density', 'Being located where the most relevant counterparties already are', 'Creates a compounding advantage as more partners, rails, clouds, data providers, and customers connect in the same hubs'],
+  ['M&A / integration readiness', 'Easier to integrate acquired platforms, partners, regions, and networks', 'Particularly relevant for banks, payments providers, and fintechs consolidating or expanding'],
+  ['Data gravity advantage', 'Ability to keep data closer to where it is used without forcing centralization', 'Supports analytics, AI, fraud, risk, and personalization while reducing dependency on one centralized cloud model'],
+];
+
+/* ----- Per-solution rationales shown when a value-lever card is opened (Global assumptions) ----- */
+const VALUE_LEVER_RATIONALES = {
+  cost: {
+    hub: [
+      'Direct private connections through Equinix can cost less than NSP-led or bespoke private-line connectivity (usually $200 - 400 / month at Equinix vs $1,250 / month with NSPs).',
+      'A hub model also reduces duplicate point-to-point builds by connecting once into a dense ecosystem and reusing that access across multiple partners.',
+    ],
+    fabric: [
+      'Software-defined provisioning reduces overbuilt circuits, idle capacity, and manual carrier projects.',
+      'Customers can right-size, activate, modify, or retire connections as demand changes instead of pre-provisioning expensive fixed links.',
+    ],
+    cross: [
+      'Customers can reuse the same ecosystem access pattern to add merchants, platforms, wallets, and other non-FSI partners.',
+      'This avoids new bespoke network builds for every embedded-finance or partner channel.',
+    ],
+  },
+  downtime: {
+    hub: [
+      'Direct connections themselves may not eliminate downtime, but hub-based redundancy helps keep ecosystem access intact during site failover.',
+      'If traffic moves from Site A to Site B, connections to rails, processors, data providers, and clouds can fail over through redundant Equinix paths instead of breaking with the primary site.',
+    ],
+    fabric: [
+      'Programmable routing and standardized failover patterns help shift traffic across sites, metros, or providers faster.',
+      'The value comes from fewer manual changes, less misconfiguration risk, and faster recovery when a site, carrier, or path is impaired.',
+    ],
+    cross: [
+      'Embedded-finance journeys often depend on external merchants, platforms, and partner channels.',
+      'Redundant private access paths reduce the risk that one partner link or metro issue disrupts customer-facing payment, lending, or account-access flows.',
+    ],
+  },
+  onboarding: {
+    hub: [
+      'Ecosystem density shortens onboarding because many target partners are already present on the Equinix platform.',
+      'New rails, banks, processors, exchanges, clouds, data providers, or AI partners can be connected via cross connect or Fabric rather than waiting for a full carrier build.',
+    ],
+    fabric: [
+      'API-driven provisioning and pre-approved templates reduce onboarding from weeks to days or hours by standardizing routing, segmentation, security, and cloud access.',
+      'The customer avoids repeating the full design, procurement, and implementation cycle for each partner.',
+    ],
+    cross: [
+      'Pre-positioned access to non-FSI ecosystems lets banks and fintechs launch embedded finance partners faster.',
+      'Instead of a custom design for each merchant, wallet, platform, healthcare, travel, or telco partner, they reuse a common private connectivity pattern.',
+    ],
+  },
+  latency: {
+    hub: [
+      'Placing connections in financial hubs reduces network hops, jitter, and backhaul to ecosystem participants.',
+      'The business impact comes from faster authorization, fewer timeouts, better fraud decisions, improved trading execution, and better real-time data access.',
+    ],
+    fabric: [
+      'Dynamic routing and cloud-to-cloud private paths reduce tromboning through legacy WAN or public internet paths.',
+      'Lower jitter and better path control can improve real-time payments, fraud scoring, customer journeys, and AI decisioning.',
+    ],
+    cross: [
+      'Proximity to merchants, platforms, wallets, and cross-industry partners reduces round-trip time for embedded-finance workflows.',
+      'Faster responses can improve checkout conversion, authorization success, partner SLAs, and customer experience.',
+    ],
+  },
+  simpleops: {
+    hub: [
+      'A hub model centralizes ecosystem access patterns, making it easier to govern who connects, what data moves, and which partners are approved.',
+      'This reduces fragmented contracts, network designs, and operational handoffs.',
+    ],
+    fabric: [
+      'Repeatable templates make connectivity changes easier to audit and operate.',
+      'Teams can standardize security, routing, segmentation, and access rules instead of managing every connection as a unique project.',
+    ],
+    cross: [
+      'Cross-industry expansion uses the same controlled connectivity model for new channels.',
+      'This lets teams scale partner access while preserving governance over data movement, resilience, and third-party risk.',
+    ],
+  },
+};
+
+const LEVER_NAMES = {
+  cost: 'Connectivity cost optimization',
+  downtime: 'Downtime avoided savings',
+  onboarding: 'Faster partner / customer onboarding',
+  latency: 'Latency-specific annual business impact',
+  simpleops: 'Simple operations / governance',
+};
+
+/* ----- Workload library (15 workloads, Workload value levers sheet) ----- */
+const WORKLOADS = [
+  /* ----- Capital markets ----- */
+  {
+    id: 'hft', group: 'Capital markets',
+    title: '1. High-frequency trading / algorithmic trading execution',
+    latency: 'Typical baseline and latency with EQX: From 2-20 ms to <500\u00B5s',
+    inputs: [
+      { id: 'revenue',    label: 'Revenue in scope',        type: 'currency', defaultVal: 1_000_000, max: 500_000_000, note: 'Annual trading revenue or strategy P&L tied to latency-sensitive execution' },
+      { id: 'fillRate',   label: 'Fill rate lift',          type: 'percent',  defaultVal: 0.3, max: 5, note: 'Incremental % of attempted trades executed because latency improves queue position' },
+      { id: 'marginLift', label: 'Margin per trade lift',   type: 'percent',  defaultVal: 0.2, max: 5, note: 'Incremental margin / spread captured per executed trade' },
+      { id: 'volumeLift', label: 'Trade volume lift',       type: 'percent',  defaultVal: 0.5, max: 5, note: 'Incremental executable volume enabled by better latency / confidence' },
+    ],
+    compute: i => i.revenue * (i.fillRate + i.marginLift + i.volumeLift) / 100,
+    formula: 'revenue x (fillRate + marginLift + volumeLift)',
+  },
+  {
+    id: 'sor', group: 'Capital markets',
+    title: '2. Smart order routing',
+    latency: 'Typical baseline and latency with EQX: From 10-40 ms to 500\u00B5s-3ms',
+    inputs: [
+      { id: 'volume',      label: 'Annual order volume',                       type: 'count',    defaultVal: 1_000_000, max: 200_000_000, note: 'Number of orders routed annually' },
+      { id: 'priceImp',    label: 'Incremental price improvement per order',   type: 'currencyMicro', defaultVal: 0.002, max: 0.5, step: 0.0005, note: 'Better venue selection / timing from lower latency' },
+      { id: 'takeRate',    label: 'Take rate / economics retained',            type: 'percent',  defaultVal: 25,   max: 100, note: 'Share of price improvement captured as revenue / margin' },
+      { id: 'routingLift', label: 'Optimal routing lift',                      type: 'percent',  defaultVal: 0.5,  max: 25,  note: 'Optional % increase in orders receiving optimal routing' },
+    ],
+    compute: i => i.volume * i.priceImp * (i.takeRate / 100) * (1 + i.routingLift / 100),
+    formula: 'volume x priceImp x takeRate x (1 + routingLift)',
+  },
+  {
+    id: 'mktdata', group: 'Capital markets',
+    title: '3. Market-data ingestion for signal generation',
+    latency: 'Typical baseline and latency with EQX: From 20-80 ms to 5-20ms',
+    inputs: [
+      { id: 'missedSignals',  label: 'Missed profitable signals', type: 'count',    defaultVal: 5_000,  max: 1_000_000, note: 'Annual profitable opportunities missed or decayed due to latency' },
+      { id: 'captureLift',    label: 'Signal capture lift',       type: 'percent',  defaultVal: 1,      max: 25,        note: 'Incremental signals captured from faster market data' },
+      { id: 'profitPerSignal',label: 'Average profit per signal', type: 'currency', defaultVal: 250,    max: 50_000,    note: 'Average P&L per captured signal' },
+    ],
+    compute: i => i.missedSignals * (i.captureLift / 100) * i.profitPerSignal,
+    formula: 'missedSignals x captureLift x profitPerSignal',
+  },
+  {
+    id: 'surveillance', group: 'Capital markets',
+    title: '4. Market surveillance / anomaly detection',
+    latency: 'Typical baseline and latency with EQX: From 20-100 ms to 5-20ms',
+    inputs: [
+      { id: 'revAtRisk',    label: 'Revenue at risk',          type: 'currency', defaultVal: 1_000_000, max: 500_000_000, note: 'Revenue / P&L exposed to surveillance, compliance, or disruption risk' },
+      { id: 'reductionPct', label: 'Prevented loss reduction', type: 'percent',  defaultVal: 0.5,       max: 50,          note: 'Reduction in losses, fines, or disruption from faster detection' },
+    ],
+    compute: i => i.revAtRisk * (i.reductionPct / 100),
+    formula: 'revAtRisk x reductionPct',
+  },
+  {
+    id: 'pretrade', group: 'Capital markets',
+    title: '5. Pre-trade risk checks / limit validation',
+    latency: 'Typical baseline and latency with EQX: From 2-20 ms to 1-15ms',
+    inputs: [
+      { id: 'delayedValue',  label: 'Delayed valid order value', type: 'currency', defaultVal: 1_000_000, max: 500_000_000, note: 'Annual value / revenue associated with valid orders delayed by risk checks' },
+      { id: 'recoveryPct',   label: 'Latency-driven recovery',   type: 'percent',  defaultVal: 0.5, max: 25, note: 'Share of delayed valid orders recovered through faster risk checks' },
+      { id: 'marginPct',     label: 'Margin per order',          type: 'percent',  defaultVal: 0.2, max: 10, note: 'Average margin / revenue yield on recovered order value' },
+    ],
+    compute: i => i.delayedValue * (i.recoveryPct / 100) * (i.marginPct / 100),
+    formula: 'delayedValue x recoveryPct x marginPct',
+  },
+  {
+    id: 'portfoliorisk', group: 'Capital markets',
+    title: '6. Real-time portfolio risk / P&L analytics',
+    latency: 'Typical baseline and latency with EQX: From 1-10 s to 50-300ms',
+    inputs: [
+      { id: 'exposure',     label: 'Exposure value in scope',         type: 'currency', defaultVal: 1_000_000, max: 1_000_000_000, note: 'Annual exposure / P&L base where faster risk view matters' },
+      { id: 'hedgePct',     label: 'Faster hedge response impact',    type: 'percent',  defaultVal: 0.5, max: 25, note: 'Improvement in hedging / exposure response from faster analytics' },
+      { id: 'avoidedLoss',  label: 'Avoided loss rate',               type: 'percent',  defaultVal: 1,   max: 25, note: 'Expected loss avoided on the improved response' },
+    ],
+    compute: i => i.exposure * (i.hedgePct / 100) * (i.avoidedLoss / 100),
+    formula: 'exposure x hedgePct x avoidedLoss',
+  },
+  {
+    id: 'clientetp', group: 'Capital markets',
+    title: '7. Client electronic trading platform',
+    latency: 'Typical baseline and latency with EQX: From 80-400ms to 50-250ms',
+    inputs: [
+      { id: 'platformRev', label: 'Client platform revenue', type: 'currency', defaultVal: 1_000_000, max: 500_000_000, note: 'Annual revenue from client electronic trading / platform usage' },
+      { id: 'orderLift',   label: 'Order-flow lift',         type: 'percent',  defaultVal: 0.5, max: 25, note: 'Incremental client order flow from better execution quality' },
+      { id: 'churnPct',    label: 'Churn reduction',         type: 'percent',  defaultVal: 0.2, max: 10, note: 'Revenue preserved from lower churn due to better performance' },
+    ],
+    compute: i => i.platformRev * (i.orderLift + i.churnPct) / 100,
+    formula: 'platformRev x (orderLift + churnPct)',
+  },
+
+  /* ----- Payments ----- */
+  {
+    id: 'rtpauth', group: 'Payments',
+    title: '8. Real-time payment authorization',
+    latency: 'Typical baseline and latency with EQX: From 150-500ms to 80-200ms',
+    inputs: [
+      { id: 'txVolume',  label: 'Annual transaction volume',        type: 'count',    defaultVal: 1_000_000, max: 5_000_000_000, note: 'Number of authorization attempts per year' },
+      { id: 'approval',  label: 'Approval-rate lift',               type: 'percent',  defaultVal: 0.3, max: 10, note: 'Incremental approvals from fewer timeouts / faster checks' },
+      { id: 'revPerTx',  label: 'Revenue per approved transaction', type: 'currencyMicro', defaultVal: 0.10, max: 50, step: 0.01, note: 'Net revenue / margin per approved transaction' },
+    ],
+    compute: i => i.txVolume * (i.approval / 100) * i.revPerTx,
+    formula: 'txVolume x approval x revPerTx',
+  },
+  {
+    id: 'fraud', group: 'Payments',
+    title: '9. Real-time fraud scoring',
+    latency: 'Typical baseline and latency with EQX: From 80-300ms to 20-80ms',
+    inputs: [
+      { id: 'falseDeclines',  label: 'False-declined transaction value', type: 'currency', defaultVal: 1_000_000, max: 1_000_000_000, note: 'Annual value of good transactions declined due to fraud controls' },
+      { id: 'recoveryPct',    label: 'False-decline recovery rate',      type: 'percent',  defaultVal: 0.5, max: 50, note: 'Share recovered from faster / better scoring' },
+      { id: 'takeRate',       label: 'Take rate',                        type: 'percent',  defaultVal: 2,   max: 25, note: 'Revenue or margin retained on recovered transactions' },
+      { id: 'fraudLosses',    label: 'Fraud losses in scope',            type: 'currency', defaultVal: 500_000, max: 500_000_000, note: 'Annual fraud losses impacted by faster scoring' },
+      { id: 'lossReduction',  label: 'Fraud loss reduction',             type: 'percent',  defaultVal: 0.5, max: 50, note: 'Expected reduction in fraud losses' },
+    ],
+    compute: i => i.falseDeclines * (i.recoveryPct / 100) * (i.takeRate / 100) + i.fraudLosses * (i.lossReduction / 100),
+    formula: 'falseDeclines x recoveryPct x takeRate + fraudLosses x lossReduction',
+  },
+  {
+    id: 'rail', group: 'Payments',
+    title: '10. Payment rail / card network routing',
+    latency: 'Typical baseline and latency with EQX: From 150-700ms to 50-250ms',
+    inputs: [
+      { id: 'txVolume',  label: 'Annual transaction volume',  type: 'count',    defaultVal: 1_000_000, max: 5_000_000_000, note: 'Transactions eligible for routing optimization' },
+      { id: 'success',   label: 'Success-rate lift',          type: 'percent',  defaultVal: 0.3, max: 10, note: 'Incremental successful transactions from better routing' },
+      { id: 'revPerTx',  label: 'Revenue per transaction',    type: 'currencyMicro', defaultVal: 0.10, max: 50, step: 0.01, note: 'Net revenue per successful transaction' },
+      { id: 'costRed',   label: 'Cost reduction per transaction', type: 'currencyMicro', defaultVal: 0.005, max: 5, step: 0.001, note: 'Routing / processing cost reduction per transaction' },
+    ],
+    compute: i => i.txVolume * (i.success / 100) * i.revPerTx + i.txVolume * i.costRed,
+    formula: 'txVolume x success x revPerTx + txVolume x costRed',
+  },
+  {
+    id: 'merchant', group: 'Payments',
+    title: '11. Merchant acquiring / POS processing',
+    latency: 'Typical baseline and latency with EQX: From 1.5-5s to 300ms-1.5s',
+    inputs: [
+      { id: 'volume',    label: 'Merchant payment volume',      type: 'currency', defaultVal: 1_000_000, max: 5_000_000_000, note: 'Annual payment volume processed for merchants' },
+      { id: 'complete',  label: 'Completion-rate lift',         type: 'percent',  defaultVal: 0.3, max: 10, note: 'Incremental checkout completions from lower latency / fewer timeouts' },
+      { id: 'takeRate',  label: 'Merchant take rate',           type: 'percent',  defaultVal: 2,   max: 10, note: 'Revenue / margin retained on processed payment volume' },
+      { id: 'retained',  label: 'Retained merchant revenue',    type: 'currency', defaultVal: 10_000, max: 100_000_000, note: 'Revenue preserved from reduced merchant churn' },
+    ],
+    compute: i => i.volume * (i.complete / 100) * (i.takeRate / 100) + i.retained,
+    formula: 'volume x complete x takeRate + retained',
+  },
+
+  /* ----- Banking ----- */
+  {
+    id: 'credit', group: 'Banking',
+    title: '12. Real-time credit / lending decisioning',
+    latency: 'Typical baseline and latency with EQX: From 1-8s to 200ms-2s',
+    inputs: [
+      { id: 'apps',       label: 'Annual applications',       type: 'count',    defaultVal: 100_000, max: 50_000_000, note: 'Applications eligible for faster credit decisioning' },
+      { id: 'convLift',   label: 'Conversion-rate lift',      type: 'percent',  defaultVal: 0.5, max: 25, note: 'Incremental completion / acceptance from faster decisions' },
+      { id: 'funded',     label: 'Funded-loan rate',          type: 'percent',  defaultVal: 30,  max: 100, note: 'Share of converted applications that fund' },
+      { id: 'revPerLoan', label: 'Revenue per funded loan',   type: 'currency', defaultVal: 200, max: 100_000, note: 'Net revenue / margin per funded loan' },
+    ],
+    compute: i => i.apps * (i.convLift / 100) * (i.funded / 100) * i.revPerLoan,
+    formula: 'apps x convLift x funded x revPerLoan',
+  },
+  {
+    id: 'kyc', group: 'Banking',
+    title: '13. KYC / AML / sanctions onboarding',
+    latency: 'Typical baseline and latency with EQX: From 1-10 min (automated) to 1-30s',
+    inputs: [
+      { id: 'applicants',  label: 'Annual applicants',              type: 'count',    defaultVal: 100_000, max: 50_000_000, note: 'Prospects entering onboarding' },
+      { id: 'abandon',     label: 'Abandonment reduction',          type: 'percent',  defaultVal: 0.5, max: 25, note: 'Incremental applicants saved by faster onboarding checks' },
+      { id: 'activate',    label: 'Activation rate',                type: 'percent',  defaultVal: 50,  max: 100, note: 'Share of saved applicants who activate / fund' },
+      { id: 'revPerCust',  label: 'Revenue per activated customer', type: 'currency', defaultVal: 100, max: 100_000, note: 'Annual revenue / margin per activated customer' },
+    ],
+    compute: i => i.applicants * (i.abandon / 100) * (i.activate / 100) * i.revPerCust,
+    formula: 'applicants x abandon x activate x revPerCust',
+  },
+  {
+    id: 'openbanking', group: 'Banking',
+    title: '14. Open banking / fintech partner APIs',
+    latency: 'Typical baseline and latency with EQX: From 300ms-3s to 100ms-1s',
+    inputs: [
+      { id: 'apiVolume',  label: 'Annual API transaction volume', type: 'count',    defaultVal: 1_000_000, max: 5_000_000_000, note: 'API calls or partner transactions annually' },
+      { id: 'volumeLift', label: 'Volume lift',                   type: 'percent',  defaultVal: 0.5, max: 25, note: 'Incremental API / partner volume from lower latency and better SLAs' },
+      { id: 'revPerApi',  label: 'Revenue per API transaction',   type: 'currencyMicro', defaultVal: 0.02, max: 50, step: 0.005, note: 'Net revenue / margin per API call or transaction' },
+      { id: 'retained',   label: 'Retained partner revenue',      type: 'currency', defaultVal: 10_000, max: 100_000_000, note: 'Revenue preserved from lower partner churn / better SLAs' },
+    ],
+    compute: i => i.apiVolume * (i.volumeLift / 100) * i.revPerApi + i.retained,
+    formula: 'apiVolume x volumeLift x revPerApi + retained',
+  },
+  {
+    id: 'personalize', group: 'Banking',
+    title: '15. Digital personalization / next-best action',
+    latency: 'Typical baseline and latency with EQX: From 200ms-2s to 50-300ms',
+    inputs: [
+      { id: 'customers', label: 'Eligible customers',          type: 'count',    defaultVal: 100_000, max: 100_000_000, note: 'Customers receiving real-time offers / recommendations' },
+      { id: 'convLift',  label: 'Conversion-rate lift',        type: 'percent',  defaultVal: 0.5, max: 25, note: 'Incremental conversion from faster, more relevant inference' },
+      { id: 'revPerOff', label: 'Revenue per converted offer', type: 'currency', defaultVal: 50,  max: 10_000, note: 'Net annual revenue / margin per converted offer' },
+    ],
+    compute: i => i.customers * (i.convLift / 100) * i.revPerOff,
+    formula: 'customers x convLift x revPerOff',
+  },
+];
+
+/* ============================================================
+ * State
+ * ============================================================ */
+const state = {
+  step: 1,
+  solutionId: null,
+  region: null,
+  currencyCode: null,
+
+  revenue: 0,
+  scopePct: 0,
+  numConnections: 0,
+
+  /* Step 2 - each optional input has a mode (null until clicked) */
+  onboarding: { mode: null, weeks: 0 },
+  downtime:   { mode: null, minutes: 0 },
+  costPerConn:{ mode: null, value: 0 },
+
+  /* Editable benchmark assumptions (null => use default). */
+  assumptions: { outageCostPerHr: null, eqxCostPerConn: null, eqxDowntimeMin: null },
+
+  /* Value levers the seller chooses to show on the results tab. */
+  leverOn: { cost: true, downtime: true, onboarding: true, latency: true, simpleops: true },
+
+  latencyOptIn: null,
+  workloadSel: {},
+  workloadInputs: {},
+};
+
+WORKLOADS.forEach(w => {
+  state.workloadInputs[w.id] = {};
+  w.inputs.forEach(inp => state.workloadInputs[w.id][inp.id] = 0);
+});
+
+function archetypeFor(revenue) {
+  if (revenue <= 5_000_000_000) return 'Regional';
+  if (revenue <  25_000_000_000) return 'National';
+  return 'Global';
+}
+function selectedSolution() { return SOLUTIONS.find(s => s.id === state.solutionId) || null; }
+
+/* ============================================================
+ * Currency helpers
+ * ============================================================ */
+function getCurrencySymbol() {
+  const list = REGION_CURRENCIES[state.region] || REGION_CURRENCIES.AMER;
+  const entry = list.find(c => c.code === state.currencyCode) || list[0];
+  return entry ? entry.symbol : '$';
+}
+function getCurrencyCode() {
+  const list = REGION_CURRENCIES[state.region] || REGION_CURRENCIES.AMER;
+  const entry = list.find(c => c.code === state.currencyCode) || list[0];
+  return entry ? entry.code : 'USD';
+}
+
+/* ============================================================
+ * Formatting helpers
+ * ============================================================ */
+function fmtCurrency(n) {
+  if (n == null || isNaN(n)) return '-';
+  const sym = getCurrencySymbol();
+  if (n >= 1_000_000_000) return sym + (n / 1_000_000_000).toFixed(n >= 10e9 ? 0 : 1).replace(/\.0$/, '') + 'B';
+  if (n >= 1_000_000)     return sym + (n / 1_000_000).toFixed(n >= 10e6 ? 0 : 1).replace(/\.0$/, '') + 'M';
+  if (n >= 1_000)         return sym + Math.round(n / 1_000).toLocaleString() + 'K';
+  return sym + Math.round(n).toLocaleString();
+}
+function fmtCurrencyExact(n) {
+  if (n == null || isNaN(n)) return '-';
+  return getCurrencySymbol() + Math.round(n).toLocaleString();
+}
+function fmtCurrencyMicro(n) {
+  if (n == null || isNaN(n)) return '-';
+  const sym = getCurrencySymbol();
+  if (n < 1) return sym + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  return sym + n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+function fmtCount(n) {
+  if (n == null || isNaN(n)) return '-';
+  return Math.round(n).toLocaleString();
+}
+function fmtPct(n, frac = 1) {
+  if (n == null || isNaN(n)) return '-';
+  return n.toFixed(frac) + '%';
+}
+
+/* Per-lever rounding matched to the Excel v2 ROUND() granularity */
+function roundExcel(n, places) {
+  const f = Math.pow(10, -places);
+  return Math.round(n / f) * f;
+}
+function fmtRangeAt(n, places) {
+  if (n == null || isNaN(n) || n <= 0) return '-';
+  const minV = roundExcel(n * 0.9, places);
+  const maxV = roundExcel(n * 1.1, places);
+  return fmtCurrencyExact(minV) + ' - ' + fmtCurrencyExact(maxV);
+}
+
+/* ============================================================
+ * Slider component  (Sov ROI style)
+ * ============================================================ */
+const SLIDER_RES = 10000;
+function interp(pts, x, ix, iy) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const x0 = pts[i][ix], x1 = pts[i+1][ix];
+    if ((x >= x0 && x <= x1) || (x <= x0 && x >= x1)) {
+      const t = (x - x0) / (x1 - x0);
+      return pts[i][iy] + t * (pts[i+1][iy] - pts[i][iy]);
+    }
+  }
+  return pts[pts.length-1][iy];
+}
+const REVENUE_TRANSFORM = {
+  points: [[0,0], [5e9, 0.30], [25e9, 0.60], [100e9, 0.85], [400e9, 1.0]],
+  toPos(v) { return interp(this.points, v, 0, 1); },
+  toVal(p) { return interp(this.points, p, 1, 0); },
+};
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function createSlider(host, opts) {
+  const {
+    label = '', min = 0, max = 100, step = 1, value, format,
+    ticks = [], transform, suffix, valueBig, onChange,
+  } = opts;
+  const xform = transform || null;
+  const pctFor = v => xform ? xform.toPos(v) * 100 : ((v - min) / (max - min)) * 100;
+  let current = clamp(value, min, max);
+  const initRange = xform ? Math.round(xform.toPos(current) * SLIDER_RES) : current;
+
+  host.classList.add('slider-field');
+  host.innerHTML = `
+    <div class="sf-head">
+      <span class="sf-label">${label}</span>
+      <span class="sf-value-display ${valueBig ? 'big' : ''}">
+        <input type="text" class="sf-num" value="${format(current)}" spellcheck="false" />
+        ${suffix ? `<span class="suffix">${suffix}</span>` : ''}
+      </span>
+    </div>
+    <div class="sf-row">
+      <input type="range" class="sf-range"
+             min="${xform ? 0 : min}" max="${xform ? SLIDER_RES : max}" step="${xform ? 1 : step}"
+             value="${initRange}" />
+    </div>
+    ${ticks.length ? '<div class="sf-ticks">' + ticks.map(t =>
+      `<span class="tick ${t.archetype ? 'archetype' : ''}" style="left:${pctFor(t.value)}%">${t.label}</span>`
+    ).join('') + '</div>' : ''}
+  `;
+
+  const range = host.querySelector('.sf-range');
+  const num   = host.querySelector('.sf-num');
+  const display = host.querySelector('.sf-value-display');
+
+  function updateFill() {
+    range.style.setProperty('--sf-fill', pctFor(current) + '%');
+  }
+  function setValue(v, source) {
+    v = clamp(parseFloat(v), min, max);
+    if (isNaN(v)) return;
+    current = v;
+    range.value = xform ? Math.round(xform.toPos(v) * SLIDER_RES) : v;
+    if (source !== 'num') num.value = format(v);
+    updateFill();
+    onChange?.(v);
+  }
+
+  range.addEventListener('input', () => {
+    const real = xform ? xform.toVal(parseFloat(range.value) / SLIDER_RES) : parseFloat(range.value);
+    setValue(real, 'range');
+  });
+  display.addEventListener('click', e => { if (e.target !== num) num.focus(); });
+  num.addEventListener('focus', () => { num.value = String(current); num.select(); });
+  num.addEventListener('blur',  () => {
+    let n = parseFloat(num.value.replace(/[^\d.\-]/g, ''));
+    if (isNaN(n)) n = current;
+    setValue(n, 'num');
+    num.value = format(current);
+  });
+  num.addEventListener('keydown', e => { if (e.key === 'Enter') num.blur(); });
+  updateFill();
+
+  return {
+    get value() { return current; },
+    setValue(v) { setValue(v, 'external'); num.value = format(current); },
+    refreshFormat() { num.value = format(current); },
+  };
+}
+
+/* ============================================================
+ * Calculations (Ecosystem_value_calculator_v2.xlsx)
+ * ============================================================ */
+function chosenBaselineMin() {
+  return state.downtime.mode === 'custom' && state.downtime.minutes > 0
+    ? state.downtime.minutes
+    : BASELINE_DOWNTIME_MIN_PER_YR;
+}
+function chosenCostPerConn(sol) {
+  return state.costPerConn.mode === 'custom' && state.costPerConn.value > 0
+    ? state.costPerConn.value
+    : sol.benchCostPerConnection;
+}
+function chosenOnboardingFrom(sol) {
+  if (state.onboarding.mode === 'custom' && state.onboarding.weeks > 0) {
+    const wk = state.onboarding.weeks;
+    return wk + (wk === 1 ? ' week' : ' weeks');
+  }
+  return sol.onboardingFrom;
+}
+
+/* ----- Effective benchmark assumptions (default unless seller overrides) ----- */
+function effOutageCostPerHr() {
+  if (state.assumptions.outageCostPerHr != null) return state.assumptions.outageCostPerHr;
+  return OUTAGE_COST_PER_HR[archetypeFor(state.revenue)];
+}
+function effEqxCostPerConn(sol) {
+  if (state.assumptions.eqxCostPerConn != null) return state.assumptions.eqxCostPerConn;
+  return sol ? sol.eqxCostPerConnection : 0;
+}
+function effEqxDowntimeMin() {
+  if (state.assumptions.eqxDowntimeMin != null) return state.assumptions.eqxDowntimeMin;
+  return POST_EQX_DOWNTIME_MIN_PER_YR;
+}
+
+/* Connectivity cost optimization is a MONTHLY saving (cost per connection is monthly). */
+function calcCostOptimizationMonthly() {
+  const sol = selectedSolution();
+  if (!sol) return 0;
+  const benchCost = chosenCostPerConn(sol);
+  const savingsPerConn = Math.max(0, benchCost - effEqxCostPerConn(sol));
+  return savingsPerConn * state.numConnections;
+}
+function calcCostOptimizationAnnual() {
+  return calcCostOptimizationMonthly() * 12;
+}
+
+function calcDowntimeSavings() {
+  const sol = selectedSolution();
+  if (!sol) return 0;
+  const costPerHr = effOutageCostPerHr();
+  const baseline = chosenBaselineMin();
+  const postEqx = effEqxDowntimeMin();
+  const annualHours = baseline / 60;
+  const reductionPct = Math.max(0, (baseline - postEqx) / baseline);
+  const annualCost  = annualHours * costPerHr;
+  const inScopeCost = annualCost * state.scopePct;
+  return inScopeCost * reductionPct;
+}
+
+function calcOnboarding() {
+  const sol = selectedSolution();
+  if (!sol) return { from: '-', to: '-' };
+  return { from: chosenOnboardingFrom(sol), to: sol.onboardingTo };
+}
+
+function calcWorkloadTotal(workloadId) {
+  const wl = WORKLOADS.find(w => w.id === workloadId);
+  if (!wl) return 0;
+  return wl.compute(state.workloadInputs[workloadId]) || 0;
+}
+function calcLatencyTotal() {
+  if (state.latencyOptIn !== 'yes') return 0;
+  let total = 0;
+  WORKLOADS.forEach(w => { if (state.workloadSel[w.id]) total += calcWorkloadTotal(w.id); });
+  return total;
+}
+
+/* ============================================================
+ * Step 1 render
+ * ============================================================ */
+function renderSolutionCards() {
+  const host = document.getElementById('solutionCards');
+  host.innerHTML = SOLUTIONS.map(s => `
+    <div class="select-card ${state.solutionId === s.id ? 'selected' : ''}" data-sol="${s.id}" role="button" tabindex="0">
+      <div class="sc-check"></div>
+      <div class="sc-tag">${s.tag}</div>
+      <h3 class="sc-title">${s.name}</h3>
+      <p class="sc-desc">${s.short}</p>
+    </div>
+  `).join('');
+  host.querySelectorAll('.select-card').forEach(c => {
+    c.addEventListener('click', () => {
+      state.solutionId = c.dataset.sol;
+      renderSolutionCards();
+      updateBenchDisplays();
+      updateNavButtons();
+    });
+    c.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); }
+    });
+  });
+}
+
+function renderRegionPills() {
+  document.querySelectorAll('#regionPills .pill').forEach(btn => {
+    btn.classList.toggle('selected', state.region === btn.dataset.region);
+    btn.addEventListener('click', () => {
+      state.region = btn.dataset.region;
+      state.currencyCode = REGION_CURRENCIES[state.region][0].code;
+      renderRegionPills();
+      renderCurrencyTray();
+      refreshAllSliderFormats();
+      updateBenchDisplays();
+      updateNavButtons();
+    });
+  });
+  renderCurrencyTray();
+}
+
+function renderCurrencyTray() {
+  const tray = document.getElementById('currencyTray');
+  const pills = document.getElementById('currencyPills');
+  if (!state.region) { tray.hidden = true; pills.innerHTML = ''; return; }
+  tray.hidden = false;
+  const list = REGION_CURRENCIES[state.region];
+  pills.innerHTML = list.map(c => `
+    <button class="currency-pill ${state.currencyCode === c.code ? 'selected' : ''}" data-code="${c.code}" type="button">
+      <span class="cp-symbol">${c.symbol}</span>
+      <span class="cp-code">${c.code}</span>
+    </button>
+  `).join('');
+  pills.querySelectorAll('.currency-pill').forEach(p =>
+    p.addEventListener('click', () => {
+      state.currencyCode = p.dataset.code;
+      renderCurrencyTray();
+      refreshAllSliderFormats();
+      updateBenchDisplays();
+    })
+  );
+}
+
+function updateArchetypePill() {
+  const pill = document.getElementById('archetypePill');
+  const txt  = document.getElementById('archetypeText');
+  if (state.revenue > 0) {
+    pill.style.display = 'inline-flex';
+    txt.textContent = archetypeFor(state.revenue);
+  } else {
+    pill.style.display = 'none';
+  }
+}
+
+const sliders = {};
+
+function buildStep1Sliders() {
+  sliders.revenue = createSlider(document.getElementById('slider-revenue'), {
+    label: 'Annual revenue',
+    min: 0, max: 400e9, value: state.revenue, transform: REVENUE_TRANSFORM,
+    format: v => v <= 0 ? 'Drag to enter' : fmtCurrency(v),
+    valueBig: true,
+    ticks: [
+      { value: 0,     label: '0' },
+      { value: 5e9,   label: fmtCurrency(5e9), archetype: true },
+      { value: 25e9,  label: fmtCurrency(25e9), archetype: true },
+      { value: 100e9, label: fmtCurrency(100e9) },
+      { value: 400e9, label: fmtCurrency(400e9) },
+    ],
+    onChange: v => { state.revenue = v; updateArchetypePill(); updateNavButtons(); },
+  });
+  sliders.scope = createSlider(document.getElementById('slider-scope'), {
+    label: 'Share of footprint in scope',
+    min: 0, max: 100, step: 1, value: state.scopePct * 100,
+    format: v => v <= 0 ? 'Drag to enter' : v.toFixed(0) + '%',
+    onChange: v => { state.scopePct = v / 100; updateNavButtons(); },
+  });
+  sliders.conns = createSlider(document.getElementById('slider-conns'), {
+    label: 'Number of connections',
+    min: 0, max: 500, step: 1, value: state.numConnections,
+    format: v => Math.round(v) <= 0
+      ? 'Drag to enter'
+      : Math.round(v).toLocaleString() + (Math.round(v) === 1 ? ' connection' : ' connections'),
+    onChange: v => { state.numConnections = Math.round(v); updateNavButtons(); },
+  });
+  updateArchetypePill();
+}
+
+/* ============================================================
+ * Step 2 render - option-card pattern
+ * ============================================================ */
+function bindOptionCardRow(optKey, sliderId, sliderOpts, onModeChange) {
+  const row = document.querySelector(`.opt-grid[data-opt="${optKey}"]`);
+  if (!row) return;
+  const cards = row.querySelectorAll('.option-card');
+
+  function applyMode(mode) {
+    state[optKey].mode = mode;
+    cards.forEach(c => c.classList.toggle('selected', c.dataset.mode === mode));
+    if (mode === 'custom') {
+      /* User chose to enter their own value. Reset to 0 per the spec. */
+      if (optKey === 'onboarding') state.onboarding.weeks = 0;
+      if (optKey === 'downtime')   state.downtime.minutes = 0;
+      if (optKey === 'costPerConn')state.costPerConn.value = 0;
+      sliders[optKey]?.setValue(0);
+    }
+    onModeChange?.();
+    updateNavButtons();
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', e => {
+      /* Clicking inside the slider value pill or the range should not flip mode */
+      if (e.target.closest('.sf-row') || e.target.closest('.sf-value-display')) return;
+      applyMode(card.dataset.mode);
+    });
+  });
+
+  const sliderHost = document.getElementById(sliderId);
+  if (sliderHost) {
+    sliders[optKey] = createSlider(sliderHost, sliderOpts);
+  }
+}
+
+function renderStep2() {
+  bindOptionCardRow('onboarding', 'slider-onboarding', {
+    label: 'Customer-provided onboarding time',
+    min: 0, max: 52, step: 1, value: 0,
+    format: v => Math.round(v) === 0 ? 'Drag to enter' : (Math.round(v) + (Math.round(v) === 1 ? ' week' : ' weeks')),
+    onChange: v => { state.onboarding.weeks = Math.round(v); },
+  });
+
+  bindOptionCardRow('downtime', 'slider-downtime', {
+    label: 'Customer-provided downtime',
+    min: 0, max: 1440, step: 5, value: 0,
+    format: v => Math.round(v) === 0 ? 'Drag to enter' : (Math.round(v).toLocaleString() + ' min / yr'),
+    onChange: v => { state.downtime.minutes = Math.round(v); },
+  });
+
+  bindOptionCardRow('costPerConn', 'slider-costPerConn', {
+    label: 'Customer-provided cost per connection',
+    min: 0, max: 10_000, step: 25, value: 0,
+    format: v => Math.round(v) === 0 ? 'Drag to enter' : (getCurrencySymbol() + Math.round(v).toLocaleString() + ' / connection / month'),
+    onChange: v => { state.costPerConn.value = Math.round(v); },
+  });
+
+  updateBenchDisplays();
+  bindAssumptionInputs();
+
+  document.querySelectorAll('.opt-in-card').forEach(c => {
+    c.classList.toggle('selected', state.latencyOptIn === c.dataset.optin);
+    c.addEventListener('click', () => {
+      state.latencyOptIn = c.dataset.optin;
+      document.querySelectorAll('.opt-in-card').forEach(cc => cc.classList.toggle('selected', cc === c));
+      updateNavButtons();
+    });
+  });
+}
+
+function bindAssumptionInputs() {
+  const toggle = document.getElementById('assumpToggle');
+  const content = document.getElementById('assumpContent');
+  if (toggle && content) {
+    toggle.addEventListener('click', () => {
+      const open = content.classList.toggle('open');
+      toggle.classList.toggle('open', open);
+    });
+  }
+  const oc = document.getElementById('inp-outageCost');
+  const ec = document.getElementById('inp-eqxConn');
+  const ed = document.getElementById('inp-eqxDowntime');
+  if (oc) oc.addEventListener('input', () => {
+    const v = parseFloat(oc.value);
+    state.assumptions.outageCostPerHr = (oc.value === '' || isNaN(v)) ? null : Math.max(0, v);
+  });
+  if (ec) ec.addEventListener('input', () => {
+    const v = parseFloat(ec.value);
+    state.assumptions.eqxCostPerConn = (ec.value === '' || isNaN(v)) ? null : Math.max(0, v);
+  });
+  if (ed) ed.addEventListener('input', () => {
+    const v = parseFloat(ed.value);
+    state.assumptions.eqxDowntimeMin = (ed.value === '' || isNaN(v)) ? null : Math.max(0, v);
+  });
+  const reset = document.getElementById('assumpReset');
+  if (reset) reset.addEventListener('click', () => {
+    state.assumptions = { outageCostPerHr: null, eqxCostPerConn: null, eqxDowntimeMin: null };
+    syncAssumptionInputs();
+  });
+}
+
+/* Refresh the assumption inputs + hints with current effective defaults. */
+function syncAssumptionInputs() {
+  const sol = selectedSolution();
+  const sym = getCurrencySymbol();
+  const arch = archetypeFor(state.revenue);
+  const oc = document.getElementById('inp-outageCost');
+  const ec = document.getElementById('inp-eqxConn');
+  const ed = document.getElementById('inp-eqxDowntime');
+  if (oc) oc.value = Math.round(effOutageCostPerHr());
+  if (ec) ec.value = Math.round(effEqxCostPerConn(sol));
+  if (ed) ed.value = Math.round(effEqxDowntimeMin());
+  document.querySelectorAll('#assumpContent .ai-prefix').forEach(p => p.textContent = sym);
+
+  const oHint = document.getElementById('outageHint');
+  if (oHint) oHint.textContent = 'Benchmark for ' + arch + ': ' + sym + OUTAGE_COST_PER_HR[arch].toLocaleString() + ' / hr';
+  const cHint = document.getElementById('eqxConnHint');
+  if (cHint && sol) cHint.textContent = 'Benchmark: ' + sym + sol.eqxCostPerConnection.toLocaleString() + ' / month';
+  const dHint = document.getElementById('eqxDowntimeHint');
+  if (dHint) dHint.textContent = 'Benchmark: ' + POST_EQX_DOWNTIME_MIN_PER_YR + ' min / yr';
+}
+
+function updateBenchDisplays() {
+  const sol = selectedSolution();
+  const bench = sol ? sol.benchCostPerConnection : 1250;
+  const el = document.getElementById('bench-costPerConn');
+  if (el) el.textContent = getCurrencySymbol() + bench.toLocaleString() + ' / connection / month';
+  syncAssumptionInputs();
+}
+
+function refreshAllSliderFormats() {
+  Object.values(sliders).forEach(s => s?.refreshFormat && s.refreshFormat());
+}
+
+/* ============================================================
+ * Step 3 render
+ * ============================================================ */
+function inputFormatter(type) {
+  switch (type) {
+    case 'currency':      return v => fmtCurrencyExact(v);
+    case 'currencyMicro': return v => fmtCurrencyMicro(v);
+    case 'count':         return v => fmtCount(v);
+    case 'percent':       return v => v.toFixed(2).replace(/\.00$/, '') + '%';
+    default:              return v => String(v);
+  }
+}
+function inputStep(inp) {
+  if (inp.step) return inp.step;
+  if (inp.type === 'currencyMicro') return 0.005;
+  if (inp.type === 'percent')       return 0.05;
+  if (inp.type === 'count')         return Math.max(1, Math.round((inp.max || 1) / 1000));
+  return Math.max(1, Math.round((inp.max || 1) / 1000));
+}
+function unitTag(t) {
+  if (t === 'currency' || t === 'currencyMicro') return getCurrencySymbol();
+  if (t === 'percent') return '%';
+  if (t === 'count') return '#';
+  return '';
+}
+
+function renderWorkloads() {
+  const host = document.getElementById('workloadList');
+  const groups = ['Capital markets', 'Payments', 'Banking'];
+  host.innerHTML = groups.map(g => {
+    const items = WORKLOADS.filter(w => w.group === g);
+    return `
+      <div class="group-banner">
+        <div class="g-bar"></div>
+        <h2>${g}</h2>
+        <span class="g-count">${items.length} workloads</span>
+      </div>
+      ${items.map(w => renderWorkloadCard(w)).join('')}
+    `;
+  }).join('');
+
+  WORKLOADS.forEach(w => bindWorkloadCard(w));
+  recomputeWorkloads();
+}
+
+function renderWorkloadCard(w) {
+  const sel = !!state.workloadSel[w.id];
+  return `
+    <div class="wl-card ${sel ? 'selected' : ''}" data-wl="${w.id}">
+      <div class="wl-head">
+        <div class="wl-check"></div>
+        <div>
+          <p class="wl-title">${w.title}</p>
+          <p class="wl-latency">${w.latency}</p>
+        </div>
+        <div class="wl-uplift">
+          <span>Annual uplift</span>
+          <span class="num" data-uplift-for="${w.id}">${fmtCurrencyExact(0)}</span>
+          <span class="wl-incomplete-badge">Inputs needed</span>
+        </div>
+      </div>
+      <div class="wl-body">
+        <div class="wl-note"><strong>How to use this card:</strong> If we could get the customer's latency to the EQX range above (as we have done for similar customers), what would they expect the listed lifts to be? Inputs default to zero - drag each slider to the customer-grounded value. If they already operate at or near our target latency, click <em>Unselect this workload</em> at the bottom.</div>
+        <div class="wl-inputs">
+          ${w.inputs.map(inp => `
+            <div class="wl-input-block">
+              <div class="wl-input-label">${inp.label}<span class="unit-tag">${unitTag(inp.type)}</span></div>
+              <div class="slider-field" id="wl-${w.id}-${inp.id}"></div>
+              <div class="wl-input-note">${inp.note}</div>
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" class="wl-unselect" data-unselect="${w.id}">Customer already has comparable latency - unselect this workload</button>
+      </div>
+    </div>
+  `;
+}
+
+function bindWorkloadCard(w) {
+  const card = document.querySelector(`.wl-card[data-wl="${w.id}"]`);
+  if (!card) return;
+  const head = card.querySelector('.wl-head');
+  head.addEventListener('click', () => {
+    const next = !state.workloadSel[w.id];
+    state.workloadSel[w.id] = next;
+    card.classList.toggle('selected', next);
+    if (next) {
+      /* When the workload is freshly opened, reset every input to 0 */
+      w.inputs.forEach(inp => { state.workloadInputs[w.id][inp.id] = 0; });
+      buildWorkloadSliders(w, true);
+    }
+    recomputeWorkloads();
+  });
+  const unsel = card.querySelector('.wl-unselect');
+  unsel?.addEventListener('click', () => {
+    state.workloadSel[w.id] = false;
+    card.classList.remove('selected');
+    recomputeWorkloads();
+  });
+  if (state.workloadSel[w.id]) buildWorkloadSliders(w, false);
+}
+
+function buildWorkloadSliders(w, forceRebuild) {
+  w.inputs.forEach(inp => {
+    const host = document.getElementById(`wl-${w.id}-${inp.id}`);
+    if (!host) return;
+    if (host.dataset.built && !forceRebuild) return;
+    host.dataset.built = '1';
+    host.innerHTML = '';
+    createSlider(host, {
+      label: '',
+      min: 0, max: inp.max, step: inputStep(inp),
+      value: state.workloadInputs[w.id][inp.id] || 0,
+      format: inputFormatter(inp.type),
+      onChange: v => {
+        state.workloadInputs[w.id][inp.id] = v;
+        const upliftEl = document.querySelector(`[data-uplift-for="${w.id}"]`);
+        const total = calcWorkloadTotal(w.id);
+        if (upliftEl) upliftEl.textContent = fmtCurrencyExact(total);
+        recomputeWorkloads();
+      },
+    });
+  });
+}
+
+function recomputeWorkloads() {
+  let total = 0;
+  WORKLOADS.forEach(w => {
+    const v = state.workloadSel[w.id] ? calcWorkloadTotal(w.id) : 0;
+    total += v;
+    const el = document.querySelector(`[data-uplift-for="${w.id}"]`);
+    if (el) el.textContent = state.workloadSel[w.id] ? fmtCurrencyExact(v) : fmtCurrencyExact(0);
+  });
+  const rt = document.getElementById('rtTotal');
+  if (rt) rt.textContent = fmtCurrencyExact(total);
+  step3UpdateNav();
+}
+
+/* Step 3 gating: every input on every selected workload must be > 0.
+   Unselected workloads do not block. */
+function step3Status() {
+  const incomplete = new Set();
+  for (const w of WORKLOADS) {
+    if (!state.workloadSel[w.id]) continue;
+    for (const inp of w.inputs) {
+      if (!(state.workloadInputs[w.id][inp.id] > 0)) {
+        incomplete.add(w.id);
+        break;
+      }
+    }
+  }
+  return { ok: incomplete.size === 0, incomplete };
+}
+
+function step3UpdateNav() {
+  const { ok, incomplete } = step3Status();
+  document.querySelectorAll('.wl-card').forEach(card => {
+    const id = card.dataset.wl;
+    card.classList.toggle('incomplete', incomplete.has(id));
+  });
+  const btn  = document.getElementById('toStep4');
+  const hint = document.getElementById('step3Hint');
+  if (btn) {
+    btn.disabled = !ok;
+    btn.title    = ok ? '' : 'Fill every input on the workloads you selected to continue.';
+  }
+  if (hint) hint.classList.toggle('show', !ok);
+}
+
+/* ============================================================
+ * Step 4 render - grouped Hard / Soft + detail breakdown
+ * ============================================================ */
+function buildBenefitCards() {
+  const sol = selectedSolution();
+  if (!sol) return { hard: [], soft: [] };
+
+  const arch = archetypeFor(state.revenue);
+  const monthlyCost = calcCostOptimizationMonthly();
+  const annualCost  = monthlyCost * 12;
+  const downtime = calcDowntimeSavings();
+  const onb      = calcOnboarding();
+  const latency  = calcLatencyTotal();
+  const sym      = getCurrencySymbol();
+
+  const hard = [];
+  if (state.leverOn.cost) hard.push({
+    key: 'cost',
+    badge: 'Connectivity cost optimization',
+    label: 'Annual savings on connectivity spend',
+    value: fmtRangeAt(annualCost, -3),
+    sub: 'Monthly impact: ' + fmtRangeAt(monthlyCost, -3) + '. Versus traditional NSP-provider connectivity (~' + sym + '1,250 / connection / month), consolidated onto Equinix at ' + sym + effEqxCostPerConn(sol).toLocaleString() + ' / connection / month.',
+  });
+  if (state.leverOn.downtime) hard.push({
+    key: 'downtime',
+    badge: 'Downtime avoided savings',
+    label: 'Annual cost of outages avoided',
+    value: fmtRangeAt(downtime, -5),
+    sub: arch + ' archetype: ' + sym + (effOutageCostPerHr() / 1e6).toLocaleString(undefined, { maximumFractionDigits: 2 }) + 'M / hr outage cost, ~' + Math.round(((chosenBaselineMin() - effEqxDowntimeMin()) / chosenBaselineMin()) * 100) + '% downtime reduction.',
+  });
+  if (state.latencyOptIn === 'yes' && state.leverOn.latency) {
+    const selectedCount = WORKLOADS.filter(w => state.workloadSel[w.id]).length;
+    hard.push({
+      key: 'latency',
+      badge: 'Latency-specific annual business impact',
+      label: 'Revenue uplift from workload-level latency improvements',
+      value: latency > 0 ? fmtRangeAt(latency, -5) : 'Add a workload on the previous step',
+      sub: latency > 0 ? (selectedCount + ' workload' + (selectedCount === 1 ? '' : 's') + ' selected, summed across the customer\'s input.') : 'Go back and pick at least one workload.',
+    });
+  }
+
+  const soft = [];
+  if (state.leverOn.onboarding) soft.push({
+    key: 'onboarding',
+    badge: 'Faster partner / customer onboarding',
+    label: 'Time to provision a new connection',
+    value: 'From ' + onb.from + ' to ' + onb.to,
+    sub: 'Structural acceleration - value compounds with every new partner the customer brings on.',
+  });
+  if (state.leverOn.simpleops) soft.push({
+    key: 'simpleops',
+    badge: 'Simple operations / governance',
+    label: 'Operating model & governance',
+    value: 'Standardized & auditable',
+    sub: 'One controlled way to connect partners instead of a unique pattern for each relationship.',
+  });
+
+  return { hard, soft };
+}
+
+function renderResults() {
+  const sol = selectedSolution();
+  if (!sol) return;
+
+  /* profile chips */
+  const arch = archetypeFor(state.revenue);
+  const chips = [
+    sol.name,
+    'Revenue: ' + fmtCurrency(state.revenue),
+    'Archetype: ' + arch,
+    'Scope: ' + Math.round(state.scopePct * 100) + '%',
+    state.numConnections.toLocaleString() + ' connection' + (state.numConnections === 1 ? '' : 's'),
+    'Currency: ' + getCurrencyCode(),
+  ];
+  document.getElementById('profileChips').innerHTML =
+    chips.map(c => `<span class="pchip">${c}</span>`).join('');
+
+  /* lever-selection chips */
+  renderLeverChips();
+
+  /* benefit grid (grouped) */
+  const { hard, soft } = buildBenefitCards();
+  const hardHtml = hard.length
+    ? `<div class="benefit-group">
+        <div class="benefit-group-banner hard">Hard savings <span class="bg-sub">dollar-quantified benefits</span></div>
+        <div class="benefit-row">${hard.map(c => renderBenefitCard(c, 'hard')).join('')}</div>
+      </div>`
+    : '';
+  const softHtml = soft.length
+    ? `<div class="benefit-group">
+        <div class="benefit-group-banner soft">Soft benefits <span class="bg-sub">operational and strategic upside</span></div>
+        <div class="benefit-row">${soft.map(c => renderBenefitCard(c, 'soft')).join('')}</div>
+      </div>`
+    : '';
+  document.getElementById('benefitGrid').innerHTML =
+    (hardHtml + softHtml) ||
+    '<p style="font-style:italic; color:var(--ink-3); margin:8px 0 0;">No value levers selected. Use the toggles above to add levers to this view.</p>';
+
+  document.querySelectorAll('.benefit-card').forEach(el => {
+    el.addEventListener('click', () => openModal(el.dataset.card));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(el.dataset.card); }
+    });
+  });
+
+  /* other (strategic, non-quantifiable) levers */
+  document.getElementById('otherLeversList').innerHTML =
+    STRATEGIC_LEVERS.map(([name, desc, why]) =>
+      `<li><span class="sl-name">${name}</span><span class="sl-desc">${desc}</span>${why ? `<span class="sl-why">Why it matters: ${why}</span>` : ''}</li>`).join('');
+
+  /* detail breakdown */
+  document.getElementById('detailContent').innerHTML = renderDetailBreakdown();
+}
+
+/* Value-lever selection chips (seller can show / hide each lever). */
+function renderLeverChips() {
+  const defs = [
+    { key: 'cost',       label: 'Connectivity cost optimization' },
+    { key: 'downtime',   label: 'Downtime avoided savings' },
+  ];
+  if (state.latencyOptIn === 'yes') defs.push({ key: 'latency', label: 'Latency-specific business impact' });
+  defs.push({ key: 'onboarding', label: 'Faster onboarding' });
+  defs.push({ key: 'simpleops',  label: 'Simple operations / governance' });
+
+  const host = document.getElementById('leverChips');
+  host.innerHTML = defs.map(d =>
+    `<button type="button" class="lever-chip ${state.leverOn[d.key] ? 'on' : 'off'}" data-lever="${d.key}" aria-pressed="${state.leverOn[d.key]}">
+      <span class="lc-box"></span><span class="lc-label">${d.label}</span>
+    </button>`).join('');
+  host.querySelectorAll('.lever-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.lever;
+      state.leverOn[k] = !state.leverOn[k];
+      renderResults();
+    });
+  });
+}
+
+function renderBenefitCard(c, kind) {
+  return `
+    <div class="benefit-card ${kind}" data-card="${c.key}" tabindex="0" role="button" aria-label="${c.badge}">
+      <span class="badge">${c.badge}</span>
+      <div class="b-label">${c.label}</div>
+      <div class="b-value">${c.value}</div>
+      <div class="b-sub">${c.sub}</div>
+    </div>
+  `;
+}
+
+function openModal(key) {
+  const sol = selectedSolution();
+  const solId = sol ? sol.id : 'hub';
+  const rationale = (VALUE_LEVER_RATIONALES[key] && VALUE_LEVER_RATIONALES[key][solId]) || [];
+  const card = document.getElementById('modal');
+  card.classList.toggle('soft', key === 'onboarding' || key === 'simpleops');
+  document.getElementById('modalTitle').textContent =
+    (LEVER_NAMES[key] || '') + (sol ? ' \u2014 why it matters for ' + sol.name : '');
+  document.getElementById('modalBody').innerHTML =
+    rationale.map(p => `<p style="margin:0 0 12px;">${p}</p>`).join('') +
+    `<p class="modal-note">See <strong>The numbers behind the analysis</strong> below for the assumptions and formulas behind any quantified figure.</p>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click', () =>
+  document.getElementById('modalOverlay').classList.remove('open'));
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'modalOverlay') e.currentTarget.classList.remove('open');
+});
+
+/* ============================================================
+ * Detail breakdown table (Step 4 expandable)
+ * ============================================================ */
+function renderDetailBreakdown() {
+  const sol = selectedSolution();
+  if (!sol) return '';
+  const arch = archetypeFor(state.revenue);
+  const sym = getCurrencySymbol();
+  const benchCost = chosenCostPerConn(sol);
+  const eqxConn = effEqxCostPerConn(sol);
+  const savingsPerConn = Math.max(0, benchCost - eqxConn);
+  const monthlyCost = savingsPerConn * state.numConnections;
+  const annualCost = monthlyCost * 12;
+
+  const baseline = chosenBaselineMin();
+  const postEqx = effEqxDowntimeMin();
+  const annualHours = baseline / 60;
+  const costPerHr = effOutageCostPerHr();
+  const reductionPct = Math.max(0, (baseline - postEqx) / baseline);
+  const annualOutageCost = annualHours * costPerHr;
+  const inScopeCost = annualOutageCost * state.scopePct;
+  const downtime = inScopeCost * reductionPct;
+
+  const onb = calcOnboarding();
+  const ov = state.assumptions;
+  const ovTag = ' <span style="color:var(--brand-purple); font-weight:600;">(adjusted)</span>';
+
+  let workloadRows = '';
+  let latencyTotal = 0;
+  if (state.latencyOptIn === 'yes') {
+    const rows = WORKLOADS
+      .filter(w => state.workloadSel[w.id])
+      .map(w => {
+        const uplift = calcWorkloadTotal(w.id);
+        latencyTotal += uplift;
+        const inputBits = w.inputs.map(inp => {
+          const val = state.workloadInputs[w.id][inp.id] || 0;
+          return inp.label + ': ' + inputFormatter(inp.type)(val);
+        }).join(' | ');
+        return `<tr>
+          <td>${w.title}</td>
+          <td style="font-size:11.5px; color:var(--ink-3);">${inputBits}</td>
+          <td class="num">${fmtCurrencyExact(uplift)}</td>
+        </tr>`;
+      });
+    workloadRows = rows.length
+      ? `<table>
+          <thead><tr><th>Workload</th><th>Inputs</th><th style="text-align:right;">Uplift</th></tr></thead>
+          <tbody>${rows.join('')}</tbody>
+          <tfoot><tr><td colspan="2" style="font-weight:700;">Total latency-specific annual business impact</td><td class="num" style="font-weight:800;">${fmtCurrencyExact(latencyTotal)}</td></tr></tfoot>
+        </table>`
+      : `<p style="font-style:italic; color:var(--ink-3); margin:0;">No workloads were selected on Step 3.</p>`;
+  }
+
+  let n = 0;
+  let out = '';
+
+  if (state.leverOn.cost) {
+    n++;
+    out += `
+    <h4>${n}. Connectivity cost optimization</h4>
+    <table>
+      <tr><td>Cost per connection today (monthly)</td><td class="num">${fmtCurrencyExact(benchCost)} (${state.costPerConn.mode === 'custom' && state.costPerConn.value > 0 ? 'customer-provided' : 'NSP benchmark'})</td></tr>
+      <tr><td>Equinix cost per connection (monthly, ${sol.name})</td><td class="num">${fmtCurrencyExact(eqxConn)}${ov.eqxCostPerConn != null ? ovTag : ''}</td></tr>
+      <tr><td>Savings per connection (monthly)</td><td class="num">${fmtCurrencyExact(savingsPerConn)}</td></tr>
+      <tr><td>Number of connections in scope</td><td class="num">${state.numConnections.toLocaleString()}</td></tr>
+      <tr><td style="font-weight:700;">Monthly cost optimization (centre)</td><td class="num" style="font-weight:800;">${fmtCurrencyExact(monthlyCost)}</td></tr>
+      <tr><td style="font-weight:700;">Annual cost optimization (= monthly x 12)</td><td class="num" style="font-weight:800;">${fmtCurrencyExact(annualCost)}</td></tr>
+      <tr><td style="font-weight:700;">Annual range (-10 / +10%, rounded to nearest 1K)</td><td class="num" style="font-weight:800;">${fmtRangeAt(annualCost, -3)}</td></tr>
+    </table>
+    <div class="formula">(NSP cost - Equinix cost) per connection x connections = monthly; annual = monthly x 12</div>`;
+  }
+
+  if (state.leverOn.downtime) {
+    n++;
+    out += `
+    <h4>${n}. Downtime avoided savings</h4>
+    <table>
+      <tr><td>Customer archetype</td><td class="num">${arch}</td></tr>
+      <tr><td>Outage cost per hour</td><td class="num">${fmtCurrencyExact(costPerHr)}${ov.outageCostPerHr != null ? ovTag : ''}</td></tr>
+      <tr><td>Baseline downtime used</td><td class="num">${baseline.toLocaleString()} min / yr (${state.downtime.mode === 'custom' && state.downtime.minutes > 0 ? 'customer-provided' : 'industry benchmark'})</td></tr>
+      <tr><td>Annual downtime hours (= baseline / 60)</td><td class="num">${annualHours.toFixed(2)} hrs</td></tr>
+      <tr><td>Annual downtime achieved with Equinix</td><td class="num">${postEqx} min / yr${ov.eqxDowntimeMin != null ? ovTag : ''}</td></tr>
+      <tr><td>Downtime reduction</td><td class="num">${(reductionPct * 100).toFixed(1)}%</td></tr>
+      <tr><td>In-scope share</td><td class="num">${(state.scopePct * 100).toFixed(0)}%</td></tr>
+      <tr><td>Annual outage cost (full)</td><td class="num">${fmtCurrencyExact(annualOutageCost)}</td></tr>
+      <tr><td>In-scope outage cost</td><td class="num">${fmtCurrencyExact(inScopeCost)}</td></tr>
+      <tr><td style="font-weight:700;">Annual downtime savings (centre)</td><td class="num" style="font-weight:800;">${fmtCurrencyExact(downtime)}</td></tr>
+      <tr><td style="font-weight:700;">Shown range (-10 / +10%, rounded to nearest 100K)</td><td class="num" style="font-weight:800;">${fmtRangeAt(downtime, -5)}</td></tr>
+    </table>
+    <div class="formula">annual hours x outage cost / hr x in-scope share x downtime reduction</div>`;
+  }
+
+  if (state.latencyOptIn === 'yes' && state.leverOn.latency) {
+    n++;
+    out += `
+      <h4>${n}. Latency uplift by workload</h4>
+      ${workloadRows}
+      <div class="formula">total = sum across selected workloads (each computed with its own formula)</div>`;
+  }
+
+  if (state.leverOn.onboarding) {
+    n++;
+    out += `
+    <h4>${n}. Faster partner / customer onboarding</h4>
+    <table>
+      <tr><td>From</td><td class="num">${onb.from}</td></tr>
+      <tr><td>To</td><td class="num">${onb.to}</td></tr>
+    </table>`;
+  }
+
+  return out || '<p style="font-style:italic; color:var(--ink-3); margin:0;">No value levers selected.</p>';
+}
+
+document.getElementById('detailToggle').addEventListener('click', () => {
+  const t = document.getElementById('detailToggle');
+  const c = document.getElementById('detailContent');
+  const open = c.classList.toggle('open');
+  t.classList.toggle('open', open);
+  t.querySelector('span').textContent = open
+    ? 'Hide the supporting assumptions and breakdown'
+    : 'Show the supporting assumptions and breakdown';
+});
+
+/* ============================================================
+ * Navigation
+ * ============================================================ */
+function canGoToStep(n) {
+  if (n === 1) return true;
+  if (n >= 2 && (!state.solutionId || !state.region || !state.currencyCode
+      || state.revenue <= 0 || state.scopePct <= 0 || state.numConnections <= 0)) return false;
+  if (n === 3 && state.latencyOptIn !== 'yes') return false;
+  if (n >= 3 && !state.latencyOptIn) return false;
+  if (n >= 3 && !(state.onboarding.mode && state.downtime.mode && state.costPerConn.mode)) return false;
+  if (n === 4 && state.latencyOptIn === 'yes' && !step3Status().ok) return false;
+  return true;
+}
+
+function goToStep(n) {
+  if (!canGoToStep(n) && n !== 1) return;
+  state.step = n;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+  document.querySelectorAll('.progress .step').forEach(s => {
+    const k = +s.dataset.step;
+    s.classList.toggle('active', k === n);
+    s.classList.toggle('done',   k <  n);
+    s.classList.toggle('skipped', k === 3 && state.latencyOptIn === 'no');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 2) syncAssumptionInputs();
+  if (n === 3) renderWorkloads();
+  if (n === 4) renderResults();
+  updateNavButtons();
+}
+
+function updateNavButtons() {
+  const step1ok = !!state.solutionId && !!state.region && !!state.currencyCode
+                  && state.revenue > 0 && state.scopePct > 0 && state.numConnections > 0;
+  document.getElementById('toStep2').disabled = !step1ok;
+
+  const allOptChosen = !!state.onboarding.mode && !!state.downtime.mode && !!state.costPerConn.mode;
+  const step2ok = allOptChosen && !!state.latencyOptIn;
+  const t3 = document.getElementById('toStep3');
+  t3.disabled = !step2ok;
+  if (!state.latencyOptIn) {
+    t3.textContent = 'Continue \u2192';
+    t3.onclick = null;
+  } else if (state.latencyOptIn === 'no') {
+    t3.textContent = 'Skip to results \u2192';
+    t3.onclick = () => goToStep(4);
+  } else {
+    t3.textContent = 'Continue to workload uplift \u2192';
+    t3.onclick = () => goToStep(3);
+  }
+}
+
+document.querySelectorAll('[data-goto]').forEach(btn =>
+  btn.addEventListener('click', () => goToStep(+btn.dataset.goto)));
+document.querySelectorAll('.progress .step').forEach(s =>
+  s.addEventListener('click', () => {
+    const t = +s.dataset.step;
+    if (t === 3 && state.latencyOptIn !== 'yes') return;
+    if (t <= state.step || canGoToStep(t)) goToStep(t);
+  }));
+document.getElementById('editInputsBtn').addEventListener('click', () => goToStep(1));
+document.getElementById('restartBtn').addEventListener('click', () => location.reload());
+document.getElementById('resetBtn').addEventListener('click', () => location.reload());
+
+/* ============================================================
+ * Boot
+ * ============================================================ */
+renderSolutionCards();
+renderRegionPills();
+buildStep1Sliders();
+renderStep2();
+updateNavButtons();
+document.getElementById('rtTotal').textContent = fmtCurrencyExact(0);
+</script>
+
+</body>
+</html>

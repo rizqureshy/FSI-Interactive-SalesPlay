@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FSI Playbook - Building scalable AI infrastructure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../css/play-main-ai.css">
+<!-- DL-CSS -->
+<link rel="stylesheet" href="../css/play-components.css">
+<!-- /DL-CSS -->
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="logo"><!-- Generator: Adobe Illustrator 28.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 855.18 470.45" style="enable-background:new 0 0 855.18 470.45;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#FFFFFF;}
+</style>
+<polygon class="st0" points="360.02,0 288.02,25.08 288.02,402.81 240.02,386.11 240.02,41.88 96.02,92.17 96.02,335.82 
+	48.04,319.05 48.04,108.9 0,125.7 0,353.16 144.01,403.42 144.01,126.23 192.04,109.49 192.04,420.19 336.04,470.45 336.04,59.19 
+	360.02,50.82 384.01,59.19 384.01,470.45 528.07,420.19 528.07,109.49 576,126.23 576,403.42 720,353.16 720,125.7 671.99,108.9 
+	671.99,319.05 624.04,335.82 624.04,92.17 480.01,41.88 480.01,386.11 431.98,402.81 431.98,25.08 "/>
+<path class="st0" d="M811.93,337.24c24.12,0,43.24-19.94,43.24-43.49v-0.28c0-23.61-18.9-43.27-43.24-43.27
+	c-24.11,0-43.23,19.92-43.23,43.55v0.21C768.7,317.57,787.57,337.24,811.93,337.24 M811.93,332.49c-21.85,0-38.25-17.37-38.25-38.52
+	v-0.21c0-21.14,16.62-38.78,38.25-38.78c21.86,0,38.26,17.37,38.26,38.5v0.28C850.19,314.83,833.55,332.49,811.93,332.49
+	 M794.04,315.34h10.92v-14.15h6.97l9.71,14.15h13.17l-11.44-16.14c5.98-2,9.95-6.69,9.95-13.89c0-10.18-7.73-14.95-18.15-14.95
+	h-21.12V315.34z M804.96,292.24v-12.43h9.46c4.69,0,7.72,2.26,7.72,6.2c0,3.74-2.74,6.23-7.72,6.23H804.96z"/>
+</svg>
+</span>
+    <div class="titles">
+      <div class="play-kicker">GVA FSI Knowledge Spine</div>
+      <h1>Playbook 5 - Building scalable AI infrastructure</h1>
+    </div>
+  </div>
+  <div class="header-actions"><a class="ghost-btn" href="../index.html" id="backToHub">&#8592; FSI playbook hub</a><button type="button" class="ghost-btn" id="dlFullDeck">&#11015;&#65039; Download this playbook (.pptx)</button></div>
+</header>
+
+<nav class="section-nav ribbon-nav">
+  <div class="nav-inner ribbon-inner" id="navInner">
+    <div class="ribbon-home">
+        <button type="button" class="ribbon-pill ribbon-pill-home nav-pill active" data-tab="overview">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="rp-label">Overview</span>
+        </button>
+    </div>
+    <button type="button" class="ribbon-arrow ribbon-arrow-left" id="ribbonArrowL" aria-label="Scroll navigation left">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
+    </button>
+    <div class="ribbon-scroll" id="ribbonScroll">
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="personas">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M2 20c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5"/></svg></span>
+          <span class="rp-label">Persona maps & progression</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-customer nav-pill" data-tab="l1">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+          <span class="rp-label">Pitch deck template</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-customer nav-pill" data-tab="customers">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><polyline points="6 20 9 16 12 18 15 16 18 20"/></svg></span>
+          <span class="rp-label">Customer references</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-customer" data-embed="roi">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="5" y1="8" x2="19" y2="8"/><circle cx="9" cy="12" r="0.6" fill="currentColor"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/><circle cx="15" cy="12" r="0.6" fill="currentColor"/><line x1="14" y1="15" x2="16" y2="17"/></svg></span>
+          <span class="rp-label">Value calculator</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="workload">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 4v16"/></svg></span>
+          <span class="rp-label">Workload mapping</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="customization">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          <span class="rp-label">Customization</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="objections">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3.5-6.6L21 4l-1 4"/><path d="M9 11h.01"/><path d="M12 11h.01"/><path d="M15 11h.01"/></svg></span>
+          <span class="rp-label">Objection handling</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-seller nav-pill" data-tab="competitive">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+          <span class="rp-label">Competitive positioning</span>
+        </button>
+        <button type="button" class="ribbon-pill ribbon-pill-customer nav-pill" data-tab="l2">
+          <span class="rp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg></span>
+          <span class="rp-label">Leave-behind</span>
+        </button>
+    </div>
+    <button type="button" class="ribbon-arrow ribbon-arrow-right" id="ribbonArrowR" aria-label="Scroll navigation right">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+    <div class="ribbon-legend" aria-hidden="true">
+      <span class="rl-item rl-customer">Customer-facing</span>
+      <span class="rl-item rl-seller">Seller-facing</span>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="tab active" id="tab-overview">
+
+    <!-- WHAT IS THIS PLAYBOOK -->
+    <div class="overview-hero what-is-hero">
+      <h2>What is this playbook?</h2>
+      <p>This is a new vertical-specific playbook that enables <strong>value-based selling, grounded in how financial institutions scale AI into production</strong> - latency-sensitive services, payments, trading, risk scoring, embedded finance - operating across multi-cloud stacks with increasing pressure around inference cost, data movement, GPU access, and regulatory compliance.</p>
+      <p>The play reframes AI infrastructure conversations around <strong>inference economics, distributed AI architectures, sovereignty, and ecosystem connectivity</strong>, while equipping sellers with business value narratives, ROI tooling, objection handling, and FSI-specific use cases tied to measurable operational and financial outcomes.</p>
+    </div>
+
+    <!-- SOLUTIONS TO POSITION -->
+    <div class="sol-wrap">
+      <div class="sol-wrap-label">Solutions to position</div>
+      <div class="sol-boxes">
+        <div class="sol-box"><span class="sol-num">1</span><span class="sol-text">Network for AI</span></div>
+        <div class="sol-box"><span class="sol-num">2</span><span class="sol-text">Flexible AI infrastructure strategy</span></div>
+        <div class="sol-box"><span class="sol-num">3</span><span class="sol-text">Metro-edge global scaling</span></div>
+        <div class="sol-box"><span class="sol-num">4</span><span class="sol-text">Instant AI factory / CoE</span></div>
+      </div>
+    </div>
+
+    <!-- SALES PLAY PROGRESSION -->
+    <div class="prog-wrap">
+      <div class="prog-head-row">
+        <h2>Sales play progression</h2>
+        <span class="prog-sub">How a scalable AI infrastructure deal advances from first meeting to technical workshop - who to engage, what to land, and what to capture at each level.</span>
+      </div>
+      <div class="prog-grid">
+      <div class="prog-card prog-l1">
+        <div class="prog-head">
+          <span class="prog-tag">L1</span>
+          <span class="prog-titles">
+            <span class="prog-name">Discovery</span>
+            <span class="prog-theme">Value identification</span>
+          </span>
+        </div>
+        <div class="prog-objective">
+          <h4 class="prog-sec-h">Objective</h4>
+          <p class="prog-oneliner">We understand how digital natives / fintechs and large FSI build AI products - and where infrastructure becomes a blocker.</p>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">Typical personas</h4>
+          <div class="prog-personas">
+          <span class="prog-chip">Head of Data &amp; AI</span>
+          <span class="prog-chip">AI Platform / Platform Engineering Lead</span>
+          <span class="prog-chip">Head of Infrastructure</span>
+          </div>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">What to achieve</h4>
+          <ul class="prog-bullets">
+          <li>Understand the customer's underlying AI strategy, priority workloads, and current infrastructure constraints.</li>
+          <li>Uncover AI ambition over the next 6-12 months and qualify whether Equinix can influence the broader roadmap.</li>
+          <li>Identify initial value levers, introduce the ROI / value approach, and position Equinix in a value-led AI infrastructure conversation.</li>
+          </ul>
+        </div>
+        <div class="prog-capture">
+          <h4 class="prog-sec-h">Information to capture</h4>
+          <ul class="prog-bullets">
+          <li>Top 2-3 AI workloads and where they sit.</li>
+          <li>Biggest blocker - cost, latency, GPU / power, governance, or lock-in.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prog-card prog-l2">
+        <div class="prog-head">
+          <span class="prog-tag">L2</span>
+          <span class="prog-titles">
+            <span class="prog-name">Strategy briefing</span>
+            <span class="prog-theme">Value quantification & workload discovery</span>
+          </span>
+        </div>
+        <div class="prog-objective">
+          <h4 class="prog-sec-h">Objective</h4>
+          <p class="prog-oneliner">We understand your AI ambition and constraints - and can show what your infrastructure must do differently.</p>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">Typical personas</h4>
+          <div class="prog-personas">
+          <span class="prog-chip plus">All L1 personas</span>
+          <span class="prog-chip">CIO / CTO</span>
+          <span class="prog-chip">CISO / Chief Risk Officer</span>
+          </div>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">What to achieve</h4>
+          <ul class="prog-bullets">
+          <li>Dive into Equinix solutions that map to the customer's AI workloads, deployment model, and data / governance requirements.</li>
+          <li>Quantify the value opportunity and assess which workloads or AI initiatives are most suitable for deeper solutioning.</li>
+          <li>Secure buy-in on 1-2 priority topics or workloads to take into the technical workshop.</li>
+          </ul>
+        </div>
+        <div class="prog-capture">
+          <h4 class="prog-sec-h">Information to capture</h4>
+          <ul class="prog-bullets">
+          <li>Anchor workloads and regions for the L3 design.</li>
+          <li>Decision-makers' top business outcomes and architectural guardrails (clouds, sovereignty).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prog-card prog-l3">
+        <div class="prog-head">
+          <span class="prog-tag">L3</span>
+          <span class="prog-titles">
+            <span class="prog-name">Technical workshop</span>
+            <span class="prog-theme">Value demonstration & workload solutioning</span>
+          </span>
+        </div>
+        <div class="prog-objective">
+          <h4 class="prog-sec-h">Objective</h4>
+          <p class="prog-oneliner">We can translate your requirements into a concrete architecture and deployment pattern - not just concepts.</p>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">Typical personas</h4>
+          <div class="prog-personas">
+          <span class="prog-chip">Infra / Networking leadership</span>
+          <span class="prog-chip">Data / AI architects &amp; scientists</span>
+          <span class="prog-chip">Risk / Compliance</span>
+          <span class="prog-chip">Centre of Excellence</span>
+          <span class="prog-chip">30+ cross-functional participants</span>
+          </div>
+        </div>
+        <div class="prog-sec">
+          <h4 class="prog-sec-h">What to achieve</h4>
+          <ul class="prog-bullets">
+          <li>Validate the target solution design and quantify the technical, economic, and operational impact.</li>
+          <li>Demonstrate value through workload-level solutioning - architecture, connectivity, data movement, and deployment requirements.</li>
+          <li>Align on the priority workload for a POC, RFP, or implementation next step.</li>
+          </ul>
+        </div>
+        <div class="prog-capture">
+          <h4 class="prog-sec-h">Information to capture</h4>
+          <ul class="prog-bullets">
+          <li>Detailed workload requirements - latency, throughput, GPU density, availability - by use case.</li>
+          <li>Preferred design option, agreed next step (POC / RFP), and owners on both sides.</li>
+          </ul>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- MEGA TOOLKIT GRID -->
+    <div class="toolkit-mega">
+
+      <button type="button" class="play-glance" data-go-anchor="overview-viewer">
+        <span class="pg-eyebrow">Start here</span>
+        <span class="pg-title">Play at a glance</span>
+        <span class="pg-desc">Pain points &middot; outcomes &middot; Equinix solutions &middot; why it's hard today.</span>
+        <span class="pg-cta">View slides &darr;</span>
+      </button>
+
+      <div class="tk-side customer-side">
+        <div class="tk-banner customer-banner">Customer-facing materials</div>
+        <div class="tk-tiles">
+
+          <button type="button" class="tk-tile" data-go="l1">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+            <span class="tk-tile-title">Pitch deck template</span>
+            <span class="tk-tile-desc">Open the customer conversation - pains, solutions, value.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="l2">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg></span>
+            <span class="tk-tile-title">Leave-behind / Exec summary</span>
+            <span class="tk-tile-desc">Pre-read or post-meeting brief for CIO / CTO.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="customers">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><polyline points="6 20 9 16 12 18 15 16 18 20"/></svg></span>
+            <span class="tk-tile-title">Customer references</span>
+            <span class="tk-tile-desc">Peer success stories by industry.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-embed="roi">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="5" y1="8" x2="19" y2="8"/><circle cx="9" cy="12" r="0.6" fill="currentColor"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/><circle cx="15" cy="12" r="0.6" fill="currentColor"/><line x1="14" y1="15" x2="16" y2="17"/></svg></span>
+            <span class="tk-tile-title">Value calculator</span>
+            <span class="tk-tile-desc">Quantify the financial case.</span>
+            <span class="tk-tile-badge">Contact owner</span>
+          </button>
+
+        </div>
+      </div>
+
+      <div class="tk-side seller-side">
+        <div class="tk-banner seller-banner">Seller-facing materials</div>
+        <div class="tk-tiles seller-tiles">
+
+          <button type="button" class="tk-tile" data-go="personas">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M2 20c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5"/></svg></span>
+            <span class="tk-tile-title">Persona maps &amp; progression</span>
+            <span class="tk-tile-desc">Who to engage at each level &middot; key messages to land.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="workload">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 4v16"/></svg></span>
+            <span class="tk-tile-title">Workload mapping</span>
+            <span class="tk-tile-desc">Use cases &amp; requirements across banking, payments, capital markets.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="competitive">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+            <span class="tk-tile-title">Competitive battlecards</span>
+            <span class="tk-tile-desc">DRT, QTS, NTT, CyrusOne, CoreSite talk tracks.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="objections">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3.5-6.6L21 4l-1 4"/><path d="M9 11h.01"/><path d="M12 11h.01"/><path d="M15 11h.01"/></svg></span>
+            <span class="tk-tile-title">Objection handling</span>
+            <span class="tk-tile-desc">Crisp responses to common pushbacks.</span>
+          </button>
+
+          <button type="button" class="tk-tile" data-go="customization">
+            <span class="tt-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+            <span class="tk-tile-title">Customization &amp; enablement</span>
+            <span class="tk-tile-desc">Tailor the play by FSI sector &middot; conversation starters &middot; nuances.</span>
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PLAY AT A GLANCE - SLIDE VIEWER -->
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="overview" data-dl-label="Play at a glance"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" id="overview-viewer" data-viewer="overview" data-range="7-9"></div>
+  </section>
+
+
+  <section class="tab" id="tab-l1">
+    <div class="sec-head">
+      <h2>Pitch deck template</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Persona: Head of Data &amp; AI, Head of Infrastructure, CIO / CTO</span>
+        <span class="meta-pill">Customer-facing material</span>
+      </div>
+    </div>
+
+    <div class="info-card industry-picker-card">
+      <div class="industry-picker-row">
+        <label for="industrySelect" class="industry-picker-label">Choose the sub-segment</label>
+        <select id="industrySelect" class="industry-select">
+          <option value="fintech" selected>FinTech / Digital natives</option>
+          <option value="payments">Payments</option>
+          <option value="capmkts">Capital markets</option>
+          <option value="banking">Banking</option>
+        </select>
+      </div>
+      <p class="industry-picker-help">The sub-segment-specific opening slides in the viewer below switch to the selected industry; the rest of the discovery storyline stays the same.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Objective</h3>
+      <ul class="bullet-list">
+        <li>Business outcomes / value levers that are top of mind for FSI peers.</li>
+        <li>Market trends in FSI related to AI, with real-life examples for each.</li>
+        <li>Pain points and business risks with real-life examples for each.</li>
+        <li>Equinix differentiation to deliver AI use cases.</li>
+        <li>Equinix solutions to position, with clear linkage to the business outcomes the solutions drive, the differentiation Equinix can provide, and the products that enable the solution.</li>
+        <li>Workload-level discussion and value sizing based on Equinix's tokenomics calculator and NVIDIA calculator to articulate the opportunity for customers.</li>
+        <li>Reference architecture (high-level).</li>
+        <li>Value delivered at previous deployments.</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>Five goals financial institutions scaling AI from pilots to production are pursuing</h3>
+      <ul>
+        <li><strong>Faster deployment &amp; time to first token</strong> - move AI initiatives from pilot to production by deploying compliant AI infrastructure across financial markets without rebuilding by region or provider.</li>
+        <li><strong>Flexibility and scale</strong> - maintain adaptability across AI providers (clouds, models, neoclouds), deployment models, and private infrastructure while keeping compliance and avoiding lock-in.</li>
+        <li><strong>Improved performance</strong> - distribute AI and data services closer to users, customers, and key financial hubs to support low-latency decisioning and real-time workflows.</li>
+        <li><strong>Responsible AI - cost, sovereignty and compliance</strong> - reduce token spend and data egress / backhaul costs, maintain data sovereignty, keep sensitive market and customer data governed and compliant across geographies.</li>
+        <li><strong>Secure access to next-gen AI hardware</strong> - dense power, liquid cooling, and key-metro proximity to deploy production-grade AI workloads.</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h3>Four Equinix solutions for scaling AI (with partner ecosystem)</h3>
+      <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-2);">Click any solution to jump to the matching slide in the viewer below.</p>
+      <div class="info-grid">
+        <button type="button" class="info-tile clickable" data-slide-jump="30"><div class="it-label">1 - Network for AI</div><div class="it-value">Secure, low-latency connectivity across distributed infra; reduces time to first token and audit / compliance risk.</div></button>
+        <button type="button" class="info-tile clickable" data-slide-jump="32"><div class="it-label">2 - Flexible AI infrastructure strategy</div><div class="it-value">GPU flexibility across cloud, private AI infra, neoclouds and hybrid; reduces data movement and egress cost.</div></button>
+        <button type="button" class="info-tile clickable" data-slide-jump="34"><div class="it-label">3 - Metro-edge global scaling</div><div class="it-value">AI-enabled low-latency inference scaled globally with sovereign control across 280+ DCs, 77 metros, 36 countries.</div></button>
+        <button type="button" class="info-tile clickable" data-slide-jump="35"><div class="it-label">4 - Instant AI factory / CoE</div><div class="it-value">Scale private AI infra and next-gen models with faster access to hardware and managed services.</div></button>
+      </div>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="l1" data-dl-label="Pitch deck"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="l1" data-slides="15,16,17,18,28,29,30,31,32,33,34,35,36,37,38,39,40,41"></div>
+  </section>
+
+
+  <section class="tab" id="tab-l2">
+    <div class="sec-head">
+      <h2>Leave-behind / Exec summary</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Persona: CIO / CTO, CISO / Chief Risk Officer</span>
+        <span class="meta-pill">Exec brief / leave-behind</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Objective</h3>
+      <ul class="bullet-list">
+        <li>Executive-level overview of market trends, pain points and value drivers in FSI related to AI for a strategy-level conversation.</li>
+        <li>Equinix solutions to position, with linkage to the reference architecture.</li>
+        <li>Equinix differentiation and a clear call to action.</li>
+      </ul>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="l2" data-dl-label="Leave-behind"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="l2" data-range="43-46"></div>
+  </section>
+
+
+  <section class="tab" id="tab-personas">
+    <div class="sec-head">
+      <h2>Persona map &amp; sales play progression</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Seller-facing material</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Who to engage with and what to achieve in each conversation</h3>
+      <p style="margin: 0 0 8px; color: var(--ink-2);">Two slides that together set up the conversation strategy for a scalable AI infrastructure deal:</p>
+      <ul class="bullet-list" style="margin-top: 6px;">
+        <li><strong>Persona map</strong> - the typical buying committee across L1 / L2 / L3 (Data &amp; AI, Infrastructure, CIO / CTO, Risk &amp; Compliance, Centre of Excellence) and the objective for each level of conversation.</li>
+        <li><strong>Key messages &amp; information to capture</strong> - what to land and what to learn at each level to move the account from discovery to technical workshop.</li>
+      </ul>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="personas" data-dl-label="Persona map and progression"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="personas" data-range="11-12"></div>
+  </section>
+
+
+  <section class="tab" id="tab-workload">
+    <div class="sec-head">
+      <h2>Workload mapping</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Seller-facing material</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Top use cases and workloads by sub-segment</h3>
+      <p style="margin: 0 0 8px; color: var(--ink-2);">A reference for the workloads customers are pursuing across banking, capital markets, and payments. Use these pages to align on:</p>
+      <ul class="bullet-list" style="margin-top: 6px;">
+        <li>Technical requirements per workload - latency, bandwidth, capacity, sovereignty, privacy.</li>
+        <li>Where Equinix is strongest vs. cloud for each workload archetype.</li>
+        <li>Top use cases by sub-segment with the customer pain point, Equinix solution to position, differentiator, and business outcome.</li>
+      </ul>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="workload" data-dl-label="Workload mapping"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="workload" data-range="59-65"></div>
+  </section>
+
+
+  <section class="tab" id="tab-customization">
+    <div class="sec-head">
+      <h2>Customization &amp; enablement</h2>
+      <div class="meta">
+        <span class="meta-pill soft">Seller-facing material</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>How to tailor this play - by motion and by FSI sub-segment</h3>
+      <p style="margin: 0 0 8px; color: var(--ink-2);">Core materials to tailor the FSI sales play by sub-segment and guide conversations from initial outreach through sales progression:</p>
+      <ul class="bullet-list" style="margin-top: 6px;">
+        <li style="font-weight: 400;">Conversation starters - top-of-mind Agentic AI domains with quantified impact.</li>
+        <li><strong>Typical deal flow &amp; key personas</strong> - how a Scalable AI Infrastructure deal flows across teams, plus what is different for digital natives / fintechs.</li>
+        <li><strong>Sales play progression - L1</strong> - buying triggers to initiate an L1, exploratory questions, exit criteria, and knowledge-spine artefacts for the discussion.</li>
+        <li><strong>Sales play progression - L2 / L3</strong> - exploratory questions, exit criteria, and relevant artefacts for the strategy briefing and technical workshop.</li>
+        <li><strong>Digital natives vs. large established FSI</strong> - persona, priorities, buying triggers, message, and use cases by sub-segment, with what to change in the pitch.</li>
+      </ul>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="customization" data-dl-label="Customization"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="viewer" data-viewer="customization" data-range="53-57"></div>
+  </section>
+
+
+  <section class="tab" id="tab-customers">
+    <div class="sec-head">
+      <h2>Customer references</h2>
+      <div class="meta">
+        <span class="meta-pill">2 FSI-specific &middot; 2 use case</span>
+        <span class="meta-pill hard">Use to anchor proof at L1 / L2 / L3</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>Pick a sector to open the case study</h3>
+      <p style="margin: 0 0 14px; color: var(--ink-2); font-size: 13px;">The top row shows the FSI-specific customer references; the bottom row shows the broader cross-industry case studies from the deck.</p>
+      <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="customers" data-dl-label="Customer references"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download these slides (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="cust-ref-grid">
+        <div class="cust-ref-row-label fsi-label">FSI specific</div>
+        <button type="button" class="cust-ref-tile" data-ref="zetaris">
+          <span class="cust-ref-title">Zetaris (data platform)</span>
+          <span class="cust-ref-sub">Flexible AI data strategy</span>
+          <span class="cust-ref-cta">View slide &rarr;</span>
+        </button>
+        <button type="button" class="cust-ref-tile" data-ref="block">
+          <span class="cust-ref-title">Block (FinTech / payments)</span>
+          <span class="cust-ref-sub">AI factory - NVIDIA Grace Blackwell with Lambda</span>
+          <span class="cust-ref-cta">View slide &rarr;</span>
+        </button>
+
+        <div class="cust-ref-row-label other-label">Use case specific</div>
+        <button type="button" class="cust-ref-tile" data-ref="retail">
+          <span class="cust-ref-title">Large online retailer</span>
+          <span class="cust-ref-sub">AI-grade Network - retail / RAG inference</span>
+          <span class="cust-ref-cta">View slide &rarr;</span>
+        </button>
+        <button type="button" class="cust-ref-tile" data-ref="healthcare">
+          <span class="cust-ref-title">Global Healthcare</span>
+          <span class="cust-ref-sub">Metro-edge inference + data residency</span>
+          <span class="cust-ref-cta">View slide &rarr;</span>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+
+  <section class="tab" id="tab-objections">
+    <div class="sec-head">
+      <h2>Objection handling</h2>
+    </div>
+    <iframe class="inline-embed-frame" data-embed-inline="obj" title="Objection handling - interactive"></iframe>
+  </section>
+
+
+  <section class="tab" id="tab-competitive">
+    <div class="sec-head">
+      <h2>Competitive positioning</h2>
+    </div>
+
+    <!-- DL-BAR --><div class="dl-bar"><button type="button" class="dl-slides-btn" data-dl-tab="competitive" data-dl-label="Competitive positioning"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="dl-slides-label">Download this slide (.pptx)</span></button></div><!-- /DL-BAR -->
+    <div class="info-card single-slide-card">
+      <h3>Equinix is best positioned to deliver your AI infra-related business outcomes</h3>
+      <img class="single-slide-img" data-static-slide="78" alt="Slide 78 - Equinix is best positioned to deliver your AI infra-related business outcomes" loading="lazy">
+    </div>
+
+    <div class="info-card">
+      <h3>Interactive battlecard</h3>
+      <p style="margin: 6px 0 12px; color: var(--ink-2);">Side-by-side firm profiles and the Equinix talk track to use for each.</p>
+      <iframe class="inline-embed-frame inline-embed-frame-tall" data-embed-inline="comp" title="Competitive battlecard - interactive"></iframe>
+    </div>
+  </section>
+
+</main>
+
+<!-- Zoom lightbox (click slide image to enlarge) -->
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <button class="lb-arrow lb-prev" id="lbPrev" type="button" aria-label="Previous slide">&lsaquo;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-arrow lb-next" id="lbNext" type="button" aria-label="Next slide">&rsaquo;</button>
+  <button class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+</div>
+
+<!-- Embedded slide data: WebP-encoded base64 data URIs keyed by slide number. -->
+<script type="application/json" id="slidesData">
+{
+ "7": "../assets/img/ai/slide-07.webp",
+ "8": "../assets/img/ai/slide-08.webp",
+ "9": "../assets/img/ai/slide-09.webp",
+ "11": "../assets/img/ai/slide-11.webp",
+ "12": "../assets/img/ai/slide-12.webp",
+ "15": "../assets/img/ai/slide-15.webp",
+ "16": "../assets/img/ai/slide-16.webp",
+ "17": "../assets/img/ai/slide-17.webp",
+ "18": "../assets/img/ai/slide-18.webp",
+ "19": "../assets/img/ai/slide-19.webp",
+ "20": "../assets/img/ai/slide-20.webp",
+ "21": "../assets/img/ai/slide-21.webp",
+ "22": "../assets/img/ai/slide-22.webp",
+ "23": "../assets/img/ai/slide-23.webp",
+ "24": "../assets/img/ai/slide-24.webp",
+ "25": "../assets/img/ai/slide-25.webp",
+ "26": "../assets/img/ai/slide-26.webp",
+ "27": "../assets/img/ai/slide-27.webp",
+ "28": "../assets/img/ai/slide-28.webp",
+ "29": "../assets/img/ai/slide-29.webp",
+ "30": "../assets/img/ai/slide-30.webp",
+ "31": "../assets/img/ai/slide-31.webp",
+ "32": "../assets/img/ai/slide-32.webp",
+ "33": "../assets/img/ai/slide-33.webp",
+ "34": "../assets/img/ai/slide-34.webp",
+ "35": "../assets/img/ai/slide-35.webp",
+ "36": "../assets/img/ai/slide-36.webp",
+ "37": "../assets/img/ai/slide-37.webp",
+ "38": "../assets/img/ai/slide-38.webp",
+ "39": "../assets/img/ai/slide-39.webp",
+ "40": "../assets/img/ai/slide-40.webp",
+ "41": "../assets/img/ai/slide-41.webp",
+ "43": "../assets/img/ai/slide-43.webp",
+ "44": "../assets/img/ai/slide-44.webp",
+ "45": "../assets/img/ai/slide-45.webp",
+ "46": "../assets/img/ai/slide-46.webp",
+ "48": "../assets/img/ai/slide-48.webp",
+ "49": "../assets/img/ai/slide-49.webp",
+ "50": "../assets/img/ai/slide-50.webp",
+ "51": "../assets/img/ai/slide-51.webp",
+ "53": "../assets/img/ai/slide-53.webp",
+ "54": "../assets/img/ai/slide-54.webp",
+ "55": "../assets/img/ai/slide-55.webp",
+ "56": "../assets/img/ai/slide-56.webp",
+ "57": "../assets/img/ai/slide-57.webp",
+ "59": "../assets/img/ai/slide-59.webp",
+ "60": "../assets/img/ai/slide-60.webp",
+ "61": "../assets/img/ai/slide-61.webp",
+ "62": "../assets/img/ai/slide-62.webp",
+ "63": "../assets/img/ai/slide-63.webp",
+ "64": "../assets/img/ai/slide-64.webp",
+ "65": "../assets/img/ai/slide-65.webp",
+ "78": "../assets/img/ai/slide-78.webp"
+}
+</script>
+
+<script src="../js/play/viewer-ai.js"></script>
+<script>
+window.TOOL_FILES = {
+ "comp": {
+  "src": "tools/ai-comp.html",
+  "embedSrc": "tools/ai-comp-embed.html",
+  "name": "Competitive battlecard"
+ },
+ "obj": {
+  "src": "tools/ai-obj.html",
+  "embedSrc": "tools/ai-obj-embed.html",
+  "name": "Objection handler"
+ }
+};
+</script>
+
+
+<!-- =============== Embedded-tool modal =============== -->
+<div class="tool-modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+  <div class="tool-modal-bar">
+    <div class="tm-title"><span id="tmTitle">Tool</span><span class="tm-sub" id="tmSub"></span></div>
+    <a class="tm-btn" id="tmOpenNew" href="#" target="_blank" rel="noopener">Open in new tab &rarr;</a>
+    <button class="tm-close" id="tmClose" type="button" aria-label="Close">&times;</button>
+  </div>
+  <div class="tool-modal-frame">
+    <iframe id="tmFrame" title="Embedded interactive tool"></iframe>
+  </div>
+</div>
+<!-- =============== Lightweight alert popup =============== -->
+<div class="alert-popup" id="alertPopup" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+  <div class="alert-popup-card">
+    <h3 id="alertTitle">Notice</h3>
+    <p id="alertBody"></p>
+    <button id="alertClose" type="button">OK</button>
+  </div>
+</div>
+<!-- =============== v6 customer reference popup =============== -->
+<div class="ref-popup" id="refPopup" role="dialog" aria-modal="true" aria-labelledby="refTitle">
+  <div class="ref-popup-card">
+    <div class="ref-popup-bar">
+      <h3 id="refTitle">Customer reference</h3>
+      <span class="ref-sub" id="refSub"></span>
+      <button class="ref-close" id="refClose" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="ref-popup-body">
+      <img class="ref-popup-img" id="refImg" alt="" />
+    </div>
+  </div>
+</div>
+
+<!-- =============== Lightweight alert popup =============== -->
+<div class="alert-popup" id="alertPopup" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+  <div class="alert-popup-card">
+    <h3 id="alertTitle">Notice</h3>
+    <p id="alertBody"></p>
+    <button id="alertClose" type="button">OK</button>
+  </div>
+</div>
+<!-- =============== v6 customer reference popup =============== -->
+<div class="ref-popup" id="refPopup" role="dialog" aria-modal="true" aria-labelledby="refTitle">
+  <div class="ref-popup-card">
+    <div class="ref-popup-bar">
+      <h3 id="refTitle">Customer reference</h3>
+      <span class="ref-sub" id="refSub"></span>
+      <button class="ref-close" id="refClose" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="ref-popup-body">
+      <img class="ref-popup-img" id="refImg" alt="" />
+    </div>
+  </div>
+</div>
+
+
+
+<script src="../js/play/tool-modal.js"></script>
+
+
+<script src="../js/play/alerts.js"></script>
+
+
+<script src="../js/play/extras.js"></script>
+
+
+<script src="../js/play/alerts-2-ai.js"></script>
+
+
+<script src="../js/play/extras-2-ai.js"></script>
+
+<!-- DL-SCRIPTS -->
+
+<script src="../js/lib/jszip.min.js"></script>
+<script src="../js/lib/pptx-subset.js"></script>
+<script src="../js/play/download-ai.js"></script>
+<!-- /DL-SCRIPTS -->
+<script src="../js/play/back.js"></script></body>
+</html>

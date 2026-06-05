@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Objection Handling - Interactive</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --panel: #ffffff;
+    --ink: #14141c;
+    --ink-soft: #4a4a55;
+    --muted: #7a7a85;
+    --line: #e6e7ee;
+    --accent: #da291c;        /* Equinix red */
+    --accent-soft: #fff3f1;
+    --accent-ink: #8a1a13;
+    --good: #137a4a;
+    --good-soft: #e8f5ee;
+    --shadow: 0 1px 2px rgba(20,20,28,.04), 0 8px 28px rgba(20,20,28,.06);
+    --radius: 14px;
+
+    /* Per-outcome accents */
+    --c-ttv:  #0F62FE;  --c-ttv-soft:  #E8F1FE;
+    --c-flex: #6929C4;  --c-flex-soft: #F1ECFA;
+    --c-res:  #DA291C;  --c-res-soft:  #FFEFEC;
+    --c-cost: #137A4A;  --c-cost-soft: #E8F5EE;
+    --c-perf: #1192E8;  --c-perf-soft: #E1F1FB;
+    --c-ops:  #8A3FFC;  --c-ops-soft:  #F2E9FF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(218,41,28,.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(20,40,90,.06), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+
+  header.hero {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 44px 28px 18px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent-ink); background: var(--accent-soft);
+    padding: 6px 10px; border-radius: 999px;
+  }
+  .eyebrow::before {
+    content:""; width:6px; height:6px; border-radius:50%; background: var(--accent);
+  }
+  h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.15;
+    margin: 12px 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    color: var(--muted);
+    max-width: 820px;
+    margin: 0;
+  }
+
+  .toolbar {
+    max-width: 1180px;
+    margin: 22px auto 0;
+    padding: 0 28px;
+    display: flex; flex-wrap: wrap;
+    gap: 12px; align-items: center;
+  }
+
+  .search {
+    flex: 1 1 280px;
+    min-width: 240px;
+    position: relative;
+  }
+  .search input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 16px 0 42px;
+    font: inherit;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(218,41,28,.12), var(--shadow);
+  }
+  .search svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--muted);
+  }
+
+  .actions { display: flex; gap: 8px; margin-left: auto; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); background: var(--panel);
+    border-radius: 999px; padding: 8px 14px; font: inherit; color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--ink); color: var(--ink); }
+  .match-count {
+    font-size: 12px; color: var(--muted);
+    align-self: center;
+    white-space: nowrap;
+  }
+  .match-count strong { color: var(--accent-ink); font-weight: 700; }
+
+  main {
+    max-width: 1180px;
+    margin: 26px auto 80px;
+    padding: 0 28px;
+  }
+
+  /* ----- Section headers ----- */
+  .section-head {
+    display: flex; align-items: flex-end; gap: 14px;
+    margin: 6px 0 16px;
+    flex-wrap: wrap;
+  }
+  .section-head .sh-num {
+    flex: 0 0 auto;
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 14px;
+    color: #fff; background: var(--accent);
+  }
+  .section-head h2 {
+    margin: 0; font-size: 22px; letter-spacing: -0.01em;
+  }
+  .section-head .sh-sub {
+    color: var(--muted); font-size: 13.5px; margin: 2px 0 0;
+  }
+  .section + .section { margin-top: 46px; }
+
+  /* ===================== TOP OBJECTIONS ===================== */
+  .top-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .top-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border-left: 4px solid var(--c-accent, var(--accent));
+  }
+  .top-card > button {
+    width: 100%; text-align: left; appearance: none;
+    border: 0; background: transparent; cursor: pointer;
+    padding: 16px 16px 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+    font: inherit; color: var(--ink);
+  }
+  .top-card .q-mark {
+    flex: 0 0 auto;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--c-accent, var(--accent));
+    color: #fff; font-size: 12px; font-weight: 700;
+    display: grid; place-items: center;
+    margin-top: 1px;
+  }
+  .top-card .q-body { flex: 1 1 auto; }
+  .top-card .q-text {
+    font-size: 15.5px; font-weight: 600; line-height: 1.4;
+    color: var(--ink);
+  }
+  .top-card .q-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .top-card .chev {
+    flex: 0 0 auto; color: var(--muted);
+    transition: transform .2s ease; margin-top: 4px;
+  }
+  .top-card.open .chev { transform: rotate(180deg); color: var(--c-accent, var(--accent)); }
+
+  /* ===================== DEEP DIVE PANELS ===================== */
+  .deepdives { display: flex; flex-direction: column; gap: 12px; }
+  .dd-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border-left: 4px solid var(--c-accent, var(--accent));
+  }
+  .dd-head {
+    width: 100%; text-align: left; appearance: none;
+    border: 0; background: linear-gradient(180deg, #fff 0%, var(--c-soft, #fafbff) 100%);
+    cursor: pointer; font: inherit; color: var(--ink);
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px;
+  }
+  .dd-icon {
+    flex: 0 0 auto;
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: var(--c-soft, var(--accent-soft));
+    color: var(--c-accent, var(--accent));
+    font-weight: 800; font-size: 13px;
+  }
+  .dd-titles { flex: 1 1 auto; }
+  .dd-title { margin: 0; font-size: 17px; letter-spacing: -0.005em; }
+  .dd-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .dd-count {
+    flex: 0 0 auto;
+    font-size: 12px; color: var(--muted); font-weight: 600;
+    background: #f1f2f8; border-radius: 999px; padding: 4px 10px;
+  }
+  .dd-chev {
+    flex: 0 0 auto; color: var(--muted);
+    transition: transform .2s ease; margin-left: 4px;
+  }
+  .dd-panel.open .dd-chev { transform: rotate(180deg); color: var(--c-accent, var(--accent)); }
+  .dd-body {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height .35s ease;
+    border-top: 1px solid transparent;
+  }
+  .dd-panel.open .dd-body {
+    max-height: 12000px;
+    border-top-color: var(--line);
+  }
+
+  /* ===================== OBJECTION ROWS (shared) ===================== */
+  .objections { list-style: none; margin: 0; padding: 6px; }
+  .obj {
+    border-radius: 10px;
+    margin: 4px;
+    transition: background .15s ease;
+  }
+  .obj:hover { background: #fafbff; }
+  .obj > button {
+    width: 100%;
+    text-align: left;
+    appearance: none;
+    border: 0; background: transparent;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex; align-items: flex-start; gap: 12px;
+    font: inherit; color: var(--ink);
+  }
+  .q-mark-sm {
+    flex: 0 0 auto;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: grid; place-items: center;
+    margin-top: 1px;
+  }
+  .obj.open .q-mark-sm { background: var(--c-accent, var(--accent)); }
+  .q-text-sm { flex: 1 1 auto; line-height: 1.4; padding-top: 2px; font-weight: 500; }
+  .chev {
+    flex: 0 0 auto; color: var(--muted);
+    transition: transform .2s ease;
+    margin-top: 4px;
+  }
+  .obj.open .chev { transform: rotate(180deg); color: var(--c-accent, var(--accent)); }
+
+  /* Outcome tag chip */
+  .otag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--c-soft, #f1f2f8);
+    color: var(--c-accent, var(--ink-soft));
+    border: 1px solid transparent;
+  }
+  .otag::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--c-accent, currentColor);
+  }
+
+  .response {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height .3s ease;
+  }
+  .obj.open .response, .top-card.open .response { max-height: 2600px; }
+  .response-inner { padding: 0 16px 16px 50px; }
+  .top-card .response-inner { padding: 0 18px 18px 54px; }
+  .response-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--good);
+    background: var(--good-soft);
+    padding: 3px 8px; border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .response-prose p {
+    margin: 0 0 10px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .response-prose p:last-child { margin-bottom: 0; }
+  .response-prose p.lead {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hidden { display: none !important; }
+
+  /* search highlight */
+  mark.hl {
+    background: #fff1a6;
+    color: var(--ink);
+    padding: 0 2px;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(180, 140, 0, .25) inset;
+    font-weight: 600;
+  }
+  .obj.has-match, .top-card.has-match { box-shadow: 0 0 0 2px rgba(218,41,28,.18), var(--shadow); }
+  .dd-panel.has-match .dd-head { box-shadow: inset 3px 0 0 var(--c-accent, var(--accent)); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    background: var(--panel);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+  }
+
+  footer {
+    max-width: 1180px; margin: 0 auto; padding: 18px 28px 40px;
+    color: var(--muted); font-size: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+  }
+
+  @media (max-width: 640px) {
+    header.hero { padding-top: 28px; }
+    .toolbar { gap: 8px; }
+    .actions { margin-left: 0; }
+    main { padding: 0 16px; }
+    .top-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="eyebrow">Sales enablement &middot; Interactive guide</span>
+  <h1>Objection handling</h1>
+  <p class="sub">Lead with the <strong>top objections for this play</strong>, then use the <strong>common objections</strong> and <strong>deep dives</strong> shared across FSI infrastructure plays. Click any objection to reveal the suggested response.</p>
+</header>
+
+<div class="toolbar">
+  <div class="search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <input id="search" type="search" placeholder="Search anything (e.g. cost, latency, AI, sovereignty, lock-in, internet, CAPEX)..." />
+  </div>
+  <span class="match-count" id="matchCount" aria-live="polite"></span>
+  <div class="actions">
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="collapseAll">Collapse all</button>
+  </div>
+</div>
+
+<main>
+  <section class="section" id="section-play">
+    <div class="section-head">
+      <div class="sh-num">1</div>
+      <div>
+        <h2>Top objections for this play</h2>
+        <p class="sh-sub">The objections you will hear most often on this play (“Interconnecting a network foundation”). Lead with these.</p>
+      </div>
+    </div>
+    <div class="top-grid" id="playGrid"></div>
+  </section>
+
+  <section class="section" id="section-top">
+    <div class="section-head">
+      <div class="sh-num" style="background: var(--ink);">2</div>
+      <div>
+        <h2>Common objections</h2>
+        <p class="sh-sub">Cross-play objections you will also hear across FSI infrastructure conversations.</p>
+      </div>
+    </div>
+    <div class="top-grid" id="topGrid"></div>
+  </section>
+
+  <section class="section" id="section-deep">
+    <div class="section-head">
+      <div class="sh-num" style="background: var(--ink);">3</div>
+      <div>
+        <h2>Deep dives &amp; FAQ</h2>
+        <p class="sh-sub">Browse by the business outcome the customer cares about. Expand a topic only when you need it.</p>
+      </div>
+    </div>
+    <div class="deepdives" id="deepDives"></div>
+  </section>
+</main>
+
+<script>
+/* =====================================================================
+   Data model (Objection handling_5.pptx)
+   - OUTCOMES: 6 business outcomes used to group the deep-dive objections.
+   - TOP_OBJECTIONS: the 10 "top objections" from slides 2-4, shown up front.
+   - DEEP_DIVES: the detailed objections & FAQ from slides 5-11, grouped by
+     business outcome and kept collapsed until the seller opens them.
+   ===================================================================== */
+const OUTCOMES = [
+  { id: 'ttv',  label: 'Time to value',                    sub: 'Speed to revenue, compliance, first token' },
+  { id: 'flex', label: 'Flexibility, agility & scale',     sub: 'Avoid lock-in, adapt to change' },
+  { id: 'res',  label: 'Resilience, compliance & sovereignty', sub: 'Recovery, audit, jurisdiction' },
+  { id: 'cost', label: 'Cost optimization',                sub: 'Lower total cost at scale' },
+  { id: 'perf', label: 'Improved performance',             sub: 'Low latency, real-time, proximity' },
+  { id: 'ops',  label: 'Simple operations',                sub: 'Repeatable, less bespoke complexity' }
+];
+
+const PLAY_OBJECTIONS = [
+  {
+    "tag": "flex",
+    "q": "We already use other partners for financial-grade connections.",
+    "response": [
+      "The question is not whether those partners work today, but whether the current model gives you a scalable network foundation across clouds, sites, markets, users and financial ecosystems.",
+      "Partner-led connections often work well point-to-point, but they can become fragmented as each new cloud, exchange, payment rail, market data provider or regional site adds another route, contract and operational dependency.",
+      "Equinix helps create a neutral interconnection layer where existing partners, carriers, clouds and financial ecosystems can connect through private, low-latency paths, with stronger control and simpler orchestration across Fabric, Network Edge and physical cross-connects."
+    ]
+  },
+  {
+    "tag": "cost",
+    "q": "We don't want upfront CAPEX or hardware commitments for non-mission-critical workloads.",
+    "response": [
+      "That is a valid concern, and modernizing the network foundation does not need to start with a large hardware commitment.",
+      "Customers can begin with software-defined connectivity, virtual network functions, cloud and partner access, then selectively add dedicated infrastructure only where traffic volumes, resilience needs or performance requirements justify it.",
+      "Equinix gives customers a phased path: start with Fabric and Network Edge to modernize connectivity quickly, then optimize high-volume or mission-critical paths with private interconnection and physical cross-connects over time."
+    ]
+  },
+  {
+    "tag": "ops",
+    "q": "We already have SD-WAN / MPLS, so we don't need anything else.",
+    "response": [
+      "SD-WAN and MPLS are useful, but they often solve site-to-site or branch connectivity needs. They do not automatically solve global ecosystem access, multi-cloud routing, partner onboarding, cloud-to-cloud connectivity or metro-level interconnection.",
+      "The need is not just an A-side to B-side connection; it is a global orchestration layer across metros, clouds, partners, networks and providers.",
+      "Equinix extends the value of SD-WAN by providing private interconnection hubs, Network Edge, Fabric and access to 2,000+ networks and major cloud on-ramps, so the customer's network can be as dynamic as its ecosystem."
+    ]
+  },
+  {
+    "tag": "flex",
+    "q": "We already use software-defined connectivity options from cloud or other players.",
+    "response": [
+      "That makes sense. Software-defined connectivity is the right direction and can solve important parts of the problem. The question is whether they give you a neutral, financial-services-grade foundation across every cloud, metro, market participant, carrier and partner you need to reach.",
+      "Many software-defined options work well for specific routes or ecosystems, but they can still leave you managing separate fabrics, contracts, control planes and coverage gaps. In financial services, that fragmentation matters because they all affect the performance of sensitive workloads.",
+      "Equinix complements those tools by providing the physical and virtual interconnection foundation. You can still use your preferred connectivity providers, but Equinix gives you the neutral hub, dense ecosystem, private paths, Fabric, Network Edge and cross-connect options to simplify orchestration."
+    ]
+  },
+  {
+    "tag": "res",
+    "q": "We already get DR, geofencing and compliance from our cloud provider.",
+    "response": [
+      "Public cloud providers optimize for performance and uptime, which means traffic can be dynamically rerouted during spikes or outages. That may keep applications running, but it can create sovereignty risk if data briefly crosses a jurisdictional boundary.",
+      "For customers subject to strict regulations such as GDPR, APRA, or other data residency requirements, even a brief unintended cross-border routing event can create compliance exposure. The issue is not where data is stored, but where it moves and whether that movement can be controlled.",
+      "Equinix helps address this by enabling customer-controlled, geo-fenced connectivity. Data paths can be designed to remain within approved countries or regions, so customers can maintain resilient, high-performance connectivity without accepting the risk of unintended cross-border routing."
+    ]
+  }
+];
+
+const TOP_OBJECTIONS = [
+  { tag: 'flex',
+    q: `We are not trying to enter a new market.`,
+    response: [
+      `Market entry is only one trigger. Even if you are not expanding into a new country, your ecosystem is still changing: new partners, clouds, AI providers, data sources, payment rails, counterparties and regulatory requirements are emerging faster than traditional infrastructure cycles can support.`,
+      `The point is to design for agility before the need becomes urgent, so you can respond quickly when a new partner, market, workload or compliance requirement appears.`,
+      `Equinix gives you that agility by placing infrastructure and connectivity in the right financial hubs, where clouds, networks, exchanges, fintechs, payment providers and ecosystem partners already converge.`
+    ] },
+  { tag: 'perf',
+    q: `If we need a new connection, we can just use the internet.`,
+    response: [
+      `The internet is fine for noncritical traffic, but it does not provide deterministic latency, routing control, service guarantees or the same security posture as private interconnection.`,
+      `For payments, fraud detection, trading, risk, market data and AI workflows, unpredictable rerouting, congestion or packet loss can directly affect performance, customer experience and revenue.`,
+      `Equinix provides private, direct connectivity to clouds, partners, networks and financial ecosystems, reducing exposure to public-internet risk while improving latency, reliability and control over the network underlay.`
+    ] },
+  { tag: 'ttv',
+    q: `We don't need any new partners or connections.`,
+    response: [
+      `You may not need new partners today, but financial ecosystems are expanding and changing quickly. Every new provider, rail, exchange, cloud, AI platform or data source can become a bespoke integration project if the architecture is not designed for change.`,
+      `Equinix helps avoid rebuilding connectivity for every new relationship by creating a repeatable partner access model through dense financial hubs and private interconnection.`,
+      `With Equinix Fabric and extranet-style patterns, customers can set up consistent, private partner connectivity far faster than traditional circuit builds, while maintaining security and control.`
+    ] },
+  { tag: 'res',
+    q: `We already get DR, geofencing and compliance from our cloud provider.`,
+    response: [
+      `Cloud-native DR and geofencing are strong inside a single cloud environment. The gap appears when resilience needs to span multiple clouds, exchanges, payment rails, SaaS providers, partners, in-country systems and regulated data flows.`,
+      `In financial services, restoring an application is not the same as restoring the full service; the ecosystem, data access, connectivity and counterparties must still work during failover.`,
+      `Equinix provides a neutral cross-cloud and cross-ecosystem layer, allowing customers to anchor resilience and jurisdiction-aware architectures in locations where critical clouds, networks and partners already meet.`
+    ] },
+  { tag: 'flex',
+    q: `We already have everything we need in cloud.`,
+    response: [
+      `Cloud is excellent for experimentation, elasticity and many application workloads. The issue is that not every workload is best served by one cloud operating model, especially as performance, compliance, data control and cost requirements increase.`,
+      `Production workloads in financial services often need private connectivity, predictable latency, data residency, multi-cloud optionality, ecosystem access and control over where data moves.`,
+      `Equinix complements cloud by providing a neutral, cloud-adjacent platform where customers can connect to multiple clouds, neoclouds, networks, AI providers and financial ecosystems without locking the architecture to one provider.`
+    ] },
+  { tag: 'res',
+    q: `Our data is already resilient. We have multiple copies.`,
+    response: [
+      `Multiple data copies improve data resilience, but they do not guarantee service resilience. A service also depends on applications, networks, partners, cloud paths, identity, market data, payment rails and access to the data during disruption.`,
+      `In financial services, the real question is whether the customer-facing service, trading flow, payment process or risk workflow can continue end to end during an outage.`,
+      `Equinix helps design resilience across the full ecosystem by enabling redundant, private, multi-site and multi-cloud connectivity in the financial hubs where critical counterparties and providers already operate.`
+    ] },
+  { tag: 'perf',
+    q: `Cloud is fastest for AI. Why would we use Equinix?`,
+    response: [
+      `For time to first token or early experimentation, cloud can absolutely be the fastest path. The question changes when AI moves into production and becomes embedded in fraud, risk, trading, payments, customer experience and compliance-sensitive workflows.`,
+      `Production AI often requires governed data access, deterministic performance, controlled data movement, predictable economics and access to multiple AI providers, clouds and neoclouds.`,
+      `Equinix helps customers build a production-grade AI architecture by placing data, inference, private connectivity and AI ecosystem access in neutral, cloud-adjacent hubs, so they can scale without being tied to one cloud's capacity, pricing or data movement model.`
+    ] },
+  { tag: 'ops',
+    q: `We already have SD-WAN / MPLS, so we don't need anything else.`,
+    response: [
+      `SD-WAN and MPLS are useful, but they often solve site-to-site or branch connectivity needs. They do not automatically solve global ecosystem access, multi-cloud routing, partner onboarding, cloud-to-cloud connectivity or metro-level interconnection.`,
+      `The need is not just an A-side to B-side connection; it is a global orchestration layer across metros, clouds, partners, networks and providers.`,
+      `Equinix extends the value of SD-WAN by providing private interconnection hubs, Network Edge, Fabric and access to 2,000+ networks and major cloud on-ramps, so the customer's network can be as dynamic as its ecosystem.`
+    ] },
+  { tag: 'flex',
+    q: `We can configure AWS / Azure infrastructure easily ourselves.`,
+    response: [
+      `Cloud automation gives customers on-demand infrastructure inside a single cloud. The harder problem is making the full hybrid environment just as dynamic across multiple clouds, partners, providers, data centers and AI platforms.`,
+      `Without a programmable cross-ecosystem layer, teams still end up managing bespoke connections, manual provisioning and fragmented routing across providers.`,
+      `Equinix Fabric, Network Edge and Fabric Cloud Router can integrate into existing orchestration models, enabling on-demand private connectivity and routing across multiple clouds, providers and ecosystems.`
+    ] },
+  { tag: 'cost',
+    q: `We don't want upfront CAPEX or hardware commitments.`,
+    response: [
+      `That is a valid concern, and Equinix does not need to start with a large hardware commitment. Customers can begin with software-defined connectivity, Network Edge, Fabric, managed services, partner capacity, cloud and neocloud access.`,
+      `As workloads stabilize, customers can selectively move dedicated infrastructure into Equinix only where performance, control, compliance or unit economics justify it.`,
+      `This gives customers a phased path: consume flexibly where demand is uncertain, then optimize with private infrastructure where workloads become steady-state, high-volume or strategically sensitive.`
+    ] }
+];
+
+const DEEP_DIVES = [
+  { outcome: 'ttv', items: [
+    { q: `NVIDIA and OEM supply chain delays make private infrastructure too slow.`,
+      response: [
+        `Hardware lead times are real, so customers should not make critical AI timelines dependent on every server arriving on the ideal date.`,
+        `The better answer is to design for hybrid capacity from the start: use cloud, neoclouds, partner GPU capacity and managed services for near-term access, while staging dedicated infrastructure as supply becomes available.`,
+        `Equinix supports that phased model by combining AI-ready data centers, AI ecosystem partners, cloud and neocloud access, and private interconnection in the same metro-based architecture.`
+      ] },
+    { q: `We need to move quickly; we do not have time for a major infrastructure redesign.`,
+      response: [
+        `Equinix does not need to begin as a full redesign. Customers can start with targeted patterns: a cloud-adjacent data hub, a private cloud on-ramp, an AI provider connection, a partner extranet or a regional resilience hub.`,
+        `These entry points solve immediate pain while creating a repeatable foundation that can scale across more workloads, partners and regions over time.`,
+        `The value of Equinix is that customers can start small but land in an architecture built for multi-cloud, ecosystem access, resilience and future expansion.`
+      ] },
+    { q: `Doesn't it take a long time to build partner connections through colo vs. cloud?`,
+      response: [
+        `Cloud connectivity can be quick when both parties live in the same cloud. Many financial services partners do not; they span multiple clouds, networks, regions, rails, venues and data providers.`,
+        `If every partner connection is built as a one-off project, onboarding remains slow regardless of whether cloud is involved.`,
+        `Equinix helps create a repeatable partner-access model through dense ecosystem hubs, Fabric-enabled virtual connections and extranet-style patterns that allow customers to add or change partners faster than traditional circuit builds.`
+      ] }
+  ] },
+  { outcome: 'flex', items: [
+    { q: `We are standardizing on one cloud or provider.`,
+      response: [
+        `Standardizing on one provider can simplify early execution, but it also concentrates technical, commercial and regulatory risk in one roadmap, one control plane and one pricing model.`,
+        `As AI, data, payments and risk workflows spread across multiple providers and jurisdictions, that concentration can become a strategic constraint.`,
+        `Equinix gives customers a neutral layer where data hubs, AI gateways, network functions and partner connections can operate independently of any one cloud, while still connecting privately to the customer's preferred cloud platforms.`
+      ] },
+    { q: `We don't want to be locked into one AI provider.`,
+      response: [
+        `Avoiding AI lock-in is exactly the point. The risk is not just model lock-in; it is tying data pipelines, connectivity, inference paths and cost structure to one provider's architecture.`,
+        `Customers need flexibility to use different models, clouds, neoclouds and AI platforms as performance, pricing, governance and use cases evolve.`,
+        `Equinix separates the infrastructure and interconnection layer from the AI provider layer, allowing customers to connect governed data and workloads privately to multiple AI providers without rebuilding the network each time.`
+      ] },
+    { q: `We have federated data already; we don't need another copy.`,
+      response: [
+        `Equinix does not require another full copy of the data. The issue is usually not the storage model; it is how teams discover, govern, access and connect to distributed data across providers.`,
+        `A federated data strategy still needs consistent access patterns, security controls, routing and connectivity across clouds, partners and data sources.`,
+        `Equinix acts as a neutral control point for connectivity, metadata access, policy enforcement and workload placement, helping customers use distributed data without duplicating it unnecessarily.`
+      ] },
+    { q: `We can connect to the ecosystem ourselves with our network providers.`,
+      response: [
+        `Carriers and network providers are still essential. The question is whether the customer wants to manage every partner, cloud, rail, market data and AI connection as a separate network project.`,
+        `As the ecosystem grows, a carrier-by-carrier model can increase operational complexity, provisioning time and integration cost.`,
+        `Equinix provides the ecosystem core where 2,000+ networks, major cloud providers, financial services firms, AI providers and service partners already converge, giving customers more choice and a more repeatable way to connect.`
+      ] }
+  ] },
+  { outcome: 'res', items: [
+    { q: `We are already compliant.`,
+      response: [
+        `Compliance is not static. Regulations and audit expectations are changing across data residency, operational resilience, AI governance, third-party risk and cyber reporting.`,
+        `Being compliant today does not mean the current architecture will remain compliant as workloads, data flows, counterparties and regulations change.`,
+        `Equinix helps customers build jurisdiction-aware infrastructure and connectivity patterns that can adapt across regions, while creating clearer evidence for audits, resilience testing and regulatory reviews.`
+      ] },
+    { q: `Why trust a third-party provider with sovereignty?`,
+      response: [
+        `Sovereignty depends on who controls the data, workloads, access policies and technology stack. With Equinix, customers retain ownership and operational authority over their data, applications, encryption, identity and routing decisions.`,
+        `Equinix provides the secure physical infrastructure, power, cooling and interconnection foundation; it does not operate the customer's application environment or control customer data.`,
+        `That shared responsibility model lets customers gain the benefits of a global, neutral platform while preserving control over the layers that matter most for sovereignty.`
+      ] },
+    { q: `We need data to stay in a specific country or region.`,
+      response: [
+        `Data residency is only one part of the requirement. Customers also need to control who can access the data, how it moves, which network paths it uses and whether regulated workflows stay within the required jurisdiction.`,
+        `A workload can be stored locally but still create risk if data in motion, failover, support access or partner connectivity crosses boundaries unintentionally.`,
+        `Equinix enables customers to place infrastructure in the required jurisdiction while using private connectivity, geofencing patterns and ecosystem access to stay connected without losing control.`
+      ] },
+    { q: `How do we control data in motion, not just data at rest?`,
+      response: [
+        `Data sovereignty increasingly includes network sovereignty: where data flows, what routes it takes, who can access it and whether it stays within approved jurisdictions.`,
+        `Public internet paths and unmanaged routing are difficult to evidence or control for sensitive regulated workloads.`,
+        `Equinix enables private interconnection, defined routing, geofencing patterns and direct access to clouds and partners, helping customers create a stronger control and audit story for data in motion.`
+      ] },
+    { q: `How does Equinix actually support resilience?`,
+      response: [
+        `Resilience is not just backup data or application failover. It is the ability for critical services to continue across users, partners, clouds, networks, payment rails, market venues and data providers.`,
+        `Many architectures restore the application but break the ecosystem dependencies needed for the service to operate.`,
+        `Equinix supports multi-site, multi-cloud and ecosystem-aware resilience by placing infrastructure in connected metros with private paths to the providers and counterparties that critical services depend on.`
+      ] },
+    { q: `Who is responsible for what across Equinix, us and other providers?`,
+      response: [
+        `Equinix owns the facility layer: physical security, power, cooling, data center operations and the availability of Equinix interconnection services.`,
+        `The customer owns the workload layer: data, applications, identity, encryption, access policies, security controls and routing decisions.`,
+        `This clear separation supports customer-controlled sovereignty, because the customer retains authority over the data and technology stack while using Equinix as the neutral infrastructure and interconnection foundation.`
+      ] }
+  ] },
+  { outcome: 'cost', items: [
+    { q: `Cloud is cheaper, so why add Equinix?`,
+      response: [
+        `Cloud can be cheaper for pilots, bursty workloads and elastic demand. The economics can change when workloads become high-volume, always-on, data-intensive or sensitive to egress and cross-region movement.`,
+        `The objective is not to move everything out of cloud; it is to place each workload where it has the best performance, control and cost profile.`,
+        `Equinix helps customers keep cloud where it adds value while reducing unnecessary data movement, improving private connectivity and creating more predictable economics for steady-state or regulated workloads.`
+      ] },
+    { q: `We want consumption-based infrastructure, not CAPEX.`,
+      response: [
+        `Equinix does not require customers to start with a large CAPEX-heavy model. Customers can begin with software-defined services, Fabric, Network Edge, managed services, partner capacity, cloud and neocloud access.`,
+        `As usage patterns stabilize, they can selectively introduce dedicated private infrastructure where the economics, control or performance requirements justify it.`,
+        `This creates a phased model: consume flexibly while demand is uncertain, then optimize with private infrastructure where workloads are steady, high-volume or strategically important.`
+      ] },
+    { q: `You are the most expensive colocation provider. Why wouldn't we choose someone cheaper?`,
+      response: [
+        `If the buyer is only comparing rack space and power, Equinix will often look premium. The more relevant comparison is the total value of ecosystem access, cloud adjacency, network density, resilience, speed to connect and reduced integration burden.`,
+        `Cheaper colocation can still require separate spend on connectivity, cloud access, partner integrations, operational workarounds and network complexity.`,
+        `Equinix is differentiated where the customer values financial ecosystem density, global reach, private interconnection, cloud on-ramps, network choice and the ability to connect to the right counterparties quickly.`
+      ] },
+    { q: `Why not just use GPU clouds or hyperscalers for AI?`,
+      response: [
+        `GPU clouds / hyperscalers are strong options for experimentation, burst capacity and many AI services. The challenge comes when AI moves into production with sensitive data, regulated workflows, latency requirements or cost constraints.`,
+        `Customers may not want every AI workload tied to one provider's capacity pool, pricing model, region map or data movement architecture.`,
+        `Equinix gives customers a neutral AI foundation: keep sensitive data controlled, connect privately to multiple AI providers and clouds, and place inference or data-intensive workloads where performance and governance require it.`
+      ] },
+    { q: `Why pay for private interconnection when internet connectivity is cheaper?`,
+      response: [
+        `Internet connectivity can be cheaper at the unit level, but the full cost includes performance variability, security exposure, troubleshooting effort, overprovisioning and potential business impact from degraded service.`,
+        `For critical workflows, the cost of a failed or delayed transaction, fraud decision, trade, customer session or data transfer can outweigh the savings from cheaper connectivity.`,
+        `Equinix private interconnection provides more predictable performance, lower exposure to public-internet risks and direct access to clouds, networks and partners in the same ecosystem hubs.`
+      ] }
+  ] },
+  { outcome: 'perf', items: [
+    { q: `Can't I just run all workloads in cloud?`,
+      response: [
+        `Many workloads should remain in cloud. The issue is not cloud versus Equinix; it is workload placement discipline.`,
+        `Some workloads need more control over latency, data movement, residency, cost, ecosystem proximity or private connectivity than a cloud-only architecture can provide.`,
+        `Equinix helps customers build a hybrid model where each workload runs in the right place: cloud for elasticity, private infrastructure for control and predictable economics, and Equinix interconnection to connect everything securely.`
+      ] },
+    { q: `Why not just increase bandwidth?`,
+      response: [
+        `More bandwidth can improve throughput, but it does not solve distance, routing instability, congestion, jitter, packet loss or security exposure.`,
+        `If traffic still takes inefficient paths across the public internet or between distant regions, higher bandwidth may simply make an inefficient architecture more expensive.`,
+        `Equinix improves performance by shortening paths, placing workloads closer to clouds and ecosystem partners, and using private interconnection rather than relying only on more capacity.`
+      ] },
+    { q: `Our workloads need real-time latency. Can Equinix deliver that?`,
+      response: [
+        `Equinix is strongest where proximity and deterministic connectivity matter: trading, market data, fraud, payments, risk, real-time analytics and AI inference.`,
+        `Latency is not just about compute speed; it is about physical distance, number of hops, routing path, congestion and proximity to counterparties or data sources.`,
+        `Equinix places workloads close to exchanges, clouds, networks, AI providers, data platforms and financial ecosystems, enabling shorter private paths and more predictable performance.`
+      ] },
+    { q: `Isn't this overkill for batch analytics?`,
+      response: [
+        `For simple batch analytics with non-sensitive data, cloud may be sufficient.`,
+        `The equation changes when analytics depends on regulated data, large data movement, multi-cloud sources, market data, AI models, egress-heavy workflows or time-sensitive downstream decisions.`,
+        `Equinix is relevant when the customer needs to keep data controlled and close to where it is used, while connecting privately to clouds, analytics platforms and data providers.`
+      ] }
+  ] },
+  { outcome: 'ops', items: [
+    { q: `Hyperscalers already provide everything we need.`,
+      response: [
+        `Hyperscalers provide powerful platforms, but financial services environments rarely live entirely inside one cloud. They depend on partners, rails, exchanges, SaaS, networks, AI providers, regulators and private data estates.`,
+        `When every cloud has its own networking, controls and partner model, complexity increases across the total architecture.`,
+        `Equinix creates a neutral interconnection layer across clouds and ecosystems, helping customers use hyperscalers where they are strongest while avoiding a one-provider architecture for every dependency.`
+      ] },
+    { q: `Building with Equinix sounds like more complexity to manage.`,
+      response: [
+        `Adding another provider can sound complex if viewed as another isolated infrastructure footprint. The point of Equinix is to reduce complexity by standardizing how customers connect clouds, partners, providers, data centers and regions.`,
+        `Instead of custom-building every connection, customers can reuse interconnection patterns, provision virtual network functions and manage connectivity through software-defined services.`,
+        `Equinix helps simplify the operating model by turning fragmented partner, cloud and network connectivity into a repeatable architecture.`
+      ] },
+    { q: `You do not provide last-mile connectivity.`,
+      response: [
+        `Equinix is not trying to replace every access provider. The value is to provide the neutral, connected core where last-mile providers, clouds, networks, partners and enterprise infrastructure come together.`,
+        `Customers can preserve choice at the edge while simplifying how sites connect into the broader cloud and partners.`,
+        `Equinix enables a more flexible underlay by combining its ecosystem of network providers, Fabric, Network Edge and private interconnection with the customer's preferred last-mile strategy.`
+      ] },
+    { q: `We need simpler auditability, not just compliance.`,
+      response: [
+        `Auditability depends on being able to show where workloads sit, how data moves, who can access it and how resilience patterns are tested.`,
+        `Fragmented cloud, internet and partner architectures make that evidence harder to produce consistently across regions and providers.`,
+        `Equinix helps create repeatable, documented patterns for workload placement, private connectivity, routing, geofencing and shared responsibility, making the architecture easier to explain to auditors and risk teams.`
+      ] },
+    { q: `We already have automation inside cloud.`,
+      response: [
+        `Cloud automation is valuable, but it usually stops at the boundary of that cloud. The harder problem is automating connectivity across multiple clouds, partners, service providers, data centers and regions.`,
+        `Without cross-ecosystem programmability, teams still rely on manual tickets, bespoke network changes and long provisioning cycles.`,
+        `Equinix Fabric, Network Edge and Fabric Cloud Router extend programmability beyond one cloud, enabling more automated connectivity, routing and partner access across the hybrid environment.`
+      ] }
+  ] }
+];
+
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const OUTCOME_BY_ID = Object.fromEntries(OUTCOMES.map(o => [o.id, o]));
+const cssColor = id => `var(--c-${id})`;
+const cssSoft  = id => `var(--c-${id}-soft)`;
+
+const initials = (s) => s
+  .split(/\s+/)
+  .filter(w => w.length > 2)
+  .slice(0, 2)
+  .map(w => w[0].toUpperCase())
+  .join('') || s.slice(0, 2).toUpperCase();
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+// Aliases let sellers type a topic and still match the deck's wording.
+const SEARCH_ALIASES = {
+  cost: ['cost', 'pricing', 'price', 'cheaper', 'egress', 'capex', 'opex', 'expensive', 'cheap'],
+  price: ['price', 'pricing', 'cost', 'cheaper'],
+  capex: ['capex', 'upfront', 'hardware', 'commitment', 'consumption'],
+  latency: ['latency', 'real-time', 'low latency', 'low-latency', 'deterministic'],
+  performance: ['performance', 'latency', 'real-time', 'throughput'],
+  cloud: ['cloud', 'hyperscaler', 'hyperscalers', 'multicloud', 'multi-cloud'],
+  hyperscaler: ['hyperscaler', 'hyperscalers', 'cloud'],
+  ai: ['ai', 'gpu', 'neoclouds', 'neocloud', 'inference', 'model'],
+  gpu: ['gpu', 'ai', 'nvidia'],
+  nvidia: ['nvidia', 'gpu', 'oem', 'supply chain'],
+  compliance: ['compliance', 'regulatory', 'regulation', 'audit', 'auditability'],
+  regulation: ['regulatory', 'regulation', 'compliance', 'audit'],
+  regulatory: ['regulatory', 'regulation', 'compliance', 'audit'],
+  sovereignty: ['sovereignty', 'sovereign', 'jurisdiction', 'residency'],
+  sovereign: ['sovereign', 'sovereignty', 'jurisdiction'],
+  residency: ['residency', 'data residency', 'sovereignty', 'jurisdiction'],
+  'lock-in': ['lock-in', 'lockin', 'vendor lock', 'single provider', 'locked', 'standardizing'],
+  lockin: ['lock-in', 'lockin', 'vendor lock', 'single provider'],
+  internet: ['internet', 'public internet', 'public-internet'],
+  ecosystem: ['ecosystem', 'partners', 'connectivity', 'interconnection', 'fabric'],
+  ecosystems: ['ecosystem', 'partners', 'connectivity', 'interconnection'],
+  fabric: ['fabric', 'cross connect', 'cross-connect', 'interconnect', 'network edge'],
+  hybrid: ['hybrid', 'multi-cloud', 'multicloud', 'private vs public'],
+  network: ['network', 'connectivity', 'mpls', 'sd-wan', 'sdwan', 'carrier'],
+  connectivity: ['connectivity', 'interconnection', 'network', 'fabric'],
+  interconnection: ['interconnection', 'inter-connection', 'connectivity', 'fabric'],
+  data: ['data', 'data sovereignty', 'data movement', 'data residency', 'federated'],
+  federated: ['federated', 'data', 'copy', 'copies'],
+  payment: ['payment', 'payments', 'payment rails', 'fintechs'],
+  payments: ['payment', 'payments', 'payment rails', 'fintechs'],
+  risk: ['risk', 'security', 'audit', 'failover'],
+  security: ['security', 'risk', 'audit'],
+  control: ['control', 'in-house', 'sovereignty'],
+  infrastructure: ['infrastructure', 'colocation', 'colo', 'data center'],
+  colocation: ['colocation', 'colo', 'infrastructure'],
+  colo: ['colocation', 'colo'],
+  flexibility: ['flexibility', 'flexible', 'agility', 'agile', 'adaptable'],
+  agility: ['agility', 'agile', 'flexibility', 'flexible'],
+  resilience: ['resilience', 'recovery', 'failover', 'disaster recovery', 'dr'],
+  dr: ['dr', 'disaster recovery', 'resilience', 'failover', 'geofencing'],
+  speed: ['speed', 'time to value', 'fast', 'faster', 'quickly'],
+  scale: ['scale', 'scalable', 'scaling', 'expand'],
+  ops: ['ops', 'operations', 'operational', 'simple operations'],
+  operations: ['ops', 'operations', 'operational'],
+  audit: ['audit', 'auditability', 'auditable', 'evidence'],
+  auditability: ['auditability', 'audit', 'auditable', 'evidence'],
+  bandwidth: ['bandwidth', 'throughput', 'congestion'],
+  batch: ['batch', 'batch analytics', 'analytics'],
+  motion: ['motion', 'data in motion', 'data movement'],
+  geofencing: ['geofencing', 'geo-fencing', 'jurisdiction', 'sovereignty'],
+  market: ['market', 'market entry', 'new market', 'expansion'],
+  partner: ['partner', 'partners', 'onboarding', 'extranet'],
+  partners: ['partner', 'partners', 'onboarding', 'extranet'],
+  'sd-wan': ['sd-wan', 'sdwan', 'mpls', 'carrier', 'network'],
+  mpls: ['mpls', 'sd-wan', 'sdwan', 'carrier', 'network'],
+  hardware: ['hardware', 'gpu', 'oem', 'nvidia', 'supply chain', 'capex']
+};
+
+function getSearchTerms(raw) {
+  const trimmed = (raw || '').trim().toLowerCase();
+  if (!trimmed) return [];
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  const expanded = new Set();
+  tokens.forEach(t => {
+    expanded.add(t);
+    const alias = SEARCH_ALIASES[t];
+    if (alias) alias.forEach(a => expanded.add(a));
+  });
+  return Array.from(expanded);
+}
+
+function escRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlight(text, terms, outRef) {
+  const escaped = escapeHtml(text ?? '');
+  if (!terms || terms.length === 0) return escaped;
+  const pattern = terms.map(escRegex).filter(Boolean).join('|');
+  if (!pattern) return escaped;
+  const re = new RegExp(`(${pattern})`, 'gi');
+  let count = 0;
+  const out = escaped.replace(re, m => { count++; return `<mark class="hl">${m}</mark>`; });
+  if (outRef) outRef.count += count;
+  return out;
+}
+
+/* =====================================================================
+   State: which rows / panels are open. Stable keys so search re-renders
+   keep the seller's manual open/closed choices.
+   ===================================================================== */
+const openRows = new Set();
+const openPanels = new Set();
+let panelsTouched = false;  // becomes true once the seller manually toggles a panel
+
+function rowKey(prefix, q) { return `${prefix}::${q.slice(0, 80)}`; }
+
+function responseHtml(item, terms, ref) {
+  return item.response.map(p =>
+    `<p>${highlight(p, terms, ref)}</p>`
+  ).join('');
+}
+
+/* =====================================================================
+   Top objections (up front) - one grid, ordered so same-category cards
+   sit next to each other, with the category shown as a chip under each.
+   ===================================================================== */
+function renderPlay(terms, stats) {
+  const root = document.getElementById('playGrid');
+  if (!root) return;
+  root.innerHTML = PLAY_OBJECTIONS.map(o => {
+    const ref = { count: 0 };
+    const qHtml = highlight(o.q, terms, ref);
+    const proseHtml = responseHtml(o, terms, ref);
+    stats.count += ref.count;
+    const key = rowKey('play', o.q);
+    const isOpen = openRows.has(key) || (terms.length > 0 && ref.count > 0);
+    const out = OUTCOME_BY_ID[o.tag];
+    const tagHtml = out
+      ? `<span class="otag" style="--c-accent:${cssColor(o.tag)}; --c-soft:${cssSoft(o.tag)};">${escapeHtml(out.label)}</span>`
+      : '';
+    return `
+      <article class="top-card ${isOpen ? 'open' : ''} ${ref.count > 0 ? 'has-match' : ''}"
+               data-key="${escapeHtml(key)}"
+               style="--c-accent:${cssColor(o.tag)}; --c-soft:${cssSoft(o.tag)};">
+        <button type="button" aria-expanded="${isOpen ? 'true' : 'false'}">
+          <span class="q-mark">Q</span>
+          <span class="q-body">
+            <span class="q-text">${qHtml}</span>
+            <span class="q-tags">${tagHtml}</span>
+          </span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="response">
+          <div class="response-inner">
+            <span class="response-label">Response</span>
+            <div class="response-prose">${proseHtml}</div>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+  root.querySelectorAll('.top-card > button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.parentElement;
+      const open = card.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const key = card.dataset.key;
+      if (open) openRows.add(key); else openRows.delete(key);
+    });
+  });
+}
+
+function renderTop(terms, stats) {
+  const root = document.getElementById('topGrid');
+
+  // Sort by outcome (OUTCOMES order) so similar categories are adjacent,
+  // while keeping the original slide order within each category.
+  const order = new Map(OUTCOMES.map((o, i) => [o.id, i]));
+  const sorted = TOP_OBJECTIONS
+    .map((o, i) => ({ o, i }))
+    .sort((a, b) => {
+      const oa = order.has(a.o.tag) ? order.get(a.o.tag) : 99;
+      const ob = order.has(b.o.tag) ? order.get(b.o.tag) : 99;
+      return oa - ob || a.i - b.i;
+    })
+    .map(x => x.o);
+
+  root.innerHTML = sorted.map(o => {
+    const ref = { count: 0 };
+    const qHtml = highlight(o.q, terms, ref);
+    const proseHtml = responseHtml(o, terms, ref);
+    stats.count += ref.count;
+
+    const key = rowKey('top', o.q);
+    const isOpen = openRows.has(key) || (terms.length > 0 && ref.count > 0);
+    const out = OUTCOME_BY_ID[o.tag];
+    const tagHtml = out
+      ? `<span class="otag" style="--c-accent:${cssColor(o.tag)}; --c-soft:${cssSoft(o.tag)};">${escapeHtml(out.label)}</span>`
+      : '';
+
+    return `
+      <article class="top-card ${isOpen ? 'open' : ''} ${ref.count > 0 ? 'has-match' : ''}"
+               data-key="${escapeHtml(key)}"
+               style="--c-accent:${cssColor(o.tag)}; --c-soft:${cssSoft(o.tag)};">
+        <button type="button" aria-expanded="${isOpen ? 'true' : 'false'}">
+          <span class="q-mark">Q</span>
+          <span class="q-body">
+            <span class="q-text">${qHtml}</span>
+            <span class="q-tags">${tagHtml}</span>
+          </span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="response">
+          <div class="response-inner">
+            <span class="response-label">Response</span>
+            <div class="response-prose">${proseHtml}</div>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  root.querySelectorAll('.top-card > button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.parentElement;
+      const open = card.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const key = card.dataset.key;
+      if (open) openRows.add(key); else openRows.delete(key);
+    });
+  });
+}
+
+/* =====================================================================
+   Deep dives (collapsed accordion panels by outcome)
+   ===================================================================== */
+function renderDeep(terms, stats) {
+  const root = document.getElementById('deepDives');
+  root.innerHTML = DEEP_DIVES.map(group => {
+    const out = OUTCOME_BY_ID[group.outcome];
+    const panelRef = { count: 0 };
+
+    const itemsHtml = group.items.map(item => {
+      const ref = { count: 0 };
+      const qHtml = highlight(item.q, terms, ref);
+      const proseHtml = responseHtml(item, terms, ref);
+      panelRef.count += ref.count;
+      stats.count += ref.count;
+
+      const key = rowKey('dd-' + group.outcome, item.q);
+      const isOpen = openRows.has(key) || (terms.length > 0 && ref.count > 0);
+
+      return `
+        <li class="obj ${isOpen ? 'open' : ''} ${ref.count > 0 ? 'has-match' : ''}"
+            data-key="${escapeHtml(key)}">
+          <button type="button" aria-expanded="${isOpen ? 'true' : 'false'}">
+            <span class="q-mark-sm">Q</span>
+            <span class="q-text-sm">${qHtml}</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="response">
+            <div class="response-inner">
+              <span class="response-label">Response</span>
+              <div class="response-prose">${proseHtml}</div>
+            </div>
+          </div>
+        </li>`;
+    }).join('');
+
+    const panelKey = 'panel-' + group.outcome;
+    // A panel is open if: seller opened it, OR a search match lives inside it.
+    const matchOpen = terms.length > 0 && panelRef.count > 0;
+    const isPanelOpen = openPanels.has(panelKey) || matchOpen;
+    const count = group.items.length;
+
+    return `
+      <section class="dd-panel ${isPanelOpen ? 'open' : ''} ${panelRef.count > 0 ? 'has-match' : ''}"
+               data-panel="${panelKey}"
+               style="--c-accent:${cssColor(group.outcome)}; --c-soft:${cssSoft(group.outcome)};">
+        <button type="button" class="dd-head" aria-expanded="${isPanelOpen ? 'true' : 'false'}">
+          <span class="dd-icon">${initials(out.label)}</span>
+          <span class="dd-titles">
+            <span class="dd-title">${escapeHtml(out.label)}</span>
+            <span class="dd-sub">${escapeHtml(out.sub)}</span>
+          </span>
+          <span class="dd-count">${count} objection${count === 1 ? '' : 's'}</span>
+          <svg class="dd-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="dd-body">
+          <ul class="objections">${itemsHtml}</ul>
+        </div>
+      </section>`;
+  }).join('');
+
+  // Panel header toggles
+  root.querySelectorAll('.dd-head').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panel = btn.closest('.dd-panel');
+      const open = panel.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const key = panel.dataset.panel;
+      if (open) openPanels.add(key); else openPanels.delete(key);
+      panelsTouched = true;
+    });
+  });
+
+  // Objection row toggles
+  root.querySelectorAll('.obj > button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const li = btn.parentElement;
+      const open = li.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const key = li.dataset.key;
+      if (open) openRows.add(key); else openRows.delete(key);
+    });
+  });
+}
+
+/* =====================================================================
+   Search + render orchestration
+   ===================================================================== */
+function applySearch() {
+  const terms = getSearchTerms(document.getElementById('search').value);
+  const stats = { count: 0 };
+  renderPlay(terms, stats);
+  renderTop(terms, stats);
+  renderDeep(terms, stats);
+
+  const matchEl = document.getElementById('matchCount');
+  if (terms.length === 0) {
+    matchEl.textContent = '';
+  } else {
+    matchEl.innerHTML = stats.count > 0
+      ? `<strong>${stats.count}</strong> match${stats.count === 1 ? '' : 'es'} highlighted`
+      : `No matches`;
+  }
+}
+
+function setupExpandCollapse() {
+  document.getElementById('expandAll').addEventListener('click', () => {
+    PLAY_OBJECTIONS.forEach(o => openRows.add(rowKey('play', o.q)));
+    TOP_OBJECTIONS.forEach(o => openRows.add(rowKey('top', o.q)));
+    DEEP_DIVES.forEach(g => {
+      openPanels.add('panel-' + g.outcome);
+      g.items.forEach(it => openRows.add(rowKey('dd-' + g.outcome, it.q)));
+    });
+    panelsTouched = true;
+    applySearch();
+  });
+  document.getElementById('collapseAll').addEventListener('click', () => {
+    openRows.clear();
+    openPanels.clear();
+    panelsTouched = true;
+    document.getElementById('search').value = '';
+    applySearch();
+  });
+}
+
+applySearch();
+setupExpandCollapse();
+document.getElementById('search').addEventListener('input', applySearch);
+</script>
+</body>
+</html>

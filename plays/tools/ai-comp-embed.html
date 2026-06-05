@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Competitive Battlecard — Interactive</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --panel: #ffffff;
+    --ink: #14141c;
+    --ink-soft: #4a4a55;
+    --muted: #7a7a85;
+    --line: #e6e7ee;
+    --line-soft: #f1f2f8;
+    --accent: #da291c;          /* Equinix red */
+    --accent-soft: #fff3f1;
+    --accent-ink: #8a1a13;
+    --strength: #1f4ea1;        /* competitor strength color */
+    --strength-soft: #eef3fb;
+    --talk: #0f6b46;            /* equinix talk track color */
+    --talk-soft: #e7f4ed;
+    --warn-ink: #8a5a00;
+    --warn-soft: #fff5d9;
+    --shadow: 0 1px 2px rgba(20,20,28,.04), 0 8px 28px rgba(20,20,28,.06);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(218,41,28,.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(20,40,90,.06), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+
+  header.hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 36px 28px 14px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent-ink); background: var(--accent-soft);
+    padding: 6px 10px; border-radius: 999px;
+  }
+  .eyebrow::before {
+    content:""; width:6px; height:6px; border-radius:50%; background: var(--accent);
+  }
+  h1 {
+    font-size: clamp(26px, 3.6vw, 36px);
+    line-height: 1.15;
+    margin: 12px 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .hero-row {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+  }
+  .sub { color: var(--muted); margin: 0; max-width: 760px; }
+  .prelim {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--warn-ink); background: var(--warn-soft);
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid #f3e1a8;
+  }
+
+  .toolbar {
+    max-width: 1280px;
+    margin: 18px auto 0;
+    padding: 0 28px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  .search {
+    flex: 1 1 280px; min-width: 240px; position: relative;
+  }
+  .search input {
+    width: 100%; height: 42px;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 0 16px 0 42px; font: inherit;
+    background: var(--panel); box-shadow: var(--shadow); outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(218,41,28,.12), var(--shadow);
+  }
+  .search svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--muted);
+  }
+  .actions { display: flex; gap: 8px; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); background: var(--panel);
+    border-radius: 999px; padding: 8px 14px; font: inherit; color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* layout */
+  main {
+    max-width: 1280px;
+    margin: 22px auto 80px;
+    padding: 0 28px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  /* sidebar */
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px;
+    box-shadow: var(--shadow);
+    position: sticky; top: 18px;
+  }
+  .side-title {
+    font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 10px 6px;
+  }
+  .comp-list { list-style: none; margin: 0; padding: 0; }
+  .comp {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 10px;
+    align-items: center;
+    font: inherit;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .comp:hover { background: var(--line-soft); }
+  .comp.active {
+    background: var(--ink);
+    color: #fff;
+  }
+  .comp.active .comp-meta { color: #c9c9d4; }
+  .comp.active .badge {
+    background: rgba(255,255,255,.14); color: #fff;
+  }
+  .badge {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700; font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+  .comp-name { font-weight: 600; line-height: 1.2; }
+  .comp-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* content */
+  .content { min-width: 0; }
+  .competitor-head {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 22px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .competitor-head h2 {
+    margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em;
+  }
+  .competitor-head .one-liner {
+    margin: 0 0 14px; color: var(--ink-soft);
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--line-soft);
+    color: var(--ink-soft);
+    padding: 6px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .pill .lab {
+    color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: 10px; letter-spacing: .08em;
+  }
+
+  /* sections */
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 18px 8px;
+    margin-bottom: 18px;
+  }
+  .section h3 {
+    margin: 0 0 6px;
+    font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section .section-sub {
+    margin: 0 0 14px; color: var(--ink-soft); font-size: 13px;
+  }
+
+  /* firm info grid */
+  .firm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    padding-bottom: 12px;
+  }
+  .firm-cell {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+  }
+  .firm-cell .lab {
+    font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .firm-cell .val {
+    margin-top: 4px;
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .firm-cell.numeric .val { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .firm-cell .val.muted { color: var(--muted); font-style: italic; font-weight: 500; }
+
+  /* battlecard rows */
+  .rows { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+  .row {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .row > div { padding: 14px 16px; }
+  .row .theme {
+    background: linear-gradient(180deg, #fafbff 0%, #f3f5fc 100%);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; justify-content: center;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .row .theme small {
+    display: block;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .row .strength {
+    border-right: 1px solid var(--line);
+    background: #fff;
+  }
+  .row .talk { background: #fff; }
+  .row .lab {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .row .lab.strength { background: var(--strength-soft); color: var(--strength); border-right: 0; }
+  .row .lab.talk { background: var(--talk-soft); color: var(--talk); }
+  /* override .row .strength padding caused by class collision: scope label by element */
+  .row .strength.lab, .row .talk.lab { padding: 3px 8px; }
+
+  .row .body { color: var(--ink-soft); line-height: 1.5; }
+
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr; }
+    .row .theme, .row .strength { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+
+  /* search highlight */
+  mark.hl {
+    background: #fff1a6;
+    color: var(--ink);
+    padding: 0 2px;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(180, 140, 0, .25) inset;
+    font-weight: 600;
+  }
+  .row.has-match { box-shadow: 0 0 0 2px rgba(218,41,28,.18); }
+  .firm-cell.has-match { box-shadow: 0 0 0 2px rgba(218,41,28,.18); }
+  .match-count {
+    font-size: 12px; color: var(--muted);
+    align-self: center;
+    white-space: nowrap;
+  }
+  .match-count strong { color: var(--accent-ink); font-weight: 700; }
+
+  footer {
+    max-width: 1280px; margin: 0 auto; padding: 14px 28px 40px;
+    color: var(--muted); font-size: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+  }
+</style>
+<style>
+  /* Playbook embed-mode overrides */
+  header.hero { display: none !important; }
+  .toolbar { margin: 14px auto 0 !important; padding: 0 24px !important; }
+  main { margin: 16px auto 32px !important; padding: 0 24px !important; }
+  footer { padding: 10px 24px 22px !important; font-size: 11px !important; }
+  body { font-size: 13.5px !important; }
+  h2 { font-size: 18px !important; }
+  h3 { font-size: 13px !important; }
+  .goal-title { font-size: 14px !important; line-height: 1.3 !important; }
+  .competitor-head h2 { font-size: 20px !important; }
+  .competitor-head .one-liner { font-size: 13px !important; }
+  .section { padding: 14px 16px 6px !important; margin-bottom: 14px !important; }
+  .pill { font-size: 11px !important; }
+  .play h3 { font-size: 15px !important; }
+  .play ol li { font-size: 13px !important; }
+  .goal-head { padding: 14px 16px 12px !important; }
+  .obj > button { padding: 10px 12px !important; font-size: 13px !important; }
+  .firm-cell.numeric .val { font-size: 16px !important; }
+</style></head>
+<body>
+
+<header class="hero">
+  <div class="hero-row">
+    <div>
+      <span class="eyebrow">Sales enablement · Competitive intel</span>
+      <h1>Competitive battlecard</h1>
+      <p class="sub">Side-by-side firm profiles plus competitor-strength claims and the corresponding Equinix talk tracks. Switch competitors on the left.</p>
+    </div>
+    <span class="prelim">Preliminary</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <input id="search" type="search" placeholder="Search anything (e.g. revenue, price, GW, hyperscale)…" />
+  </div>
+  <span class="match-count" id="matchCount" aria-live="polite"></span>
+  <div class="actions">
+    <button class="btn" id="prevBtn" title="Previous competitor">← Prev</button>
+    <button class="btn" id="nextBtn" title="Next competitor">Next →</button>
+  </div>
+</div>
+
+<main>
+  <aside class="sidebar">
+    <div class="side-title">Competitors</div>
+    <div class="comp-list" id="compList"></div>
+  </aside>
+
+  <section class="content" id="content"></section>
+</main>
+
+
+<script>
+const COMPETITORS = [
+  {
+    id: "digital-realty",
+    name: "Digital Realty",
+    initials: "DR",
+    oneLiner: "Global retail-to-wholesale colocation platform with broad metro coverage and connectivity products.",
+    slide: 2,
+    firm: {
+      "2025 Revenue": "~$6.1B",
+      "Active Geos": "30+ countries across 6 continents; 55+ metros",
+      "Business model": "Retail colocation; wholesale / Turn-Key Flex; Powered Base Building; interconnection and connectivity including Service, Fabric and cloud access",
+      "Data centers / MW capacity": "300+ facilities; ~2.9 GW in-place IT capacity; ~770 MW under construction; >5 GW future capacity",
+      "Primary customer segments": null,
+      "Pricing strategy": "Quote-based. Positioned as a global platform spanning retail colocation to large wholesale / powered capacity, with flexible deployment models rather than a public rate card"
+    },
+    rows: [
+      {
+        theme: "Pricing & Cost",
+        strength: "Aggressive pricing, especially for large capacity deals; strong for cost-focused buyers",
+        talk: "In financial services, infrastructure cost is driven as much by data movement and latency inefficiencies as by space and power. Private interconnection reduces cloud egress, speeds up transaction processing, and lowers total trading or payments cost"
+      },
+      {
+        theme: "Hyperscale / Capacity",
+        strength: "Strong ability to deliver large-scale capacity quickly",
+        talk: "Large capacity is useful for batch workloads, but FSI is increasingly shifting to real-time processing (trading, fraud detection, payments). Architectures that prioritize proximity to exchanges, counterparties, and data sources deliver more value than raw scale"
+      },
+      {
+        theme: "Simplicity of Transaction",
+        strength: "Easier procurement for straightforward colo deals",
+        talk: "Simplicity upfront can lead to fragmented architectures later, especially when integrating trading venues, data providers, and multiple clouds. Designing for ecosystem proximity early avoids costly re-architecture when latency or compliance needs change"
+      },
+      {
+        theme: "Inter-connection",
+        strength: "Offers interconnection but with less ecosystem density",
+        talk: "In capital markets and payments, who you connect to matters more than how you connect. Dense ecosystems of exchanges, market data providers, and financial networks enable faster execution, better pricing, and new revenue opportunities"
+      },
+      {
+        theme: "Enterprise GTM",
+        strength: "Streamlined, efficient enterprise sales motion",
+        talk: "Financial institutions are increasingly looking for partners who can quantify impact (latency reduction, cost per trade, fraud detection speed). Bringing a clear value narrative tied to business KPIs resonates more than a purely infrastructure-led pitch"
+      }
+    ]
+  },
+  {
+    id: "qts",
+    name: "QTS",
+    initials: "QT",
+    oneLiner: "Blackstone-backed hyperscale and enterprise colocation provider focused on power-ready campuses in North America and Europe.",
+    slide: 3,
+    firm: {
+      "2025 Revenue": "N/A",
+      "Active Geos": "North America and Europe; exact active country count not disclosed",
+      "Business model": "Hyperscale / single-tenant and campus deployments; enterprise colocation; federal; connectivity marketplace; QTS Switchboard virtual/cloud connectivity",
+      "Data centers / MW capacity": "26+ facilities; >2 GW critical power capacity under custom contract",
+      "Primary customer segments": null,
+      "Pricing strategy": "Quote-based. Positioned around hyperscale speed-to-market, power-ready campuses, Blackstone-backed scale, utility partnerships and supply-chain readiness; can also serve smaller colocation requirements"
+    },
+    rows: [
+      {
+        theme: "Pricing",
+        strength: "Strong cost competitiveness",
+        talk: "In banking and payments, cost per transaction and fraud loss reduction matter more than rack cost. Infrastructure that improves processing speed and reduces failed transactions can drive far greater financial impact than lower colo pricing"
+      },
+      {
+        theme: "Hyperscale / Hybrid",
+        strength: "Solid hybrid infrastructure capabilities",
+        talk: "Hybrid is critical, but the real challenge is seamless movement between on-prem, cloud, and partner ecosystems. Architectures that minimize latency between these environments improve trading performance and customer experience"
+      },
+      {
+        theme: "Customer Experience",
+        strength: "Simple, easy-to-engage model",
+        talk: "Ease of engagement is valuable, but FSI workloads often require deep architectural alignment with regulatory, latency, and security constraints. A more consultative approach helps avoid downstream performance or compliance issues"
+      },
+      {
+        theme: "Sustainability",
+        strength: "Strong sustainability positioning",
+        talk: "Sustainability is increasingly important for ESG reporting, but infrastructure must also support high-density compute for AI-driven fraud detection and risk analytics. Balancing efficiency with performance is key"
+      },
+      {
+        theme: "Regional Strength",
+        strength: "Strong North America footprint",
+        talk: "Many financial institutions operate globally, requiring consistent architecture across regions to support trading, payments, and compliance. A global platform reduces complexity when expanding into new markets"
+      }
+    ]
+  },
+  {
+    id: "ntt-gdc",
+    name: "NTT GDC",
+    initials: "NT",
+    oneLiner: "Global, carrier-neutral data-center platform integrated with NTT network, cloud connectivity, and IT services.",
+    slide: 4,
+    firm: {
+      "2025 Revenue": "~¥4,638.7B (NTT group)",
+      "Active Geos": "20+ countries for data centers; 190+ countries with services coverage",
+      "Business model": "Global colocation / hyperscale data centers; carrier-neutral connectivity; Cross Connect, Campus Connect, Cloud Connect; broader NTT implementation / managed services",
+      "Data centers / MW capacity": "150+ facilities; 2,100 MW critical IT load globally; ~1,500 MW data-center services provided capacity",
+      "Primary customer segments": null,
+      "Pricing strategy": "Quote-based. Positioned as a global, carrier-neutral data-center platform integrated with NTT network, cloud-connectivity and IT services capabilities"
+    },
+    rows: [
+      {
+        theme: "Global Footprint",
+        strength: "Strong global presence, especially in Asia",
+        talk: "Global coverage matters, but FSI firms benefit most from strategic metro placement (e.g., proximity to exchanges, clearinghouses, regulators). Presence in the right financial hubs often outweighs broad geographic spread"
+      },
+      {
+        theme: "Integrated Services",
+        strength: "Bundled IT + infrastructure offerings",
+        talk: "Bundled models can simplify procurement but often limit flexibility when firms need to integrate specialized trading platforms, fintech partners, or AI providers. A neutral platform allows banks to evolve architecture without vendor constraints"
+      },
+      {
+        theme: "Enterprise Relationships",
+        strength: "Deep enterprise relationships and long-standing contracts",
+        talk: "Legacy relationships don’t always translate to modern needs like AI-driven risk modeling or hybrid multi-cloud trading environments. Engaging around forward-looking use cases (real-time analytics, digital assets) shifts the conversation"
+      },
+      {
+        theme: "Security & Compliance",
+        strength: "Strong enterprise-grade security perception",
+        talk: "Compliance is table stakes in FSI; the differentiator is the ability to meet regulatory requirements while maintaining performance and agility. Architectures that support data sovereignty and low-latency access simultaneously are critical"
+      },
+      {
+        theme: "Managed Services",
+        strength: "One-stop-shop managed infrastructure",
+        talk: "Managed services can reduce operational burden but may not align with the need for granular control over trading systems, risk engines, or proprietary data flows. Flexibility becomes key as regulatory and market conditions evolve"
+      }
+    ]
+  },
+  {
+    id: "cyrusone",
+    name: "CyrusOne",
+    initials: "C1",
+    oneLiner: "Bespoke hyperscale / AI / build-to-suit capacity provider with accelerated deployment and high-density (Intelliscale) infrastructure.",
+    slide: 5,
+    firm: {
+      "2025 Revenue": "N/A",
+      "Active Geos": "9 countries across 3 continents",
+      "Business model": "Hyperscale; build-to-suit; AI / Intelliscale high-density solutions; enterprise colocation; carrier-neutral connectivity",
+      "Data centers / MW capacity": "60+ facilities; ~1+ GW power capacity; 50+ data centers in development",
+      "Primary customer segments": null,
+      "Pricing strategy": "Quote-based. Positioned as a bespoke hyperscale / AI / build-to-suit capacity provider with emphasis on accelerated deployment, scalable high-performance infrastructure and purpose-built solutions"
+    },
+    rows: [
+      {
+        theme: "Hyperscale Colo",
+        strength: "Strong large-scale colocation capabilities",
+        talk: "Large-scale deployments are useful for core systems, but FSI firms increasingly need distributed architectures for real-time analytics and customer interactions, not just centralized capacity"
+      },
+      {
+        theme: "Cost Efficiency",
+        strength: "Competitive pricing for large footprints",
+        talk: "Cost efficiency should be measured across the full stack. Network, cloud, and data movement costs often outweigh savings on space and power alone"
+      },
+      {
+        theme: "Simplicity",
+        strength: "Straightforward colo solutions",
+        talk: "Simplicity can limit the ability to support complex workflows like real-time trading, AI-driven fraud detection, and multi-cloud risk modeling"
+      },
+      {
+        theme: "Enterprise Base",
+        strength: "Strong enterprise customer relationships",
+        talk: "Established relationships provide trust, but differentiation comes from enabling next-generation use cases like AI, digital assets, and real-time payments"
+      },
+      {
+        theme: "Focused Portfolio",
+        strength: "Efficient execution in core markets",
+        talk: "Focused offerings may not fully support the breadth of connectivity and ecosystem requirements needed for modern financial services architectures"
+      }
+    ]
+  },
+  {
+    id: "coresite",
+    name: "CoreSite",
+    initials: "CS",
+    oneLiner: "U.S. network-rich colocation, interconnection and cloud-networking platform with Open Cloud Exchange and direct cloud/network partner access.",
+    slide: 6,
+    firm: {
+      "2025 Revenue": "~$1.1B",
+      "Active Geos": "1 country: United States — operates in 11 U.S. markets",
+      "Business model": "U.S. colocation; interconnection; cloud networking / Open Cloud Exchange; cloud and network provider access",
+      "Data centers / MW capacity": "30 facilities; capacity not disclosed",
+      "Primary customer segments": null,
+      "Pricing strategy": "Quote-based. Positioned as U.S. network-rich colocation, interconnection and cloud-networking platform with Open Cloud Exchange and direct cloud/network partner access"
+    },
+    rows: [
+      {
+        theme: "Network Density",
+        strength: "Strong connectivity in U.S. metros",
+        talk: "Dense connectivity in a single metro is valuable, but FSI firms often need multi-market presence in financial hubs (NY, London, Frankfurt, Singapore) to support global trading and liquidity access"
+      },
+      {
+        theme: "Simplicity",
+        strength: "Focused, easy-to-understand offerings",
+        talk: "Simpler deployments can work for isolated workloads, but FSI environments require integration across trading venues, data providers, and cloud platforms, which increases architectural complexity"
+      },
+      {
+        theme: "Cloud Connectivity",
+        strength: "Strong cloud access in key metros",
+        talk: "Cloud access is only part of the equation. Private connectivity to multiple clouds and partners simultaneously is critical for risk modeling, AI, and multi-region operations"
+      },
+      {
+        theme: "Pricing",
+        strength: "Competitive pricing in select markets",
+        talk: "Lower pricing may not account for performance trade-offs, particularly in latency-sensitive environments like trading or payments where milliseconds impact revenue"
+      },
+      {
+        theme: "U.S. Market Strength",
+        strength: "Deep presence in U.S. financial hubs",
+        talk: "Strong U.S. presence is important, but many institutions require global consistency to meet regulatory and operational requirements across jurisdictions"
+      }
+    ]
+  }
+];
+
+const FIRM_ORDER = [
+  "2025 Revenue",
+  "Active Geos",
+  "Business model",
+  "Data centers / MW capacity",
+  "Primary customer segments",
+  "Pricing strategy"
+];
+const NUMERIC_FIELDS = new Set(["2025 Revenue", "Active Geos", "Data centers / MW capacity"]);
+
+let currentId = COMPETITORS[0].id;
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+// Aliases let sellers type a short metric name and still match the data.
+const SEARCH_ALIASES = {
+  "revenue": ["revenue", "$", "billion", "b "],
+  "price": ["price", "pricing", "cost", "quote-based"],
+  "pricing": ["price", "pricing", "cost", "quote-based"],
+  "cost": ["price", "pricing", "cost"],
+  "capacity": ["capacity", "mw", "gw", "facilities", "data center"],
+  "size": ["capacity", "mw", "gw", "facilities", "metros", "countries"],
+  "geo": ["geo", "country", "countries", "metros", "continent"],
+  "geography": ["geo", "country", "countries", "metros", "continent"],
+  "footprint": ["facilities", "mw", "gw", "metros", "countries"],
+  "model": ["business model"],
+  "segment": ["customer segment", "primary customer"],
+  "facility": ["facilities", "facility", "data center"],
+  "facilities": ["facilities", "data center"],
+  "mw": ["mw", "gw", "capacity"],
+  "gw": ["gw", "mw", "capacity"]
+};
+
+function getSearchTerms(raw) {
+  const trimmed = (raw || "").trim().toLowerCase();
+  if (!trimmed) return [];
+  // Split on whitespace, dedupe, and expand aliases
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  const expanded = new Set();
+  tokens.forEach(t => {
+    expanded.add(t);
+    const alias = SEARCH_ALIASES[t];
+    if (alias) alias.forEach(a => expanded.add(a));
+  });
+  return Array.from(expanded);
+}
+
+function escRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Returns escaped HTML with <mark> tags wrapping any term match.
+// Also tracks how many matches happened (count is appended to outRef).
+function highlight(text, terms, outRef) {
+  const escaped = escapeHtml(text ?? "");
+  if (!terms || terms.length === 0) return escaped;
+  const pattern = terms.map(escRegex).filter(Boolean).join("|");
+  if (!pattern) return escaped;
+  const re = new RegExp(`(${pattern})`, "gi");
+  let count = 0;
+  const out = escaped.replace(re, (m) => { count++; return `<mark class="hl">${m}</mark>`; });
+  if (outRef) outRef.count += count;
+  return out;
+}
+
+function renderSidebar() {
+  const root = document.getElementById("compList");
+  root.innerHTML = COMPETITORS.map(c => `
+    <button type="button" class="comp ${c.id === currentId ? 'active' : ''}" data-id="${c.id}">
+      <span class="badge">${c.initials}</span>
+      <span>
+        <span class="comp-name">${escapeHtml(c.name)}</span>
+        <span class="comp-meta">${c.rows.length} themes</span>
+      </span>
+    </button>
+  `).join("");
+  root.querySelectorAll(".comp").forEach(btn => {
+    btn.addEventListener("click", () => selectCompetitor(btn.dataset.id));
+  });
+}
+
+function renderContent() {
+  const c = COMPETITORS.find(x => x.id === currentId);
+  if (!c) return;
+
+  const terms = getSearchTerms(document.getElementById("search").value);
+  const stats = { count: 0 };
+
+  const firmCells = FIRM_ORDER.map(label => {
+    const v = c.firm[label];
+    const empty = v == null || v === "" || v === "N/A";
+    const numeric = NUMERIC_FIELDS.has(label) && !empty;
+    const cellRef = { count: 0 };
+    const labelHtml = highlight(label, terms, cellRef);
+    const valHtml = empty ? "N/A" : highlight(v, terms, cellRef);
+    stats.count += cellRef.count;
+    return `
+      <div class="firm-cell ${numeric ? 'numeric' : ''} ${cellRef.count > 0 ? 'has-match' : ''}">
+        <div class="lab">${labelHtml}</div>
+        <div class="val ${empty ? 'muted' : ''}">${valHtml}</div>
+      </div>`;
+  }).join("");
+
+  const rowsHtml = c.rows.map(r => {
+    const rowRef = { count: 0 };
+    const themeHtml = highlight(r.theme, terms, rowRef);
+    const strengthHtml = highlight(r.strength, terms, rowRef);
+    const talkHtml = highlight(r.talk, terms, rowRef);
+    stats.count += rowRef.count;
+    return `
+      <div class="row ${rowRef.count > 0 ? 'has-match' : ''}">
+        <div class="theme">
+          <small>Theme</small>
+          ${themeHtml}
+        </div>
+        <div class="strength">
+          <span class="lab strength">Competitor strength</span>
+          <div class="body">${strengthHtml}</div>
+        </div>
+        <div class="talk">
+          <span class="lab talk">Equinix talk track</span>
+          <div class="body">${talkHtml}</div>
+        </div>
+      </div>`;
+  }).join("");
+
+  const headRef = { count: 0 };
+  const nameHtml = highlight(c.name, terms, headRef);
+  const oneLinerHtml = highlight(c.oneLiner, terms, headRef);
+  const revPillRef = { count: 0 };
+  const fpPillRef = { count: 0 };
+  const revHtml = highlight(c.firm["2025 Revenue"] ?? "N/A", terms, revPillRef);
+  const fpHtml = highlight(c.firm["Data centers / MW capacity"] ?? "N/A", terms, fpPillRef);
+  stats.count += headRef.count + revPillRef.count + fpPillRef.count;
+
+  document.getElementById("content").innerHTML = `
+    <div class="competitor-head">
+      <h2>${nameHtml}</h2>
+      <p class="one-liner">${oneLinerHtml}</p>
+      <div class="pill-row">
+        <span class="pill"><span class="lab">Revenue</span> ${revHtml}</span>
+        <span class="pill"><span class="lab">Footprint</span> ${fpHtml}</span>
+      </div>
+    </div>
+
+    <section class="section">
+      <h3>Firm information</h3>
+      <p class="section-sub">High-level profile pulled from the deck.</p>
+      <div class="firm-grid">${firmCells}</div>
+    </section>
+
+    <section class="section">
+      <h3>Battlecard — themes</h3>
+      <p class="section-sub">For each theme: what the competitor leads with, and how Equinix should respond.</p>
+      <div class="rows" id="rows">${rowsHtml}</div>
+    </section>
+  `;
+
+  const matchEl = document.getElementById("matchCount");
+  if (terms.length === 0) {
+    matchEl.textContent = "";
+  } else {
+    matchEl.innerHTML = stats.count > 0
+      ? `<strong>${stats.count}</strong> match${stats.count === 1 ? '' : 'es'} highlighted`
+      : `No matches on this card`;
+  }
+}
+
+function selectCompetitor(id) {
+  currentId = id;
+  document.querySelectorAll(".comp").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+  renderContent();
+  document.querySelector(".content")?.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function setupNav() {
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    const i = COMPETITORS.findIndex(c => c.id === currentId);
+    selectCompetitor(COMPETITORS[(i - 1 + COMPETITORS.length) % COMPETITORS.length].id);
+  });
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    const i = COMPETITORS.findIndex(c => c.id === currentId);
+    selectCompetitor(COMPETITORS[(i + 1) % COMPETITORS.length].id);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
+    if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
+  });
+}
+
+function applySearch() {
+  // Re-render the active card so highlights update in place.
+  renderContent();
+}
+
+renderSidebar();
+renderContent();
+setupNav();
+document.getElementById("search").addEventListener("input", applySearch);
+</script>
+</body>
+</html>

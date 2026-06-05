@@ -1,0 +1,4420 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Equinix Sovereignty & Resilience Value-Based Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+<style>
+  :root {
+    --eqx-red: #ED1C24;
+    --eqx-red-dark: #C8161D;
+    --eqx-red-soft: #FDECEC;
+    --brand-blue: #1F2F8C;
+    --brand-blue-deep: #0F1B6B;
+    --brand-blue-soft: #ECEEF8;
+    --brand-purple: #5C2A8C;
+    --brand-purple-deep: #3B1B6B;
+    --brand-purple-soft: #F1ECF8;
+    --brand-magenta: #7C2BA8;
+    --brand-gradient: linear-gradient(135deg, #0F1B6B 0%, #2B2B97 35%, #4A2BA8 65%, #6B2A99 100%);
+    --brand-gradient-soft: linear-gradient(135deg, #ECEEF8 0%, #F1ECF8 100%);
+    --navy: #0F1B6B;
+    --navy-soft: #2B2B97;
+    --ink: #14132A;
+    --ink-2: #424158;
+    --ink-3: #75748A;
+    --line: #E5E6EE;
+    --line-2: #D2D3DE;
+    --bg: #F6F6FB;
+    --card: #FFFFFF;
+    --good: #2E7D5B;
+    --good-soft: #E6F3EC;
+    --warn: #B58400;
+    --warn-soft: #FFF6E0;
+    --accent: #1F2F8C;
+    --accent-soft: #ECEEF8;
+    --radius: 14px;
+    --radius-lg: 18px;
+    --shadow-sm: 0 1px 2px rgba(15, 27, 107, 0.06), 0 1px 3px rgba(15, 27, 107, 0.04);
+    --shadow-md: 0 4px 14px rgba(15, 27, 107, 0.10);
+    --shadow-lg: 0 12px 32px rgba(15, 27, 107, 0.16);
+    --transition: 0.18s ease;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  header.app-header {
+    background: var(--brand-gradient);
+    color: white;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    position: relative;
+    overflow: hidden;
+  }
+  header.app-header::before {
+    content: '';
+    position: absolute;
+    right: -10%;
+    top: -50%;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(255, 90, 200, 0.18), transparent 60%);
+    pointer-events: none;
+  }
+  header.app-header > * { position: relative; z-index: 1; }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+  }
+  .logo-mark svg { height: 34px; width: auto; display: block; }
+  .logo-word {
+    color: white;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-right: 18px;
+    padding-right: 18px;
+    border-right: 1px solid rgba(255,255,255,0.25);
+  }
+  .title-block h1 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+  .title-block p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    opacity: 0.85;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .ghost-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+  .ghost-btn:hover { background: rgba(255,255,255,0.08); }
+
+  /* Progress */
+  /* ============== Disclaimer bar ============== */
+  .disclaimer-bar {
+    background: #FFFDF5;
+    border-bottom: 1px solid #F0E6C8;
+  }
+  .disclaimer-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 9px 32px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .disclaimer-tag {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8A6D00;
+    background: #FCEFC4;
+    border: 1px solid #F0DC9A;
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .disclaimer-text {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    font-style: italic;
+  }
+  @media (max-width: 600px) {
+    .disclaimer-inner { padding: 9px 18px; }
+  }
+
+  .progress-wrap {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 18px 32px;
+  }
+  .progress {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    position: relative;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px;
+    border-bottom: 3px solid var(--line);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .step.active { border-bottom-color: var(--brand-purple); }
+  .step.done { border-bottom-color: var(--brand-blue); }
+  .step .num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--ink-2);
+    display: grid; place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: var(--transition);
+  }
+  .step.active .num { background: var(--brand-gradient); color: white; }
+  .step.done .num { background: var(--brand-blue); color: white; }
+  .step .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.2;
+  }
+  .step.active .label { color: var(--ink); }
+
+  /* Layout */
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 32px 120px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .screen-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.5px;
+  }
+  .screen-subtitle {
+    color: var(--ink-2);
+    font-size: 15px;
+    margin: 0 0 32px;
+    max-width: 720px;
+  }
+  .section-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink-3);
+    font-weight: 700;
+    margin: 28px 0 12px;
+  }
+
+  /* Solution selection cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .select-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: inherit;
+  }
+  .select-card:hover {
+    border-color: var(--ink-3);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .select-card.selected {
+    border-color: var(--brand-purple);
+    background: var(--brand-purple-soft);
+    box-shadow: var(--shadow-md);
+  }
+  .select-card .icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--brand-gradient);
+    color: white;
+    display: grid; place-items: center;
+    font-size: 18px;
+    margin-bottom: 4px;
+    box-shadow: 0 2px 8px rgba(75, 43, 168, 0.25);
+  }
+  .select-card.selected .icon {
+    background: var(--brand-gradient);
+  }
+  .select-card .label {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .select-card .desc {
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Region pills */
+  .pill-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 22px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink-2);
+    transition: var(--transition);
+    font-family: inherit;
+    min-width: 110px;
+    text-align: center;
+  }
+  .pill:hover { border-color: var(--ink-3); }
+  .pill.selected {
+    border-color: transparent;
+    background: var(--brand-gradient);
+    color: white;
+    box-shadow: 0 4px 12px rgba(75, 43, 168, 0.28);
+  }
+  /* Region block: region pills + currency tray for the selected region */
+  .region-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .currency-tray {
+    background: linear-gradient(135deg, rgba(126, 27, 230, 0.06), rgba(48, 21, 159, 0.06));
+    border: 1px dashed rgba(126, 27, 230, 0.30);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: fadeSlide 0.18s ease-out;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .currency-tray-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--brand-purple);
+  }
+  .currency-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .currency-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-2);
+    transition: var(--transition);
+  }
+  .currency-pill:hover { border-color: var(--brand-purple); color: var(--brand-purple); }
+  .currency-pill.selected {
+    background: var(--brand-gradient);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 3px 10px rgba(75, 43, 168, 0.22);
+  }
+  .currency-pill .cp-symbol { font-weight: 700; font-size: 15px; }
+  .currency-pill .cp-code   { font-weight: 500; opacity: 0.85; }
+
+  .pill .currency {
+    font-weight: 400;
+    font-size: 11px;
+    margin-left: 6px;
+    opacity: 0.8;
+  }
+
+  /* Input fields */
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .input-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .input-card label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .input-card .helper {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .num-input {
+    width: 100%;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--ink);
+    background: white;
+    transition: var(--transition);
+  }
+  .num-input:focus {
+    outline: none;
+    border-color: var(--brand-purple);
+    box-shadow: 0 0 0 3px var(--brand-purple-soft);
+  }
+  .num-input.inline {
+    font-size: 14px;
+    padding: 8px 10px;
+    font-weight: 500;
+  }
+  .archetype-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  /* IT spend (screen 2) */
+  .nudge {
+    background: var(--warn-soft);
+    border: 1px solid #F2D680;
+    border-left: 4px solid var(--warn);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #6B4F00;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+  .nudge strong { color: #4D3800; }
+  .it-spend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .option-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option-card:hover {
+    border-color: var(--ink-3);
+    box-shadow: var(--shadow-md);
+  }
+  .option-card.selected {
+    border-color: var(--brand-purple);
+    background: var(--brand-purple-soft);
+  }
+  .option-card .opt-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .opt-radio {
+    width: 20px; height: 20px;
+    border: 2px solid var(--line-2);
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: var(--transition);
+  }
+  .option-card.selected .opt-radio {
+    border-color: var(--brand-purple);
+  }
+  .option-card.selected .opt-radio::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--brand-gradient);
+    border-radius: 50%;
+  }
+  .opt-title { font-weight: 700; font-size: 15px; }
+  .opt-desc { font-size: 13px; color: var(--ink-2); }
+  .opt-value-display {
+    margin-top: 6px;
+    padding: 12px 14px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .opt-value-display .v {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .opt-value-display .v-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .opt-source {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--ink-3);
+    font-style: italic;
+    line-height: 1.4;
+  }
+  .opt-input-wrap {
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .opt-input-wrap input {
+    flex: 1;
+  }
+  .opt-input-wrap .suffix {
+    color: var(--ink-3);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* Editable assumptions screen */
+  .assumptions-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .assumptions-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(to bottom, #FAFBFC, white);
+  }
+  .assumptions-header .as-title {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+  .assumptions-header .as-meta {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .chevron {
+    width: 16px; height: 16px;
+    border-right: 2px solid var(--ink-2);
+    border-bottom: 2px solid var(--ink-2);
+    transform: rotate(45deg);
+    transition: transform var(--transition);
+    margin-left: 12px;
+  }
+  .assumptions-section.collapsed .chevron {
+    transform: rotate(-45deg);
+  }
+  .assumptions-body {
+    padding: 14px 20px 18px;
+  }
+  .assumptions-section.collapsed .assumptions-body {
+    display: none;
+  }
+  .assumptions-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .assumptions-table th {
+    text-align: left;
+    font-weight: 700;
+    color: var(--brand-blue);
+    text-transform: uppercase;
+    font-size: 11.5px;
+    letter-spacing: 0.6px;
+    padding: 8px 12px;
+    border-bottom: 1.5px solid var(--line);
+    background: #FAFBFC;
+  }
+  .assumptions-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .assumptions-table tr:last-child td { border-bottom: none; }
+  .assumptions-table td:first-child {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .assumptions-table input {
+    width: 110px;
+    padding: 7px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    background: white;
+    text-align: right;
+  }
+  .assumptions-table input:focus {
+    outline: none;
+    border-color: var(--brand-purple);
+    box-shadow: 0 0 0 2px var(--brand-purple-soft);
+  }
+  .assumptions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .assumption-field label {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .assumption-field input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .assumption-field input:focus {
+    outline: none;
+    border-color: var(--brand-purple);
+    box-shadow: 0 0 0 2px var(--brand-purple-soft);
+  }
+  .sub-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brand-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin: 16px 0 8px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+  .sub-title:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  /* Navigation */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 36px;
+    gap: 12px;
+  }
+  .btn {
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--brand-gradient);
+    color: white;
+    box-shadow: 0 4px 12px rgba(75, 43, 168, 0.30);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 6px 16px rgba(75, 43, 168, 0.40);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    background: var(--line-2);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--line-2);
+  }
+  .btn-secondary:hover { border-color: var(--brand-purple); color: var(--brand-purple); }
+  .btn-tertiary {
+    background: transparent;
+    color: var(--ink-2);
+    padding: 12px 8px;
+  }
+  .btn-tertiary:hover { color: var(--brand-purple); }
+
+  /* Results */
+  .results-hero {
+    background: var(--brand-gradient);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 36px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(75, 43, 168, 0.20);
+  }
+  .results-hero::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -10%;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(255, 90, 200, 0.20), transparent 65%);
+    pointer-events: none;
+  }
+  .results-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -55%;
+    left: -15%;
+    width: 380px;
+    height: 380px;
+    background: radial-gradient(circle, rgba(80, 200, 255, 0.10), transparent 65%);
+    pointer-events: none;
+  }
+  .results-hero h2 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+  .results-hero .hero-line {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 22px;
+    letter-spacing: -0.5px;
+    max-width: 800px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .hero-stat .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    opacity: 0.75;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .hero-stat .value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+  }
+  .hero-stat .sub {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  /* Results sections */
+  .results-section {
+    margin-bottom: 36px;
+  }
+  .results-section h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.3px;
+  }
+  .results-section .sec-sub {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin: 0 0 20px;
+  }
+
+  /* Benefit cards - grouped into Hard savings (green) and Soft benefits (blue) */
+  .benefit-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .benefit-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .benefit-group-banner {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+  .benefit-group-banner.hard {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #065f46;
+    border: 1px solid rgba(5, 150, 105, 0.30);
+  }
+  .benefit-group-banner.soft {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1e40af;
+    border: 1px solid rgba(37, 99, 235, 0.30);
+  }
+  .benefit-group-banner .bg-sub {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .benefit-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .benefit-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .benefit-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .benefit-card:focus-visible {
+    outline: 3px solid var(--brand-purple);
+    outline-offset: 2px;
+  }
+  .benefit-card.hard { border-top-color: #10b981; }
+  .benefit-card.soft { border-top-color: #2563eb; }
+  .benefit-card .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .benefit-card.hard .badge {
+    background: #d1fae5;
+    color: #065f46;
+  }
+  .benefit-card.soft .badge {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  .benefit-card .b-label {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .benefit-card .b-value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .benefit-card.hard .b-value { color: #065f46; }
+  .benefit-card.soft .b-value { color: #1e40af; }
+  .benefit-card .b-unit {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+  .benefit-card .b-detail {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .benefit-card .b-detail span:last-child {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .benefit-card .b-more {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+  .benefit-card.hard .b-more { color: #047857; }
+  .benefit-card.soft .b-more { color: #1d4ed8; }
+
+  /* Benefit modal */
+  .benefit-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 600;
+    padding: 24px;
+  }
+  .benefit-modal-overlay.open { display: flex; animation: fadeSlide 0.18s ease-out; }
+  .benefit-modal {
+    background: white;
+    border-radius: 18px;
+    max-width: 720px;
+    width: 100%;
+    padding: 28px 32px 26px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+    position: relative;
+  }
+  .benefit-modal.hard { border-top: 6px solid #10b981; }
+  .benefit-modal.soft { border-top: 6px solid #2563eb; }
+  .benefit-modal-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .benefit-modal.hard .benefit-modal-badge {
+    background: #d1fae5;
+    color: #065f46;
+  }
+  .benefit-modal.soft .benefit-modal-badge {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  .benefit-modal h3 {
+    margin: 0 0 12px 0;
+    font-size: 22px;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  .benefit-modal p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .benefit-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--line);
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+  }
+  .benefit-modal-close:hover { background: var(--ink-3); color: white; }
+  /* Value-lever rationale (two-column "Equinix wins vs." comparison) */
+  .lever-rationale {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 4px;
+  }
+  .lever-rationale .lr-col {
+    background: var(--surface-2, #f6f8fa);
+    border: 1px solid var(--line, #e6e8eb);
+    border-radius: 12px;
+    padding: 14px 16px 16px;
+  }
+  .lever-rationale .lr-head {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+  }
+  .benefit-modal.hard .lever-rationale .lr-head { color: #047857; }
+  .benefit-modal.soft .lever-rationale .lr-head { color: #1d4ed8; }
+  .lever-rationale .lr-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .benefit-modal .lr-note {
+    margin: 14px 0 0;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--ink-3, #6b7280);
+  }
+  @media (max-width: 620px) {
+    .lever-rationale { grid-template-columns: 1fr; }
+  }
+
+  /* Non-quantified strategic */
+  .strategic-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .strategic-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand-purple);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+  }
+  .strategic-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateX(2px);
+  }
+  .strategic-card .title {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .strategic-card .body {
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .strategic-card.reg {
+    border-left-color: #f59e0b;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  }
+  .strategic-card.reg .title {
+    color: #92400e;
+  }
+  .strategic-card.reg .body strong { color: #92400e; }
+
+  /* Charts */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .chart-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .chart-card .chart-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin: 0 0 2px;
+  }
+  .chart-card .chart-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin: 0 0 16px;
+  }
+  .chart-wrap {
+    position: relative;
+    height: 280px;
+  }
+  .chart-legend {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    gap: 10px;
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--ink-2);
+  }
+  .chart-legend .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .chart-legend .legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Bottom strip beneath chart 2: total Equinix spend box (left) + crossover callout (right) */
+  .chart-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .total-spend-box,
+  .cloud-crossover-box {
+    background: white;
+    border-radius: 12px;
+    padding: 12px 16px;
+    flex: 1 1 200px;
+    min-width: 180px;
+    text-align: left;
+  }
+  /* Position the crossover callout at the bottom-right of the chart card */
+  .cloud-crossover-box {
+    margin-left: auto;
+    text-align: right;
+  }
+  .total-spend-box {
+    border: 2px solid #10b981;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+  }
+  .total-spend-box .ts-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #065f46;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .total-spend-box .ts-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: -0.4px;
+  }
+  .total-spend-box .ts-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+  .cloud-crossover-box {
+    border: 2px solid var(--brand-purple);
+    box-shadow: 0 4px 12px rgba(126, 27, 230, 0.15);
+  }
+  .cco-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--brand-purple);
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .cco-years {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  .cco-years .cco-unit {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-left: 4px;
+    letter-spacing: 0.3px;
+  }
+  .cco-sub {
+    font-size: 10.5px;
+    color: var(--ink-3);
+    margin-top: 5px;
+    font-weight: 500;
+  }
+  .crossover-callouts {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .crossover-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--good-soft);
+    color: var(--good);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .crossover-tag.warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .crossover-tag .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .savings-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .savings-card {
+    background: linear-gradient(135deg, var(--good-soft), white);
+    border: 1px solid #C7E5D2;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+  }
+  .savings-card.vs-build {
+    background: linear-gradient(135deg, var(--accent-soft), white);
+    border-color: #B6DCE8;
+  }
+  .savings-card .lbl {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .savings-card .val {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .savings-card .desc {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+
+  /* Regulatory */
+  .reg-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .reg-intro {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin: 0 0 14px;
+  }
+  .reg-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .reg-list li {
+    padding: 12px 14px;
+    background: #FAFBFC;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .reg-list li strong {
+    color: var(--brand-blue);
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  /* Expandable detail */
+  .detail-toggle {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .detail-content {
+    background: white;
+    border: 1px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 20px;
+    margin-top: -8px;
+    display: none;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .detail-content.open { display: block; }
+  .detail-content h4 {
+    font-size: 13px;
+    color: var(--brand-blue);
+    margin: 14px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .detail-content h4:first-child { margin-top: 0; }
+  .detail-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+  .detail-content td, .detail-content th {
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  .detail-content th {
+    color: var(--ink-3);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+
+  /* ==========================================================
+     SLIDER COMPONENT (range input + value display + tick marks)
+     ========================================================== */
+  .slider-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .slider-field.compact { gap: 4px; }
+
+  .sf-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sf-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .sf-value-display {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--brand-purple-soft);
+    color: var(--brand-purple);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+    cursor: text;
+    border: 1px solid transparent;
+    transition: var(--transition);
+    font-variant-numeric: tabular-nums;
+  }
+  .sf-value-display:hover {
+    background: white;
+    border-color: var(--brand-purple);
+  }
+  .sf-value-display.big {
+    font-size: 22px;
+    padding: 8px 18px;
+  }
+  .sf-value-display input {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+    font-size: inherit;
+    font-family: inherit;
+    width: 130px;
+    text-align: center;
+    outline: none;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .sf-value-display .suffix {
+    font-size: 0.8em;
+    opacity: 0.7;
+    font-weight: 600;
+  }
+
+  .sf-row {
+    position: relative;
+    padding: 10px 0 4px;
+  }
+
+  /* Range input baseline reset */
+  .sf-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+    height: 22px;
+  }
+  .sf-range:focus { outline: none; }
+
+  /* Track (WebKit) */
+  .sf-range::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(to right,
+      var(--brand-blue) 0%,
+      var(--brand-purple) var(--sf-fill, 50%),
+      var(--line) var(--sf-fill, 50%),
+      var(--line) 100%);
+    border-radius: 999px;
+  }
+  /* Track (Firefox) */
+  .sf-range::-moz-range-track {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+  }
+  .sf-range::-moz-range-progress {
+    height: 6px;
+    background: linear-gradient(to right, var(--brand-blue), var(--brand-purple));
+    border-radius: 999px;
+  }
+
+  /* Thumb (WebKit) */
+  .sf-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--brand-purple);
+    box-shadow: 0 2px 8px rgba(75, 43, 168, 0.30);
+    cursor: grab;
+    margin-top: -8px;
+    transition: transform 0.12s ease;
+  }
+  .sf-range::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+    box-shadow: 0 4px 14px rgba(75, 43, 168, 0.45);
+  }
+  /* Thumb (Firefox) */
+  .sf-range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--brand-purple);
+    box-shadow: 0 2px 8px rgba(75, 43, 168, 0.30);
+    cursor: grab;
+  }
+  .sf-range::-moz-range-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+  }
+
+  .sf-range.compact {
+    height: 18px;
+  }
+  .sf-range.compact::-webkit-slider-runnable-track { height: 4px; }
+  .sf-range.compact::-webkit-slider-thumb {
+    width: 16px; height: 16px; margin-top: -6px;
+    border-width: 2px;
+  }
+  .sf-range.compact::-moz-range-track { height: 4px; }
+  .sf-range.compact::-moz-range-thumb { width: 16px; height: 16px; border-width: 2px; }
+
+  /* Tick marks */
+  .sf-ticks {
+    position: relative;
+    height: 22px;
+    margin-top: 2px;
+    padding: 0 11px; /* compensate for half thumb width */
+  }
+  .sf-ticks .tick {
+    position: absolute;
+    transform: translateX(-50%);
+    top: 0;
+    font-size: 10.5px;
+    color: var(--ink-3);
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .sf-ticks .tick::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 5px;
+    background: var(--line-2);
+    margin: 0 auto 3px;
+  }
+  .sf-ticks .tick.archetype::before {
+    background: var(--brand-purple);
+    height: 7px;
+    width: 2px;
+  }
+  .sf-ticks .tick.archetype {
+    color: var(--brand-purple);
+    font-weight: 700;
+  }
+
+  /* Primary input cards (revenue/scope on Screen 1) */
+  .input-card.slider-card {
+    padding: 20px 22px;
+  }
+  .input-card.slider-card .input-card-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Compact slider (used inside assumption tables) */
+  .slider-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 200px;
+  }
+  .slider-cell .sf-head {
+    margin-bottom: 0;
+    justify-content: flex-start;
+  }
+  .slider-cell .sf-label { display: none; }
+  .slider-cell .sf-value-display {
+    font-size: 15px;
+    padding: 5px 14px;
+    font-weight: 700;
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue);
+    align-self: flex-start;
+    letter-spacing: -0.2px;
+  }
+  .slider-cell .sf-value-display input {
+    width: 90px;
+    font-size: 15px;
+  }
+  .slider-cell .sf-range {
+    height: 18px;
+  }
+  .slider-cell .sf-ticks { display: none; }
+  .slider-cell .sf-row {
+    padding: 2px 0 0;
+  }
+
+  /* Assumptions tables tweak - wider for sliders */
+  .assumptions-section.with-sliders .assumptions-table th,
+  .assumptions-section.with-sliders .assumptions-table td {
+    padding: 12px 12px;
+  }
+  .assumptions-section.with-sliders .assumptions-table td:first-child {
+    min-width: 180px;
+    vertical-align: middle;
+  }
+
+  /* Locked-zero cells (line items that are categorically 0%) */
+  .locked-zero {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid rgba(148, 163, 184, 0.30);
+    border-radius: 8px;
+    font-weight: 600;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    cursor: not-allowed;
+    user-select: none;
+  }
+  .locked-zero .lock { opacity: 0.55; font-size: 12px; }
+
+  /* Read-only "derived" totals table (Cloud / Build auto-calculated) */
+  .assumptions-table.derived-totals {
+    background: rgba(248, 246, 255, 0.6);
+    border: 1px dashed rgba(126, 27, 230, 0.25);
+    border-radius: 10px;
+  }
+  .assumptions-table.derived-totals th,
+  .assumptions-table.derived-totals td {
+    background: transparent;
+    border-color: rgba(126, 27, 230, 0.15);
+  }
+  .assumptions-table.derived-totals td {
+    font-variant-numeric: tabular-nums;
+    color: #1f2937;
+    font-weight: 600;
+  }
+  .assumptions-table.derived-totals td:first-child {
+    color: #4b5563;
+    font-weight: 500;
+  }
+
+  /* Responsive */
+  @media (max-width: 880px) {
+    .card-grid, .input-row, .it-spend-grid, .chart-grid, .savings-row { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: 1fr 1fr; }
+    .progress { grid-template-columns: 1fr 1fr; }
+    main { padding: 24px 18px 100px; }
+    header.app-header { padding: 14px 18px; }
+    .progress-wrap { padding: 14px 18px; }
+    .results-hero .hero-line { font-size: 22px; }
+  }
+
+  /* ============================================================
+     Executive Summary (Step 5)
+     ============================================================ */
+  .exec-hero {
+    background: var(--brand-gradient);
+    color: white;
+    border-radius: var(--radius);
+    padding: 22px 28px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-md);
+  }
+  .exec-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .exec-sub {
+    font-size: 14px;
+    opacity: 0.92;
+    margin-top: 4px;
+  }
+  .exec-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px;
+    grid-template-areas:
+      "metrics   metrics"
+      "chart     narrative"
+      "strategic strategic";
+  }
+  .exec-metrics  { grid-area: metrics; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .exec-chart-card {
+    grid-area: chart;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .exec-chart-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .exec-chart-foot { display: flex; gap: 10px; flex-wrap: wrap; }
+  .exec-narrative,
+  .exec-strategic {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .exec-narrative { grid-area: narrative; }
+  .exec-strategic { grid-area: strategic; }
+  .exec-narr-head {
+    font-weight: 800;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--brand-purple);
+    margin-bottom: 10px;
+  }
+  .exec-narr-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .exec-narr-list li { margin-bottom: 8px; }
+  .exec-narr-list li:last-child { margin-bottom: 0; }
+  .exec-strategic .strategic-card { margin-bottom: 10px; }
+  .exec-strategic .strategic-card:last-child { margin-bottom: 0; }
+  .exec-metric {
+    background: white;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .exec-metric.hard { border-top-color: #10b981; }
+  .exec-metric.soft { border-top-color: #2563eb; }
+  .exec-metric .em-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-3);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .exec-metric .em-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: -0.4px;
+  }
+  .exec-metric.hard .em-value { color: #065f46; }
+  .exec-metric.soft .em-value { color: #1e40af; }
+  .exec-metric .em-unit {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 880px) {
+    .exec-grid {
+      grid-template-columns: 1fr;
+      grid-template-areas: "metrics" "chart" "narrative" "strategic";
+    }
+    .exec-metrics { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Required-input attention highlight (e.g., the scope slider) */
+  .input-card.attention {
+    border-color: var(--brand-purple);
+    box-shadow: 0 0 0 4px rgba(126, 27, 230, 0.10), var(--shadow-md);
+  }
+  .input-card.attention .input-card-label::after {
+    content: " - please set a value to continue";
+    color: var(--brand-purple);
+    font-weight: 600;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  /* ===== Edit mode ===== */
+  #editBanner {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: linear-gradient(135deg, #2a124b 0%, #4a1f6f 100%);
+    color: #fff;
+    padding: 10px 22px;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.25);
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  body.edit-mode #editBanner { display: flex; }
+  #editBanner .eb-title { font-weight: 700; letter-spacing: 0.3px; }
+  #editBanner .eb-status {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #editBanner .eb-status.saved { background: rgba(67, 198, 121, 0.25); color: #c4f5d8; }
+  #editBanner .eb-status.connected { background: rgba(120, 200, 255, 0.25); color: #d3edff; }
+  #editBanner .eb-spacer { flex: 1 1 auto; }
+  #editBanner button {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.15s;
+  }
+  #editBanner button:hover { background: rgba(255,255,255,0.22); transform: translateY(-1px); }
+  #editBanner button.primary { background: #fff; color: var(--brand-purple); border-color: #fff; }
+  #editBanner button.primary:hover { background: #f3eaff; }
+
+  body.edit-mode [data-edit-id] {
+    outline: 1px dashed rgba(126, 27, 230, 0.4);
+    outline-offset: 2px;
+    border-radius: 4px;
+    cursor: text;
+    transition: outline 0.15s, background 0.15s;
+  }
+  body.edit-mode [data-edit-id]:hover {
+    outline: 1px dashed rgba(126, 27, 230, 0.95);
+    background: rgba(126, 27, 230, 0.05);
+  }
+  body.edit-mode [data-edit-id]:focus {
+    outline: 2px solid var(--brand-purple);
+    background: rgba(126, 27, 230, 0.08);
+  }
+  /* When inside the white-text gradient header, switch dashed outline to white for visibility */
+  body.edit-mode header.app-header [data-edit-id],
+  body.edit-mode .results-hero [data-edit-id] {
+    outline-color: rgba(255,255,255,0.45);
+  }
+  body.edit-mode header.app-header [data-edit-id]:hover,
+  body.edit-mode .results-hero [data-edit-id]:hover {
+    outline-color: rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.08);
+  }
+  body.edit-mode header.app-header [data-edit-id]:focus,
+  body.edit-mode .results-hero [data-edit-id]:focus {
+    outline: 2px solid #fff;
+    background: rgba(255,255,255,0.12);
+  }
+
+  /* Disable card / pill selection while editing */
+  body.edit-mode .select-card,
+  body.edit-mode .pill,
+  body.edit-mode .option-card,
+  body.edit-mode .step {
+    pointer-events: none;
+  }
+  body.edit-mode .select-card [data-edit-id],
+  body.edit-mode .pill [data-edit-id],
+  body.edit-mode .option-card [data-edit-id] {
+    pointer-events: auto;
+  }
+  /* Make pill text editable directly */
+  body.edit-mode .pill {
+    pointer-events: auto;
+  }
+  body.edit-mode .pill[data-edit-id] {
+    pointer-events: auto;
+  }
+</style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:_dlc_DocId msdt:dt="string">3FJ2VZNU6RS4-1321872116-902</mso:_dlc_DocId>
+<mso:_dlc_DocIdItemGuid msdt:dt="string">f2bf2989-f150-4d3e-a17a-1d1a87cb384b</mso:_dlc_DocIdItemGuid>
+<mso:_dlc_DocIdUrl msdt:dt="string">https://mckinsey.sharepoint.com/sites/spe-int-kkngqpfyn4mlj8ivif/_layouts/15/DocIdRedir.aspx?ID=3FJ2VZNU6RS4-1321872116-902, 3FJ2VZNU6RS4-1321872116-902</mso:_dlc_DocIdUrl>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-mark" aria-label="Equinix">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 855.18 470.45" role="img" aria-hidden="true">
+        <polygon fill="#FFFFFF" points="360.02,0 288.02,25.08 288.02,402.81 240.02,386.11 240.02,41.88 96.02,92.17 96.02,335.82 48.04,319.05 48.04,108.9 0,125.7 0,353.16 144.01,403.42 144.01,126.23 192.04,109.49 192.04,420.19 336.04,470.45 336.04,59.19 360.02,50.82 384.01,59.19 384.01,470.45 528.07,420.19 528.07,109.49 576,126.23 576,403.42 720,353.16 720,125.7 671.99,108.9 671.99,319.05 624.04,335.82 624.04,92.17 480.01,41.88 480.01,386.11 431.98,402.81 431.98,25.08"/>
+        <path fill="#FFFFFF" d="M811.93,337.24c24.12,0,43.24-19.94,43.24-43.49v-0.28c0-23.61-18.9-43.27-43.24-43.27c-24.11,0-43.23,19.92-43.23,43.55v0.21C768.7,317.57,787.57,337.24,811.93,337.24 M811.93,332.49c-21.85,0-38.25-17.37-38.25-38.52v-0.21c0-21.14,16.62-38.78,38.25-38.78c21.86,0,38.26,17.37,38.26,38.5v0.28C850.19,314.83,833.55,332.49,811.93,332.49 M794.04,315.34h10.92v-14.15h6.97l9.71,14.15h13.17l-11.44-16.14c5.98-2,9.95-6.69,9.95-13.89c0-10.18-7.73-14.95-18.15-14.95h-21.12V315.34z M804.96,292.24v-12.43h9.46c4.69,0,7.72,2.26,7.72,6.2c0,3.74-2.74,6.23-7.72,6.23H804.96z"/>
+      </svg>
+    </div>
+    <div class="logo-word">EQUINIX</div>
+    <div class="title-block">
+      <h1>Sovereignty &amp; Resilience Value-Based Calculator</h1>
+      <p>See the value of Equinix compared with cloud or building it yourself over five years</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="ghost-btn" id="editModeBtn" title="Toggle edit mode to modify on-screen text">&#9998; Edit text</button>
+    <button class="ghost-btn" id="restartBtn">Start over</button>
+  </div>
+</header>
+
+<script type="application/json" id="embeddedEdits">{}</script>
+
+<div id="editBanner" role="region" aria-label="Edit mode controls">
+  <span class="eb-title">&#9998; Edit mode</span>
+  <span class="eb-status" id="editStatus">Auto-saving to browser</span>
+  <span class="eb-spacer"></span>
+  <button id="ebConnect" title="Pick the HTML file once, then every edit is written straight back to disk (Chrome / Edge)">Auto-save to file&hellip;</button>
+  <button id="ebDownload" title="Save a fresh copy of this HTML with your edits baked in">Download HTML</button>
+  <button id="ebReset" title="Discard all text edits and reload the page">Reset edits</button>
+  <button id="ebDone" class="primary">Done</button>
+</div>
+
+<div class="disclaimer-bar">
+  <div class="disclaimer-inner">
+    <span class="disclaimer-tag">Disclaimer</span>
+    <span class="disclaimer-text">This calculator provides directional value estimates based on benchmark assumptions and user-provided inputs. Outputs are for discussion purposes only, are not legally binding, and do not constitute a contractual commitment, pricing quote, or guaranteed performance outcome. Results should be validated through further customer discovery, solution design, and commercial review.</span>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress">
+    <div class="step" data-step="1"><div class="num">1</div><div class="label">Core inputs</div></div>
+    <div class="step" data-step="2"><div class="num">2</div><div class="label">IT spend</div></div>
+    <div class="step" data-step="3"><div class="num">3</div><div class="label">Assumptions</div></div>
+    <div class="step" data-step="4"><div class="num">4</div><div class="label">Results</div></div>
+    <div class="step" data-step="5"><div class="num">5</div><div class="label">Executive summary</div></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- STEP 1: Core inputs -->
+  <section class="screen" id="screen-1">
+    <h2 class="screen-title">Let's start with a few things about your business</h2>
+    <p class="screen-subtitle">A few quick inputs help us tailor this analysis to your specific situation, so the numbers reflect the reality of your business.</p>
+
+    <div class="section-title">A. Which solution are we exploring together?</div>
+    <div class="card-grid" id="solutionCards">
+      <button class="select-card" data-solution="ops_resilience">
+        <div class="icon">&#9881;</div>
+        <div class="label">Operational resilience</div>
+        <div class="desc">Add an additional site to keep critical workloads running through outages, disasters, or planned maintenance.</div>
+      </button>
+      <button class="select-card" data-solution="sov_geofencing">
+        <div class="icon">&#128737;&#65039;</div>
+        <div class="label">Sovereignty: Geofencing</div>
+        <div class="desc">Keep your data, workloads, and traffic within a specific jurisdiction to meet regulatory and policy requirements.</div>
+      </button>
+      <button class="select-card" data-solution="sov_new_space">
+        <div class="icon">&#127760;</div>
+        <div class="label">Sovereignty: New geography</div>
+        <div class="desc">Stand up new in-country capacity to serve customers, employees, or regulators in a new geography.</div>
+      </button>
+    </div>
+
+    <div class="section-title">B. Which region is this for?</div>
+    <div class="region-block" id="regionBlock">
+      <div class="pill-group" id="regionPills">
+        <button class="pill" data-region="AMER">AMER</button>
+        <button class="pill" data-region="EMEA">EMEA</button>
+        <button class="pill" data-region="APAC">APAC</button>
+      </div>
+      <div class="currency-tray" id="currencyTray" hidden>
+        <div class="currency-tray-label">Choose your currency</div>
+        <div class="currency-pills" id="currencyPills"></div>
+      </div>
+    </div>
+
+    <div class="section-title">C. Your annual revenue</div>
+    <div class="input-card slider-card single-card">
+      <div class="input-card-label">
+        <span>Annual revenue <span class="archetype-tag" id="archetypeTag" style="display:none;"></span></span>
+      </div>
+      <div class="slider-field" id="revenueSlider"></div>
+      <div class="helper">We use your revenue to size the analysis appropriately - <strong>Regional</strong> (≤ <span class="cur-sym">$</span>5B), <strong>National</strong> (&lt; <span class="cur-sym">$</span>25B), or <strong>Global</strong> (≥ <span class="cur-sym">$</span>25B) - and apply the right industry benchmarks.</div>
+    </div>
+
+    <div class="nav-row">
+      <span></span>
+      <button class="btn btn-primary" id="next1">Next: IT spend &amp; scope &rarr;</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: IT spend & opportunity scope -->
+  <section class="screen" id="screen-2">
+    <h2 class="screen-title">Your IT spend &amp; the scope of this opportunity</h2>
+    <p class="screen-subtitle">These two numbers determine the value we can quantify together. If you're not sure, we'll start from an industry benchmark - but the more accurate your inputs, the more accurate your results.</p>
+
+    <div class="section-title">A. What's your annual IT spend as a percentage of revenue?</div>
+
+    <div class="nudge">
+      <strong>Industry benchmarks vs your own number:</strong> we've pre-loaded a benchmark for businesses your size, but IT spend varies widely. If you know your actual figure, please enter it for a more accurate picture.
+    </div>
+
+    <div class="it-spend-grid" id="itSpendOptions">
+      <div class="option-card" data-mode="benchmark">
+        <div class="opt-header">
+          <div class="opt-radio"></div>
+          <div class="opt-title">Use the industry benchmark</div>
+        </div>
+        <div class="opt-desc">Start with the average IT spend for businesses similar to yours. A good starting point if no closer benchmark is available.</div>
+        <div class="opt-value-display">
+          <span class="v-label">Benchmark (<span id="benchmarkArchetype">-</span>)</span>
+          <span class="v" id="benchmarkDisplay">-</span>
+        </div>
+        <div class="opt-source">Source: based on internal Equinix data and external benchmarks and experts.</div>
+      </div>
+
+      <div class="option-card" data-mode="custom">
+        <div class="opt-header">
+          <div class="opt-radio"></div>
+          <div class="opt-title">Enter your own IT spend</div>
+        </div>
+        <div class="opt-desc">If you know your IT spend as a share of revenue or if your account representative can provide a closer benchmark from your true peers, pop it in here for a more tailored result.</div>
+        <div class="slider-field" id="customItSlider"></div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:34px;">B. What share of your IT spend is in scope for this opportunity?</div>
+
+    <div class="input-card slider-card single-card" id="scopeInputCard">
+      <div class="input-card-label">
+        <span>Percentage of your IT spend in scope</span>
+      </div>
+      <div class="slider-field" id="customScopeSlider"></div>
+      <div class="helper">Drag the slider to the share of your IT footprint that's relevant to this conversation - the workload, environment, or business unit we're focused on together.</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" data-goto="1">&larr; Back</button>
+      <button class="btn btn-primary" id="next2">Next: review the assumptions &rarr;</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: Editable assumptions -->
+  <section class="screen" id="screen-3">
+    <h2 class="screen-title">Take a look at the assumptions behind the numbers</h2>
+    <p class="screen-subtitle">We've started with industry benchmarks so the model reflects how peers typically operate. If any of these feel off for your business, adjust them - or keep the defaults and skip ahead to your results.</p>
+
+    <div id="assumptionsContainer"></div>
+
+    <div class="nav-row" style="margin-top:18px;">
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" data-goto="2">&larr; Back</button>
+        <button class="btn btn-tertiary" id="resetAssumptions">↺ Reset to benchmarks</button>
+      </div>
+      <button class="btn btn-primary" id="next3">See your results &rarr;</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: Results -->
+  <section class="screen" id="screen-4">
+    <div class="results-section">
+      <h3>1. What this unlocks for your business</h3>
+      <p class="sec-sub">Operational value your teams capture when you choose Equinix - measured in hours given back, faster time to set up a redundant backup network (including ecosystem), and avoided downtime.</p>
+      <div class="benefit-grid" id="benefitGrid"></div>
+
+      <div class="section-title" style="margin-top:28px;">Strategic value levers</div>
+      <div class="strategic-grid" id="strategicGrid"></div>
+    </div>
+
+    <div class="results-section">
+      <h3>2. How the economics compare over five years</h3>
+      <p class="sec-sub">Cumulative cost across Year 0 through Year 5 for the share of your IT spend that's in scope for this opportunity.</p>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">Equinix cost shape over five years</div>
+          <div class="chart-sub">Year 0 capex plus each year's opex (waterfall)</div>
+          <div class="chart-wrap">
+            <div class="chart-legend" id="chart1Legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-swatch" style="background:#7E1BE6;"></span>CAPEX</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#DA291C;"></span>OPEX</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Total</span>
+            </div>
+            <canvas id="chart1"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Equinix vs Cloud vs Building it yourself</div>
+          <div class="chart-sub">Where Equinix becomes the lower-cost option</div>
+          <div class="chart-wrap">
+            <canvas id="chart2"></canvas>
+          </div>
+          <div class="chart-footer">
+            <div class="total-spend-box" id="totalSpendBox">
+              <div class="ts-label">Total Equinix spend (5 yrs)</div>
+              <div class="ts-value" id="totalSpendValue">-</div>
+              <div class="ts-sub" id="totalSpendSub">cumulative, at the in-scope IT spend you chose</div>
+            </div>
+            <div class="cloud-crossover-box" id="cloudCrossoverBox" style="display:none;">
+              <div class="cco-title">Time to become your preferred solution</div>
+              <div class="cco-years"><span id="cloudCrossoverYears">-</span> <span class="cco-unit">years</span></div>
+              <div class="cco-sub">vs the public-cloud alternative</div>
+            </div>
+          </div>
+          <div class="crossover-callouts" id="crossoverCallouts"></div>
+        </div>
+      </div>
+
+      <div class="savings-row" id="savingsRow"></div>
+    </div>
+
+    <div class="results-section">
+      <h3>3. The numbers behind the analysis</h3>
+      <p class="sec-sub">Expand if you'd like to see the underlying assumptions and calculations.</p>
+      <div class="detail-toggle" id="detailToggle">
+        <span>Show the supporting assumptions and breakdown</span>
+        <span id="detailChev">▾</span>
+      </div>
+      <div class="detail-content" id="detailContent"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" data-goto="3">&larr; Adjust assumptions</button>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" id="printBtn">🖨 Print / Export</button>
+        <button class="btn btn-primary" id="next4">Executive summary &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: Executive Summary (one-page leave-behind) -->
+  <section class="screen" id="screen-5">
+    <div class="exec-hero">
+      <div class="exec-title">Executive summary</div>
+      <div class="exec-sub" id="execSub">Equinix value summary - one page</div>
+    </div>
+
+    <div class="exec-grid">
+      <!-- Hero metrics: 4 KPIs -->
+      <div class="exec-metrics" id="execMetrics"></div>
+
+      <!-- Chart + spend box -->
+      <div class="exec-chart-card">
+        <div class="exec-chart-head">
+          <div>
+            <div class="chart-title">Equinix vs Cloud vs Building it yourself</div>
+            <div class="chart-sub" id="execChartSub">Cumulative cost over 5 years</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height: 260px;">
+          <canvas id="chartExec"></canvas>
+        </div>
+        <div class="exec-chart-foot">
+          <div class="total-spend-box" style="flex:1;">
+            <div class="ts-label">Total Equinix spend (5 yrs)</div>
+            <div class="ts-value" id="execTotalSpend">-</div>
+            <div class="ts-sub">cumulative, at the in-scope IT spend you chose</div>
+          </div>
+          <div class="cloud-crossover-box" id="execCrossoverBox" style="display:none; flex:1;">
+            <div class="cco-title">Preferred over cloud in</div>
+            <div class="cco-years"><span id="execCrossoverYears">-</span> <span class="cco-unit">years</span></div>
+            <div class="cco-sub">vs the public-cloud alternative</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Narrative -->
+      <div class="exec-narrative">
+        <div class="exec-narr-head">The story in three lines</div>
+        <ul class="exec-narr-list" id="execNarrative"></ul>
+      </div>
+
+      <!-- Strategic + regulatory inline -->
+      <div class="exec-strategic">
+        <div class="exec-narr-head">Why this matters beyond the dollars</div>
+        <div id="execStrategic"></div>
+      </div>
+    </div>
+
+    <div class="nav-row" style="margin-top:24px;">
+      <button class="btn btn-secondary" data-goto="4">&larr; Back to results</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨 Print this summary</button>
+    </div>
+  </section>
+</main>
+
+<!-- Benefit-card explainer modal (lever rationale) -->
+<div class="benefit-modal-overlay" id="benefitModalOverlay" role="dialog" aria-modal="true" aria-labelledby="benefitModalTitle">
+  <div class="benefit-modal" id="benefitModal">
+    <button class="benefit-modal-close" id="benefitModalClose" aria-label="Close">&times;</button>
+    <div class="benefit-modal-badge" id="benefitModalBadge"></div>
+    <h3 id="benefitModalTitle"></h3>
+    <div id="benefitModalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA MODEL (extracted from Sov_Resilience_ROI_calculator.xlsx)
+   ============================================================ */
+
+const SOLUTIONS = {
+  ops_resilience:  { id: 'ops_resilience',  short: 'Operational resilience',         full: 'Operational resilience: Additional site' },
+  sov_geofencing:  { id: 'sov_geofencing',  short: 'Sovereignty: Geofencing',        full: 'Sovereignty: Geofencing' },
+  sov_new_space:   { id: 'sov_new_space',   short: 'Sovereignty: New geography',     full: 'Sovereignty: Additional space in new geography' }
+};
+
+/* Region -> ordered list of currencies. Most-common-in-region first. */
+const REGION_CURRENCIES = {
+  AMER: [
+    { code: 'USD', symbol: '$',    name: 'US Dollar' },
+    { code: 'CAD', symbol: 'C$',   name: 'Canadian Dollar' },
+    { code: 'MXN', symbol: 'Mex$', name: 'Mexican Peso' },
+    { code: 'BRL', symbol: 'R$',   name: 'Brazilian Real' }
+  ],
+  EMEA: [
+    { code: 'EUR', symbol: '€',   name: 'Euro' },
+    { code: 'GBP', symbol: '£',   name: 'British Pound' },
+    { code: 'CHF', symbol: 'CHF', name: 'Swiss Franc' },
+    { code: 'SEK', symbol: 'kr',  name: 'Swedish Krona' },
+    { code: 'ZAR', symbol: 'R',   name: 'South African Rand' }
+  ],
+  APAC: [
+    { code: 'JPY', symbol: '¥',   name: 'Japanese Yen' },
+    { code: 'CNY', symbol: '¥',   name: 'Chinese Yuan' },
+    { code: 'AUD', symbol: 'A$',  name: 'Australian Dollar' },
+    { code: 'SGD', symbol: 'S$',  name: 'Singapore Dollar' },
+    { code: 'HKD', symbol: 'HK$', name: 'Hong Kong Dollar' },
+    { code: 'INR', symbol: '₹',   name: 'Indian Rupee' },
+    { code: 'KRW', symbol: '₩',   name: 'South Korean Won' }
+  ]
+};
+
+/* Default assumptions from the Excel
+   --------------------------------------------------------- */
+const DEFAULT_ASSUMPTIONS = {
+  /* Sizing / benchmarks */
+  benchmarkItSpend:    { Regional: 0.06, National: 0.08, Global: 0.10 },
+  outageCostPerHr:     { Regional: 2250000, National: 4500000, Global: 9500000 },
+  baselineOutageHrs:   7.5,
+  downtimeReduction:   0.25,  // Ops res only ('Global assumptions'!C15, v4)
+
+  /* Cost model as % of in-scope IT spend per year */
+  costModel: {
+    EQX: {
+      capex: { land: 0.0,    hardware: 0.02 },
+      opex:  { infra: 0.01,  dataMovement: 0.0025, facility: 0.003, ops: 0.002 }
+    },
+    Build: {
+      capex: { land: 0.0425, hardware: 0.02 },
+      opex:  { infra: 0.01,  dataMovement: 0.002,  facility: 0.006, ops: 0.004 }
+    },
+    Cloud: {
+      capex: { land: 0.0,    hardware: 0.0 },
+      opex:  { infra: 0.012, dataMovement: 0.008,  facility: 0.0,   ops: 0.005 }
+    }
+  },
+
+  /* Hours unlocked - per-task EQX hours (editable) plus internal
+     scaling factors that derive Cloud and on-prem build hours.
+     Cloud hours per task  = EQX hours x Cloud scaling factor
+     Build hours per task  = EQX hours x Build scaling factor
+     Totals are summed across all tasks for the scenario. */
+  hoursPerTask: {
+    ops_resilience: {
+      tasks: [
+        { key: 'audit',  label: 'Audit & Compliance' },
+        { key: 'drTest', label: 'DR Testing & Validation' },
+        { key: 'infra',  label: 'Infrastructure / Facility Overhead' },
+        { key: 'drOrch', label: 'DR Orchestration & Coordination' }
+      ],
+      EQX: {
+        audit:  { Regional: [120, 200], National: [250, 400], Global: [600, 1000] },
+        drTest: { Regional: [100, 150], National: [180, 250], Global: [350, 500] },
+        infra:  { Regional: [30,  50],  National: [50,  80],  Global: [80,  150] },
+        drOrch: { Regional: [60,  90],  National: [80,  120], Global: [200, 300] }
+      },
+      scaling: {
+        audit:  { Cloud: 1.5, Build: 4   },
+        drTest: { Cloud: 1.4, Build: 3.5 },
+        infra:  { Cloud: 0.6, Build: 14  },
+        drOrch: { Cloud: 1.5, Build: 4   }
+      }
+    },
+    sov_geofencing: {
+      tasks: [
+        { key: 'audit',   label: 'Audit & Compliance' },
+        { key: 'monitor', label: 'Monitoring & Governance' },
+        { key: 'testing', label: 'Testing & Validation' }
+      ],
+      EQX: {
+        audit:   { Regional: [140, 250], National: [300, 500], Global: [800, 1400] },
+        monitor: { Regional: [100, 180], National: [200, 350], Global: [500, 900]  },
+        testing: { Regional: [80,  120], National: [150, 220], Global: [350, 600]  }
+      },
+      scaling: {
+        audit:   { Cloud: 1.5, Build: 2.4 },
+        monitor: { Cloud: 1.5, Build: 2.1 },
+        testing: { Cloud: 1.4, Build: 2.2 }
+      }
+    },
+    sov_new_space: {
+      tasks: [
+        { key: 'audit',  label: 'Audit & Compliance' },
+        { key: 'drTest', label: 'DR Testing & Validation' },
+        { key: 'infra',  label: 'Infrastructure / Facility Overhead' },
+        { key: 'drOrch', label: 'DR Orchestration & Coordination' }
+      ],
+      EQX: {
+        audit:  { Regional: [120, 200], National: [250, 400], Global: [600, 1000] },
+        drTest: { Regional: [100, 150], National: [180, 250], Global: [350, 500] },
+        infra:  { Regional: [30,  50],  National: [50,  80],  Global: [80,  150] },
+        drOrch: { Regional: [60,  90],  National: [80,  120], Global: [200, 300] }
+      },
+      scaling: {
+        audit:  { Cloud: 1.5, Build: 4   },
+        drTest: { Cloud: 1.4, Build: 3.5 },
+        infra:  { Cloud: 0.6, Build: 14  },
+        drOrch: { Cloud: 1.5, Build: 4   }
+      }
+    }
+  },
+
+  /* Time-to-compliance - per-task EQX months (editable) plus internal
+     scaling factors. Same logic as hoursPerTask above. */
+  ttcPerTask: {
+    ops_resilience: {
+      tasks: [
+        { key: 'infra', label: 'Infrastructure Readiness' },
+        { key: 'conn',  label: 'Connectivity & Data Architecture' },
+        { key: 'sec',   label: 'Security & Compliance Implementation' },
+        { key: 'audit', label: 'Audit, Testing & Approval' }
+      ],
+      EQX: {
+        infra: { Regional: [0.3, 0.5], National: [0.4, 0.6], Global: [0.6, 1.0] },
+        conn:  { Regional: [0.4, 0.5], National: [0.7, 0.9], Global: [1.0, 1.5] },
+        sec:   { Regional: [0.4, 0.5], National: [0.7, 0.8], Global: [1.0, 1.3] },
+        audit: { Regional: [0.5, 0.7], National: [1.0, 1.2], Global: [1.5, 2.2] }
+      },
+      scaling: {
+        infra: { Cloud: 0.8, Build: 30  },
+        conn:  { Cloud: 1.4, Build: 2   },
+        sec:   { Cloud: 1.3, Build: 1.8 },
+        audit: { Cloud: 1.4, Build: 2   }
+      }
+    },
+    sov_geofencing: {
+      tasks: [
+        { key: 'infraSetup', label: 'Infrastructure Setup' },
+        { key: 'connDesign', label: 'Connectivity Design' },
+        { key: 'control',    label: 'Control Implementation' },
+        { key: 'auditVal',   label: 'Audit & Validation' },
+        { key: 'testCert',   label: 'Testing & Certification' }
+      ],
+      EQX: {
+        infraSetup: { Regional: [0.2, 0.3], National: [0.3, 0.5], Global: [0.7, 1.0] },
+        connDesign: { Regional: [0.3, 0.4], National: [0.5, 0.7], Global: [1.0, 1.5] },
+        control:    { Regional: [0.2, 0.3], National: [0.3, 0.5], Global: [0.7, 1.0] },
+        auditVal:   { Regional: [0.5, 0.7], National: [0.8, 1.3], Global: [1.5, 2.3] },
+        testCert:   { Regional: [0.3, 0.4], National: [0.5, 0.8], Global: [0.7, 1.3] }
+      },
+      scaling: {
+        infraSetup: { Cloud: 0.5, Build: 8   },
+        connDesign: { Cloud: 1.4, Build: 2   },
+        control:    { Cloud: 1.5, Build: 2.2 },
+        auditVal:   { Cloud: 1.7, Build: 3   },
+        testCert:   { Cloud: 1.8, Build: 3   }
+      }
+    },
+    sov_new_space: {
+      tasks: [
+        { key: 'infra', label: 'Infrastructure Readiness' },
+        { key: 'conn',  label: 'Connectivity & Data Architecture' },
+        { key: 'sec',   label: 'Security & Compliance Implementation' },
+        { key: 'audit', label: 'Audit, Testing & Approval' }
+      ],
+      EQX: {
+        infra: { Regional: [0.3, 0.5], National: [0.4, 0.6], Global: [0.6, 1.0] },
+        conn:  { Regional: [0.4, 0.5], National: [0.7, 0.9], Global: [1.0, 1.5] },
+        sec:   { Regional: [0.4, 0.5], National: [0.7, 0.8], Global: [1.0, 1.3] },
+        audit: { Regional: [0.5, 0.7], National: [1.0, 1.2], Global: [1.5, 2.2] }
+      },
+      scaling: {
+        infra: { Cloud: 0.8, Build: 30  },
+        conn:  { Cloud: 1.4, Build: 2   },
+        sec:   { Cloud: 1.3, Build: 1.8 },
+        audit: { Cloud: 1.4, Build: 2   }
+      }
+    }
+  }
+};
+
+/* Strategic / non-quantified value levers (from Global assumptions row 21-22)
+   Mapped by scenario × region (UK uses EMEA copy) */
+const VALUE_LEVERS = {
+  ops_resilience: {
+    AMER: [
+      { title: 'Protected reputation, brand and customer / regulator trust', body: 'Reliable, resilient, and compliant systems protect your brand and the trust regulators place in you.' },
+      { title: 'Ability to expand into highly regulated markets', body: 'Operate in jurisdictions with resilience and business-continuity requirements you may be unfamiliar with.' },
+      { title: 'Penalty avoidance and stronger governance', body: 'In AMER, fees can vary from $10M-$100M+ for major technology, cyber, operational-risk, or control failures (OCC, Fed, FDIC, SEC, CFPB, state regulators). Large banks can see $100M+ when issues are systemic or repeat.' },
+      { title: 'Agility and flexibility', body: 'Pivot to ecosystem partners and clouds via neutral connectivity.' },
+      { title: '~50% reduction in RTO and RPO', body: 'If systems ever do go down, recover faster and lose less.' }
+    ],
+    EMEA: [
+      { title: 'Protected reputation, brand and customer / regulator trust', body: 'Reliable, resilient, and compliant systems protect your brand and the trust regulators place in you.' },
+      { title: 'Ability to expand into highly regulated markets', body: 'Operate in jurisdictions with resilience and business-continuity requirements you may be unfamiliar with.' },
+      { title: 'Penalty avoidance and stronger governance', body: 'In EMEA, penalties for material operational resilience breaches can amount to €5M-€50M+ (DORA as the anchor) and higher in severe cases depending on national implementation.' },
+      { title: 'Agility and flexibility', body: 'Pivot to ecosystem partners and clouds via neutral connectivity.' },
+      { title: '~50% reduction in RTO and RPO', body: 'If systems ever do go down, recover faster and lose less.' }
+    ]
+  },
+  sov_geofencing: {
+    AMER: [
+      { title: 'Protected reputation, brand and customer / regulator trust', body: 'Reliable, resilient, and compliant systems protect your brand and the trust regulators place in you.' },
+      { title: 'Ability to expand into highly regulated markets', body: 'Operate in jurisdictions with sovereignty and data-residency requirements you may be unfamiliar with.' },
+      { title: 'Penalty avoidance and stronger governance', body: 'In AMER, typical enforcement ranges from $1M-$10M+ and can go up to $50M-$100M+ when tied to systemic bank or control failures. Exposure varies by federal/state privacy, cyber and financial regimes.' },
+      { title: 'Greater control over sensitive data and AI models', body: 'Ensure sovereignty is preserved as business and AI applications grow.' }
+    ],
+    EMEA: [
+      { title: 'Protected reputation, brand and customer / regulator trust', body: 'Reliable, resilient, and compliant systems protect your brand and the trust regulators place in you.' },
+      { title: 'Ability to expand into highly regulated markets', body: 'Operate in jurisdictions with sovereignty and data-residency requirements you may be unfamiliar with.' },
+      { title: 'Penalty avoidance and stronger governance', body: 'In EMEA, typical enforcement ranges from €1M-€30M+ and can go up to 4% of global turnover for severe GDPR violations involving data protection, transfer, access, or governance failures.' },
+      { title: 'Greater control over sensitive data and AI models', body: 'Ensure sovereignty is preserved as business and AI applications grow.' }
+    ]
+  },
+  sov_new_space: {
+    AMER: [
+      { title: 'Protected reputation, brand and customer / regulator trust', body: 'Reliable, resilient, and compliant systems protect your brand and the trust regulators place in you.' },
+      { title: 'Ability to expand into highly regulated markets', body: 'Stand up sovereign capacity in new jurisdictions with confidence.' },
+      { title: 'Penalty avoidance and stronger governance', body: 'In AMER, typical enforcement ranges from $1M-$10M+ and can go up to $50M-$100M+ for systemic failures. Exposure varies by federal/state privacy and financial-regulator regimes.' },
+      { title: 'Greater control over sensitive data and AI models', body: 'Ensure sovereignty is preserved as business and AI applications grow.' }
+    ],
+    EMEA: [
+      { title: 'Protected reputation, brand and customer / regulator trust', body: 'Reliable, resilient, and compliant systems protect your brand and the trust regulators place in you.' },
+      { title: 'Ability to expand into highly regulated markets', body: 'Stand up sovereign capacity in new jurisdictions with confidence.' },
+      { title: 'Penalty avoidance and stronger governance', body: 'In EMEA, typical enforcement ranges from €1M-€30M+ and can go up to 4% of global turnover for severe GDPR violations.' },
+      { title: 'Greater control over sensitive data and AI models', body: 'Ensure sovereignty is preserved as business and AI applications grow.' }
+    ]
+  }
+};
+
+/* Regulations by scenario × region (UK uses EMEA copy by default but with UK-leaning callouts) */
+const REGULATIONS = {
+  ops_resilience: {
+    AMER: [
+      { name: 'FFIEC Business Continuity / Outsourcing Technology Services', body: 'U.S. banking guidance for keeping critical financial products and services available during disruption - continuity planning, recovery, outsourced-tech dependencies, and service-provider risk.' },
+      { name: 'OSFI B-13', body: 'Canadian federally regulated financial institutions must manage technology and cyber risk across critical operations: resilience, recovery, incident response, and continuity of technology services.' },
+      { name: 'SEC Regulation SCI', body: 'U.S. exchanges, clearing agencies and certain ATSs must maintain and test BCP/DR capabilities, including backup systems and sector-coordinated testing.' },
+      { name: 'FINRA Rule 4370', body: 'U.S. broker-dealers must maintain written business continuity plans for emergencies or significant business disruptions.' },
+      { name: 'NYDFS 23 NYCRR 500', body: 'Cybersecurity, incident response, access control, encryption and third-party security programs supporting resilience of critical operations.' },
+      { name: 'Brazil CMN Resolution 4,893/2021', body: 'Cybersecurity policies and requirements for contracting data processing, storage, and cloud computing services.' }
+    ],
+    EMEA: [
+      { name: 'DORA (Digital Operational Resilience Act)', body: 'The strongest EMEA FSI anchor: ICT operational resilience for financial entities - ICT risk management, incident reporting, resilience testing, third-party risk, and oversight of critical ICT providers.' },
+      { name: 'UK FCA / PRA Operational Resilience', body: 'UK financial firms must identify important business services, set impact tolerances, map dependencies, and prove they can stay within tolerances during severe but plausible disruption.' },
+      { name: 'UK PRA SS2/21 Outsourcing and Third-Party Risk', body: 'Outsourcing and third-party dependencies - material outsourcing, cloud arrangements, operational resilience, BCP, and exit planning.' },
+      { name: 'EBA Guidelines on Outsourcing Arrangements', body: 'Outsourcing of critical or important functions: BCP, audit/access rights, subcontracting, concentration risk, and ICT resilience.' },
+      { name: 'NIS2', body: 'EU cyber-resilience framework covering critical sectors including banking and digital infrastructure - incident reporting, supply-chain risk, cybersecurity controls.' }
+    ],
+    UK: [
+      { name: 'UK FCA / PRA Operational Resilience', body: 'UK financial firms must identify important business services, set impact tolerances, map dependencies, and prove they can stay within tolerances during severe but plausible disruption.' },
+      { name: 'UK PRA SS2/21 Outsourcing and Third-Party Risk', body: 'Outsourcing and third-party dependencies - material outsourcing, cloud arrangements, operational resilience, BCP, and exit planning.' },
+      { name: 'DORA (relevant for UK firms operating in the EU)', body: 'ICT operational resilience for financial entities - ICT risk management, incident reporting, resilience testing, and oversight of critical ICT providers.' },
+      { name: 'NIS Regulations 2018 (UK NIS)', body: 'UK implementation of cyber-resilience expectations for operators of essential services and digital service providers.' },
+      { name: 'Bank of England / FMI resilience expectations', body: 'BoE supervisory expectations for financial market infrastructures on operational and cyber resilience.' }
+    ]
+  },
+  sov_geofencing: {
+    AMER: [
+      { name: 'Brazil CMN Resolution 4,893/2021 + LGPD', body: 'Strong Brazil anchor: CMN 4,893 governs FIs’ cloud / data-processing arrangements; LGPD governs personal-data processing and cross-border transfer.' },
+      { name: 'NYDFS 23 NYCRR 500', body: 'Protecting nonpublic information through encryption, access controls, audit trails, incident response and third-party cybersecurity requirements.' },
+      { name: 'PIPEDA + Quebec Law 25', body: 'Canadian organizations remain accountable for personal data handled by third parties, including outside Canada. Quebec Law 25 adds stronger privacy impact and cross-border transfer assessment expectations.' },
+      { name: 'GLBA Safeguards Rule', body: 'U.S. financial institutions under FTC jurisdiction must safeguard customer information and oversee service providers.' }
+    ],
+    EMEA: [
+      { name: 'GDPR / Schrems II', body: 'The strongest EMEA geofencing anchor: governs EU personal-data transfers, third-country access risk, transfer safeguards, and where data is stored, accessed, processed, and routed.' },
+      { name: 'EBA Guidelines on Outsourcing Arrangements', body: 'Relevant for third-country outsourcing, access to data, supervisory audit/access rights, professional secrecy and personal-data protection.' },
+      { name: 'EU Data Act', body: 'Switching, interoperability, portability, and safeguards against unlawful third-country government access to non-personal data.' },
+      { name: 'EU AI Act', body: 'Relevant when AI training data, inference inputs/outputs, model logs, high-risk AI, transparency or sovereign AI governance are in scope.' },
+      { name: 'NIS2', body: 'Securing network and information systems, supply-chain security, and critical digital infrastructure including data-in-motion controls.' }
+    ],
+    UK: [
+      { name: 'UK GDPR + Data Protection Act 2018', body: 'UK personal-data regime including international data-transfer safeguards (IDTA / Addendum).' },
+      { name: 'FCA / PRA Outsourcing & Third-Party Risk (SS2/21)', body: 'Access to data, supervisory rights, sub-outsourcing and cross-border arrangements for material outsourcing.' },
+      { name: 'NCSC Cloud Security Principles', body: 'UK NCSC guidance on assessing cloud service providers - data in transit/at rest, governance and supply-chain security.' },
+      { name: 'EU AI Act (for UK firms with EU exposure)', body: 'Applies where UK firms place AI systems on the EU market or use outputs in the EU.' }
+    ]
+  },
+  sov_new_space: {
+    AMER: [
+      { name: 'Brazil CMN Resolution 4,893/2021 + LGPD', body: 'Cloud / data-processing rules for Brazilian FIs and cross-border personal-data transfer rules.' },
+      { name: 'NYDFS 23 NYCRR 500', body: 'Nonpublic information protections including encryption, access controls, audit and third-party cybersecurity.' },
+      { name: 'PIPEDA + Quebec Law 25', body: 'Privacy accountability for data handled by third parties; Quebec Law 25 adds cross-border transfer assessment expectations.' },
+      { name: 'GLBA Safeguards Rule', body: 'Safeguarding customer information and overseeing service providers (FTC-jurisdiction financial institutions).' }
+    ],
+    EMEA: [
+      { name: 'GDPR / Schrems II', body: 'EU personal-data transfers, third-country access risk, and transfer safeguards. Strong anchor for any new EMEA sovereign location.' },
+      { name: 'EBA Guidelines on Outsourcing Arrangements', body: 'Outsourcing, access to data, audit/access rights and personal-data protection for critical or important functions.' },
+      { name: 'EU Data Act', body: 'Switching, interoperability, portability and protection against unlawful third-country government access to non-personal data.' },
+      { name: 'EU AI Act', body: 'Where AI training data, inference, model logs or high-risk AI are in scope.' },
+      { name: 'NIS2', body: 'Cyber-resilience framework covering critical sectors and critical digital infrastructure.' }
+    ],
+    UK: [
+      { name: 'UK GDPR + Data Protection Act 2018', body: 'UK personal-data regime including international data-transfer safeguards.' },
+      { name: 'FCA / PRA Outsourcing & Third-Party Risk (SS2/21)', body: 'Material outsourcing, sub-outsourcing and access-to-data expectations when standing up new locations.' },
+      { name: 'NCSC Cloud Security Principles', body: 'Guidance on assessing service providers, including data residency and governance.' },
+      { name: 'EU AI Act (for UK firms with EU exposure)', body: 'Applies where UK firms place AI systems on the EU market.' }
+    ]
+  }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  step: 1,
+  solution: null,             // 'ops_resilience' | 'sov_geofencing' | 'sov_new_space'
+  region: null,               // 'AMER' | 'EMEA' | 'APAC'
+  currencyCode: null,         // e.g. 'USD', 'EUR', 'JPY' - chosen from REGION_CURRENCIES
+  revenue: 6_000_000_000,     // default $6B (matches Excel example: National archetype)
+  itSpendMode: null,          // 'benchmark' | 'custom'
+  customItSpendPct: 0.15,     // default 15% if custom is chosen
+  customScopePct: 0,          // user must move the slider above 0 to continue
+  assumptions: deepClone(DEFAULT_ASSUMPTIONS)
+};
+
+function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function getArchetype(revenue) {
+  if (revenue == null) return null;
+  if (revenue <= 5_000_000_000) return 'Regional';
+  if (revenue < 25_000_000_000) return 'National';
+  return 'Global';
+}
+
+function getCurrency() {
+  const fallback = REGION_CURRENCIES.AMER[0];
+  if (!state.region) return fallback;
+  const list = REGION_CURRENCIES[state.region] || [fallback];
+  if (state.currencyCode) {
+    const found = list.find(c => c.code === state.currencyCode);
+    if (found) return found;
+  }
+  return list[0];
+}
+
+function fmtMoney(v, opts = {}) {
+  const c = getCurrency();
+  const abs = Math.abs(v);
+  let formatted;
+  if (opts.short !== false && abs >= 1e6) {
+    formatted = `${c.symbol}${(v/1e6).toFixed(1).replace(/\.0$/, '')}M`;
+  } else if (opts.short !== false && abs >= 1e3) {
+    formatted = `${c.symbol}${(v/1e3).toFixed(0)}K`;
+  } else {
+    formatted = `${c.symbol}${Math.round(v).toLocaleString()}`;
+  }
+  return formatted;
+}
+
+function fmtRevenue(v) {
+  if (v == null || isNaN(v)) return '';
+  const c = getCurrency();
+  return c.symbol + Math.round(v).toLocaleString();
+}
+
+function parseRevenue(text) {
+  if (!text) return null;
+  const cleaned = text.replace(/[^\d.]/g, '');
+  const n = parseFloat(cleaned);
+  return isNaN(n) ? null : n;
+}
+
+function fmtRange(low, high, fn) {
+  if (Math.abs(high - low) < 1e-9) return fn(low);
+  return `${fn(low)} - ${fn(high)}`;
+}
+
+function effectiveItSpendPct() {
+  const archetype = getArchetype(state.revenue);
+  const benchmark = state.assumptions.benchmarkItSpend[archetype] ?? 0.08;
+  if (state.itSpendMode === 'custom' && state.customItSpendPct != null) {
+    return state.customItSpendPct;
+  }
+  return benchmark;
+}
+
+function effectiveScopePct() {
+  return state.customScopePct ?? 0;
+}
+
+/* Compute totals (EQX, Cloud, Build) from per-task EQX values and
+   per-task scaling factors. Returns {EQX:[low,high], Cloud:[low,high], Build:[low,high]} */
+function computeHoursTotals(scenarioId, archetype) {
+  const data = state.assumptions.hoursPerTask[scenarioId];
+  let eL=0, eH=0, cL=0, cH=0, bL=0, bH=0;
+  for (const t of data.tasks) {
+    const [el, eh] = data.EQX[t.key][archetype];
+    const s = data.scaling[t.key];
+    eL += el; eH += eh;
+    cL += el * s.Cloud; cH += eh * s.Cloud;
+    bL += el * s.Build; bH += eh * s.Build;
+  }
+  return { EQX: [eL, eH], Cloud: [cL, cH], Build: [bL, bH] };
+}
+
+function computeTtcTotals(scenarioId, archetype) {
+  const data = state.assumptions.ttcPerTask[scenarioId];
+  let eL=0, eH=0, cL=0, cH=0, bL=0, bH=0;
+  for (const t of data.tasks) {
+    const [el, eh] = data.EQX[t.key][archetype];
+    const s = data.scaling[t.key];
+    eL += el; eH += eh;
+    cL += el * s.Cloud; cH += eh * s.Cloud;
+    bL += el * s.Build; bH += eh * s.Build;
+  }
+  return { EQX: [eL, eH], Cloud: [cL, cH], Build: [bL, bH] };
+}
+
+/* ============================================================
+   SLIDER COMPONENT
+   Reusable slider with synced number input and tick marks.
+   ============================================================ */
+const FORMATTERS = {
+  money:    (v) => fmtMoney(v),
+  moneyAbs: (v) => {
+    const c = getCurrency();
+    if (v >= 1e9) return c.symbol + (v/1e9).toFixed(v % 1e9 === 0 ? 0 : 1).replace(/\.0$/, '') + 'B';
+    if (v >= 1e6) return c.symbol + (v/1e6).toFixed(v % 1e6 === 0 ? 0 : 1).replace(/\.0$/, '') + 'M';
+    if (v >= 1e3) return c.symbol + (v/1e3).toFixed(0) + 'K';
+    return c.symbol + Math.round(v).toLocaleString();
+  },
+  percent:  (v) => `${(+v).toFixed(((+v) % 1 === 0) ? 0 : 1)}%`,
+  number:   (v) => Math.round(+v).toLocaleString(),
+  months:   (v) => `${(+v).toFixed(((+v) % 1 === 0) ? 0 : 1)} mo`,
+  decimal:  (v) => (+v).toFixed(2),
+  raw:      (v) => String(v)
+};
+
+function createSlider(target, opts) {
+  // opts: { min, max, step, value, ticks, format, onChange, compact, valueBig, allowEmpty, suffix,
+  //         transform: { toPos: (val) => 0..1, toVal: (pos) => val } }  // optional non-linear mapping
+  const el = (typeof target === 'string') ? document.getElementById(target) : target;
+  if (!el) return null;
+
+  const min = opts.min;
+  const max = opts.max;
+  const step = opts.step ?? 1;
+  const compact = !!opts.compact;
+  const fmt = FORMATTERS[opts.format || 'number'];
+  const xform = opts.transform || null;
+  let value = (opts.value != null) ? clamp(opts.value, min, max) : min;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function pctFor(v) {
+    if (xform) return xform.toPos(v) * 100;
+    return ((v - min) / (max - min)) * 100;
+  }
+
+  // When using a transform we override the range input's scale to a
+  // high-resolution position (0..10000), then map back to the real value.
+  const RES = 10000;
+  const rangeMin  = xform ? 0   : min;
+  const rangeMax  = xform ? RES : max;
+  const rangeStep = xform ? 1   : step;
+  const initialRangeVal = xform ? Math.round(xform.toPos(value) * RES) : value;
+
+  el.innerHTML = `
+    <div class="sf-head">
+      <span class="sf-label">${opts.label || ''}</span>
+      <span class="sf-value-display ${opts.valueBig ? 'big' : ''}">
+        <input type="text" class="sf-num" value="${fmt(value)}" />
+        ${opts.suffix ? `<span class="suffix">${opts.suffix}</span>` : ''}
+      </span>
+    </div>
+    <div class="sf-row">
+      <input type="range" class="sf-range ${compact ? 'compact' : ''}"
+             min="${rangeMin}" max="${rangeMax}" step="${rangeStep}" value="${initialRangeVal}" />
+    </div>
+    ${opts.ticks && opts.ticks.length ? `<div class="sf-ticks">
+      ${opts.ticks.map(t => {
+        const tickVal = (typeof t === 'object') ? t.value : t;
+        const tickLabel = (typeof t === 'object') ? t.label : fmt(t);
+        const isArch = (typeof t === 'object') && t.archetype;
+        return `<span class="tick ${isArch ? 'archetype' : ''}" style="left:${pctFor(tickVal)}%">${tickLabel}</span>`;
+      }).join('')}
+    </div>` : ''}
+  `;
+
+  const range = el.querySelector('.sf-range');
+  const numInput = el.querySelector('.sf-num');
+  const valueDisplay = el.querySelector('.sf-value-display');
+
+  function updateFill() {
+    range.style.setProperty('--sf-fill', pctFor(value) + '%');
+  }
+
+  function setValue(v, source) {
+    v = clamp(parseFloat(v), min, max);
+    if (isNaN(v)) return;
+    value = v;
+    range.value = xform ? Math.round(xform.toPos(v) * RES) : v;
+    if (source !== 'num') numInput.value = fmt(v);
+    updateFill();
+    if (opts.onChange) opts.onChange(v);
+  }
+
+  range.addEventListener('input', () => {
+    const real = xform ? xform.toVal(parseFloat(range.value) / RES) : parseFloat(range.value);
+    setValue(real, 'range');
+  });
+
+  // Make the entire pill click-to-focus the editable input
+  valueDisplay.addEventListener('click', (e) => {
+    if (e.target !== numInput) numInput.focus();
+  });
+
+  numInput.addEventListener('focus', () => {
+    // Show the raw editable value
+    numInput.value = String(value);
+    numInput.select();
+  });
+  numInput.addEventListener('blur', () => {
+    let n = parseFloat(numInput.value.replace(/[^\d.\-]/g, ''));
+    if (isNaN(n)) n = value;
+    setValue(n, 'num');
+    numInput.value = fmt(value);
+  });
+  numInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') numInput.blur();
+  });
+
+  updateFill();
+
+  return {
+    get value() { return value; },
+    setValue: (v) => setValue(v, 'external'),
+    setMax: (newMax) => { range.max = newMax; opts.max = newMax; if (value > newMax) setValue(newMax, 'external'); updateFill(); },
+    el
+  };
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function goToStep(n) {
+  if (!canGoToStep(n)) return;
+  state.step = n;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+  document.querySelectorAll('.step').forEach(s => {
+    const stepNum = parseInt(s.dataset.step, 10);
+    s.classList.toggle('active', stepNum === n);
+    s.classList.toggle('done', stepNum < n);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (n === 2) renderStep2();
+  if (n === 3) renderStep3();
+  if (n === 4) renderStep4();
+  if (n === 5) renderStep5();
+}
+
+function canGoToStep(n) {
+  if (n === 1) return true;
+  if (n >= 2) {
+    if (!state.solution || !state.region || !state.revenue) return false;
+  }
+  if (n >= 3) {
+    if (!state.itSpendMode) return false;
+    if (state.itSpendMode === 'custom' && (state.customItSpendPct == null || state.customItSpendPct <= 0)) return false;
+    if (state.customScopePct == null || state.customScopePct <= 0) return false;
+  }
+  return true;
+}
+
+/* ============================================================
+   STEP 1 wiring
+   ============================================================ */
+document.querySelectorAll('#solutionCards .select-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#solutionCards .select-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.solution = card.dataset.solution;
+    updateNext1();
+  });
+});
+
+document.querySelectorAll('#regionPills .pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#regionPills .pill').forEach(p => p.classList.remove('selected'));
+    pill.classList.add('selected');
+    state.region = pill.dataset.region;
+    state.currencyCode = null; // reset; renderCurrencyTray will pick the default (first)
+    renderCurrencyTray();
+    document.querySelectorAll('.cur-sym').forEach(e => e.textContent = getCurrency().symbol);
+    initRevenueSlider();
+    updateNext1();
+  });
+});
+
+function renderCurrencyTray() {
+  const tray = document.getElementById('currencyTray');
+  const pills = document.getElementById('currencyPills');
+  if (!state.region) { tray.hidden = true; pills.innerHTML = ''; return; }
+  const list = REGION_CURRENCIES[state.region] || [];
+  if (!state.currencyCode) state.currencyCode = list[0]?.code ?? null;
+  pills.innerHTML = list.map(c => `
+    <button class="currency-pill${c.code === state.currencyCode ? ' selected' : ''}" data-code="${c.code}" title="${c.name}">
+      <span class="cp-symbol">${c.symbol}</span>
+      <span class="cp-code">${c.code}</span>
+    </button>
+  `).join('');
+  tray.hidden = false;
+  pills.querySelectorAll('.currency-pill').forEach(p => {
+    p.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.currencyCode = p.dataset.code;
+      pills.querySelectorAll('.currency-pill').forEach(q => q.classList.remove('selected'));
+      p.classList.add('selected');
+      document.querySelectorAll('.cur-sym').forEach(el => el.textContent = getCurrency().symbol);
+      initRevenueSlider();
+    });
+  });
+}
+
+let revenueSlider = null;
+let customItSlider = null;
+let customScopeSlider = null;
+
+/* Piecewise non-linear scale for the revenue slider.
+   Gives most of the slider's real estate to the lower revenue range
+   where the archetype boundaries live, and compresses the $100B+ range. */
+const REVENUE_STOPS = [
+  { pos: 0.00, val: 0 },
+  { pos: 0.60, val: 25_000_000_000 },   // 60% of slider covers $0-$25B
+  { pos: 0.80, val: 100_000_000_000 },  // next 20% covers $25B-$100B
+  { pos: 1.00, val: 400_000_000_000 }   // final 20% covers $100B-$400B
+];
+const REVENUE_TRANSFORM = {
+  toPos(v) {
+    if (v <= REVENUE_STOPS[0].val) return 0;
+    for (let i = 0; i < REVENUE_STOPS.length - 1; i++) {
+      const a = REVENUE_STOPS[i], b = REVENUE_STOPS[i + 1];
+      if (v <= b.val) {
+        const frac = (v - a.val) / (b.val - a.val);
+        return a.pos + frac * (b.pos - a.pos);
+      }
+    }
+    return 1;
+  },
+  toVal(p) {
+    if (p <= 0) return REVENUE_STOPS[0].val;
+    for (let i = 0; i < REVENUE_STOPS.length - 1; i++) {
+      const a = REVENUE_STOPS[i], b = REVENUE_STOPS[i + 1];
+      if (p <= b.pos) {
+        const frac = (p - a.pos) / (b.pos - a.pos);
+        return a.val + frac * (b.val - a.val);
+      }
+    }
+    return REVENUE_STOPS[REVENUE_STOPS.length - 1].val;
+  }
+};
+
+function initRevenueSlider() {
+  const c = getCurrency();
+  revenueSlider = createSlider('revenueSlider', {
+    min: 0,
+    max: 400_000_000_000,
+    step: 1,                       // ignored when transform is used (range uses 0-10000 internally)
+    value: state.revenue ?? 6_000_000_000,
+    format: 'moneyAbs',
+    valueBig: true,
+    transform: REVENUE_TRANSFORM,
+    ticks: [
+      { value: 0,                 label: c.symbol + '0' },
+      { value: 5_000_000_000,     label: c.symbol + '5B',   archetype: true },
+      { value: 25_000_000_000,    label: c.symbol + '25B',  archetype: true },
+      { value: 100_000_000_000,   label: c.symbol + '100B' },
+      { value: 400_000_000_000,   label: c.symbol + '400B' }
+    ],
+    onChange: (v) => {
+      state.revenue = v;
+      const tag = document.getElementById('archetypeTag');
+      const arch = getArchetype(v);
+      if (arch) {
+        tag.style.display = 'inline-flex';
+        tag.textContent = arch;
+      } else {
+        tag.style.display = 'none';
+      }
+      updateNext1();
+    }
+  });
+  if (state.revenue == null) state.revenue = 6_000_000_000;
+  revenueSlider.setValue(state.revenue);
+}
+
+initRevenueSlider();
+
+function updateNext1() {
+  const ok = state.solution && state.region && state.revenue;
+  document.getElementById('next1').disabled = !ok;
+}
+document.getElementById('next1').addEventListener('click', () => goToStep(2));
+
+/* ============================================================
+   STEP 2 (IT spend & opportunity scope)
+   ============================================================ */
+function renderStep2() {
+  const arch = getArchetype(state.revenue);
+  const benchmark = state.assumptions.benchmarkItSpend[arch];
+  document.getElementById('benchmarkArchetype').textContent = arch || '-';
+  document.getElementById('benchmarkDisplay').textContent = `${(benchmark*100).toFixed(1)}%`;
+  document.querySelectorAll('#itSpendOptions .option-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.mode === state.itSpendMode);
+  });
+
+  customItSlider = createSlider('customItSlider', {
+    min: 0,
+    max: 25,
+    step: 0.1,
+    value: (state.customItSpendPct ?? 0.15) * 100,
+    format: 'percent',
+    valueBig: true,
+    ticks: [
+      { value: 0,  label: '0%' },
+      { value: 5,  label: '5%' },
+      { value: 10, label: '10%' },
+      { value: 15, label: '15%' },
+      { value: 20, label: '20%' },
+      { value: 25, label: '25%' }
+    ],
+    onChange: (v) => {
+      state.customItSpendPct = v / 100;
+      document.querySelectorAll('#itSpendOptions .option-card').forEach(c => c.classList.remove('selected'));
+      document.querySelector('#itSpendOptions .option-card[data-mode="custom"]').classList.add('selected');
+      state.itSpendMode = 'custom';
+      updateNext2();
+    }
+  });
+
+  customScopeSlider = createSlider('customScopeSlider', {
+    min: 0,
+    max: 100,
+    step: 1,
+    value: (state.customScopePct ?? 0) * 100,
+    format: 'percent',
+    valueBig: true,
+    ticks: [
+      { value: 0,   label: '0%' },
+      { value: 25,  label: '25%' },
+      { value: 50,  label: '50%' },
+      { value: 75,  label: '75%' },
+      { value: 100, label: '100%' }
+    ],
+    onChange: (v) => {
+      state.customScopePct = v / 100;
+      document.getElementById('scopeInputCard').classList.toggle('attention', state.customScopePct <= 0);
+      updateNext2();
+    }
+  });
+  document.getElementById('scopeInputCard').classList.toggle('attention', !state.customScopePct);
+  updateNext2();
+}
+
+document.querySelectorAll('#itSpendOptions .option-card').forEach(card => {
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('.slider-field')) return;
+    document.querySelectorAll('#itSpendOptions .option-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.itSpendMode = card.dataset.mode;
+    updateNext2();
+  });
+});
+
+function updateNext2() {
+  let ok = !!state.itSpendMode;
+  if (state.itSpendMode === 'custom' && (state.customItSpendPct == null || state.customItSpendPct <= 0)) ok = false;
+  if (state.customScopePct == null || state.customScopePct <= 0) ok = false;
+  document.getElementById('next2').disabled = !ok;
+}
+document.getElementById('next2').addEventListener('click', () => goToStep(3));
+
+/* ============================================================
+   STEP 3 (Assumptions)
+   ============================================================ */
+function renderStep3() {
+  const container = document.getElementById('assumptionsContainer');
+  const a = state.assumptions;
+  const scenarioId = state.solution;
+  const scenarioFull = SOLUTIONS[scenarioId].full;
+  const showDowntime = scenarioId === 'ops_resilience';
+  const archetype = getArchetype(state.revenue) || 'National';
+
+  // Helper: render a placeholder div that we'll wire to a slider after innerHTML.
+  // We encode all slider params in data-* attributes.
+  function sl(opts) {
+    const id = 'sl-' + Math.random().toString(36).slice(2, 10);
+    const cfg = encodeURIComponent(JSON.stringify(opts));
+    return `<div class="slider-cell" id="${id}" data-cfg="${cfg}"></div>`;
+  }
+
+  // Common tick presets
+  const TICKS = {
+    costCapex:  [0, 2, 4, 6, 8].map(v => ({value: v, label: v + '%'})),
+    costOpex:   [0, 1, 2, 3, 4, 5].map(v => ({value: v, label: v + '%'})),
+    hoursTask:  [0, 500, 1000, 1500, 2000].map(v => ({value: v, label: v.toLocaleString()})),
+    ttcTask:    [0, 1, 2, 3, 4, 5].map(v => ({value: v, label: v + 'mo'})),
+    outageMM:   [0, 5_000_000, 10_000_000, 15_000_000].map(v => ({value: v, label: '$'+(v/1e6)+'M'})),
+    hrs24:      [0, 6, 12, 18, 24].map(v => ({value: v, label: v + 'h'})),
+    pct100:     [0, 25, 50, 75, 100].map(v => ({value: v, label: v + '%'}))
+  };
+
+  /* ============= Section: Hours unlocked (per-task EQX, Cloud/Build derived) ============= */
+  const hoursData = a.hoursPerTask[scenarioId];
+  function hoursTaskRow(t) {
+    const vL = hoursData.EQX[t.key][archetype][0];
+    const vH = hoursData.EQX[t.key][archetype][1];
+    return `<tr>
+      <td>${t.label}</td>
+      <td>${sl({path:`hoursPerTask.${scenarioId}.EQX.${t.key}.${archetype}.0`, value: vL, min:0, max:2000, step:10, format:'number', ticks: TICKS.hoursTask, derives:'hours'})}</td>
+      <td>${sl({path:`hoursPerTask.${scenarioId}.EQX.${t.key}.${archetype}.1`, value: vH, min:0, max:2000, step:10, format:'number', ticks: TICKS.hoursTask, derives:'hours'})}</td>
+    </tr>`;
+  }
+  const hoursHtml = `
+    <div class="sub-title">Equinix internal hours saved by task (${archetype} archetype, hrs / yr)</div>
+    <table class="assumptions-table">
+      <thead><tr><th>Task</th><th>Low (hrs / yr)</th><th>High (hrs / yr)</th></tr></thead>
+      <tbody>
+        ${hoursData.tasks.map(hoursTaskRow).join('')}
+      </tbody>
+    </table>
+    <div class="sub-title">Derived totals (auto-calculated)</div>
+    <table class="assumptions-table derived-totals" id="hoursDerivedTable">
+      <thead><tr><th>Approach</th><th>Low (hrs / yr)</th><th>High (hrs / yr)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Equinix total</strong></td>
+            <td id="derH-EQX-L">-</td><td id="derH-EQX-H">-</td></tr>
+        <tr><td>Cloud (derived)</td>
+            <td id="derH-Cloud-L">-</td><td id="derH-Cloud-H">-</td></tr>
+        <tr><td>On-prem build (derived)</td>
+            <td id="derH-Build-L">-</td><td id="derH-Build-H">-</td></tr>
+      </tbody>
+    </table>`;
+
+  /* ============= Section: TTC (per-task EQX, Cloud/Build derived) ============= */
+  const ttcData = a.ttcPerTask[scenarioId];
+  function ttcTaskRow(t) {
+    const vL = ttcData.EQX[t.key][archetype][0];
+    const vH = ttcData.EQX[t.key][archetype][1];
+    return `<tr>
+      <td>${t.label}</td>
+      <td>${sl({path:`ttcPerTask.${scenarioId}.EQX.${t.key}.${archetype}.0`, value: vL, min:0, max:5, step:0.1, format:'months', ticks: TICKS.ttcTask, derives:'ttc'})}</td>
+      <td>${sl({path:`ttcPerTask.${scenarioId}.EQX.${t.key}.${archetype}.1`, value: vH, min:0, max:5, step:0.1, format:'months', ticks: TICKS.ttcTask, derives:'ttc'})}</td>
+    </tr>`;
+  }
+  const ttcHtml = `
+    <div class="sub-title">Equinix months to set up redundant backup network by task (${archetype} archetype)</div>
+    <table class="assumptions-table">
+      <thead><tr><th>Task</th><th>Low (months)</th><th>High (months)</th></tr></thead>
+      <tbody>
+        ${ttcData.tasks.map(ttcTaskRow).join('')}
+      </tbody>
+    </table>
+    <div class="sub-title">Derived totals (auto-calculated)</div>
+    <table class="assumptions-table derived-totals" id="ttcDerivedTable">
+      <thead><tr><th>Approach</th><th>Low (months)</th><th>High (months)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Equinix total</strong></td>
+            <td id="derT-EQX-L">-</td><td id="derT-EQX-H">-</td></tr>
+        <tr><td>Cloud (derived)</td>
+            <td id="derT-Cloud-L">-</td><td id="derT-Cloud-H">-</td></tr>
+        <tr><td>On-prem build (derived)</td>
+            <td id="derT-Build-L">-</td><td id="derT-Build-H">-</td></tr>
+      </tbody>
+    </table>`;
+
+  /* ============= Section: Cost ============= */
+  // Cells that should NOT be editable (always 0%, locked). These represent
+  // line items that are categorically zero for that approach (e.g. cloud
+  // has no land cost).
+  const LOCKED_ZERO_CELLS = new Set([
+    'EQX.capex.land',        // Equinix doesn't pass through land/construction
+    'Cloud.capex.land',      // No capex for cloud
+    'Cloud.capex.hardware',  // No hardware capex for cloud
+    'Cloud.opex.facility'    // No separate facility line for cloud
+  ]);
+  function cellOrLock(model, kind, key, max, ticks) {
+    const fullKey = `${model}.${kind}.${key}`;
+    if (LOCKED_ZERO_CELLS.has(fullKey)) {
+      return `<span class="locked-zero" title="Not applicable for this approach (locked at 0%)">0%<span class="lock">&#128274;</span></span>`;
+    }
+    return sl({
+      path: `costModel.${fullKey}`,
+      value: a.costModel[model][kind][key] * 100,
+      min: 0, max: max, step: 0.05,
+      format: 'percent', mult: 0.01, ticks: ticks
+    });
+  }
+  function costRow(label, key, kind, ticks, max) {
+    return `<tr>
+      <td>${label}</td>
+      <td>${cellOrLock('EQX',   kind, key, max, ticks)}</td>
+      <td>${cellOrLock('Cloud', kind, key, max, ticks)}</td>
+      <td>${cellOrLock('Build', kind, key, max, ticks)}</td>
+    </tr>`;
+  }
+  const costHtml = `
+    <div class="sub-title">Year 0 capex (% of in-scope IT spend)</div>
+    <table class="assumptions-table">
+      <thead><tr><th>Cost line</th><th>Equinix</th><th>Cloud</th><th>On-prem build</th></tr></thead>
+      <tbody>
+        ${costRow('Land, construction, power, network', 'land',     'capex', TICKS.costCapex, 8)}
+        ${costRow('Hardware (+ redundancy)',            'hardware', 'capex', TICKS.costCapex, 8)}
+      </tbody>
+    </table>
+    <div class="sub-title">Annual opex Years 1-5 (% of in-scope IT spend)</div>
+    <table class="assumptions-table">
+      <thead><tr><th>Cost line</th><th>Equinix</th><th>Cloud</th><th>On-prem build</th></tr></thead>
+      <tbody>
+        ${costRow('Infrastructure (compute / storage)', 'infra',         'opex', TICKS.costOpex, 5)}
+        ${costRow('Data movement / connectivity',       'dataMovement',  'opex', TICKS.costOpex, 5)}
+        ${costRow('Facility / colo',                    'facility',      'opex', TICKS.costOpex, 5)}
+        ${costRow('Operations',                         'ops',           'opex', TICKS.costOpex, 5)}
+      </tbody>
+    </table>
+  `;
+
+  /* ============= Section: Downtime (single combined table, archetype-filtered) ============= */
+  const downtimeHtml = `
+    <table class="assumptions-table">
+      <thead><tr><th>Assumption</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Outage cost / hour (${archetype})</td>
+          <td>${sl({path:`outageCostPerHr.${archetype}`, value: a.outageCostPerHr[archetype], min:0, max:15_000_000, step:50000, format:'moneyAbs', ticks: TICKS.outageMM})}</td>
+        </tr>
+        <tr>
+          <td>Baseline outage hours / year</td>
+          <td>${sl({path:'baselineOutageHrs', value: a.baselineOutageHrs, min:0, max:24, step:0.1, format:'decimal', ticks: TICKS.hrs24})}</td>
+        </tr>
+        <tr>
+          <td>Downtime reduction (Equinix vs Cloud)</td>
+          <td>${sl({path:'downtimeReduction', value: a.downtimeReduction*100, min:0, max:100, step:1, format:'percent', mult:0.01, ticks: TICKS.pct100})}</td>
+        </tr>
+      </tbody>
+    </table>`;
+
+  const sections = [
+    { id: 'hours',    title: 'Hours unlocked assumptions',     meta: `${scenarioFull} · ${archetype} archetype · enter Equinix hours by task; Cloud and on-prem build totals are auto-calculated`, body: hoursHtml,    collapsed: true },
+    { id: 'ttc',      title: 'Time to set up redundant backup network (including ecosystem) assumptions', meta: `${scenarioFull} · ${archetype} archetype · enter Equinix months by task; Cloud and on-prem build totals are auto-calculated`, body: ttcHtml,      collapsed: true },
+    { id: 'cost',     title: 'Cost assumptions',               meta: 'Equinix vs Cloud vs On-prem build (% of in-scope IT spend)', body: costHtml,     collapsed: true }
+  ];
+  if (showDowntime) {
+    sections.push({ id: 'downtime', title: 'Downtime assumptions', meta: `Operational resilience · ${archetype} archetype`, body: downtimeHtml, collapsed: true });
+  }
+
+  container.innerHTML = sections.map(s => `
+    <div class="assumptions-section with-sliders${s.collapsed ? ' collapsed' : ''}" id="sec-${s.id}">
+      <div class="assumptions-header" data-toggle="${s.id}">
+        <div>
+          <div class="as-title">${s.title}</div>
+          <div class="as-meta">${s.meta}</div>
+        </div>
+        <div class="chevron"></div>
+      </div>
+      <div class="assumptions-body">${s.body}</div>
+    </div>
+  `).join('');
+
+  // Collapsible
+  container.querySelectorAll('.assumptions-header').forEach(h => {
+    h.addEventListener('click', () => {
+      h.parentElement.classList.toggle('collapsed');
+    });
+  });
+
+  // Wire up every slider-cell placeholder
+  container.querySelectorAll('.slider-cell[data-cfg]').forEach(el => {
+    const cfg = JSON.parse(decodeURIComponent(el.dataset.cfg));
+    const mult = cfg.mult ?? 1;
+    createSlider(el, {
+      min: cfg.min, max: cfg.max, step: cfg.step,
+      value: cfg.value,
+      format: cfg.format,
+      ticks: cfg.ticks,
+      compact: true,
+      onChange: (v) => {
+        setPath(state.assumptions, cfg.path, v * mult);
+        if (cfg.derives === 'hours') refreshDerivedHours();
+        else if (cfg.derives === 'ttc') refreshDerivedTtc();
+      }
+    });
+  });
+
+  // Initial paint of the derived totals
+  refreshDerivedHours();
+  refreshDerivedTtc();
+}
+
+function refreshDerivedHours() {
+  if (!state.solution) return;
+  const arch = getArchetype(state.revenue) || 'National';
+  const totals = computeHoursTotals(state.solution, arch);
+  const fmt = v => Math.round(v).toLocaleString();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt(v); };
+  set('derH-EQX-L',   totals.EQX[0]);   set('derH-EQX-H',   totals.EQX[1]);
+  set('derH-Cloud-L', totals.Cloud[0]); set('derH-Cloud-H', totals.Cloud[1]);
+  set('derH-Build-L', totals.Build[0]); set('derH-Build-H', totals.Build[1]);
+}
+
+function refreshDerivedTtc() {
+  if (!state.solution) return;
+  const arch = getArchetype(state.revenue) || 'National';
+  const totals = computeTtcTotals(state.solution, arch);
+  const fmt = v => (Math.round(v * 10) / 10).toFixed(1) + ' mo';
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt(v); };
+  set('derT-EQX-L',   totals.EQX[0]);   set('derT-EQX-H',   totals.EQX[1]);
+  set('derT-Cloud-L', totals.Cloud[0]); set('derT-Cloud-H', totals.Cloud[1]);
+  set('derT-Build-L', totals.Build[0]); set('derT-Build-H', totals.Build[1]);
+}
+
+function setPath(obj, path, value) {
+  const parts = path.split('.');
+  let cur = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    cur = cur[parts[i]];
+  }
+  cur[parts[parts.length-1]] = value;
+}
+
+document.getElementById('resetAssumptions').addEventListener('click', () => {
+  state.assumptions = deepClone(DEFAULT_ASSUMPTIONS);
+  renderStep3();
+});
+
+document.getElementById('next3').addEventListener('click', () => goToStep(4));
+document.getElementById('next4').addEventListener('click', () => goToStep(5));
+
+/* ============================================================
+   STEP 4 (Results)
+   ============================================================ */
+
+let chart1Instance = null;
+let chart2Instance = null;
+let chartExecInstance = null;
+
+function openBenefitModal(card) {
+  if (!card) return;
+  const overlay = document.getElementById('benefitModalOverlay');
+  const modal   = document.getElementById('benefitModal');
+  modal.classList.remove('hard', 'soft');
+  modal.classList.add(card.kind || 'hard');
+  document.getElementById('benefitModalBadge').textContent = card.badge;
+  document.getElementById('benefitModalTitle').textContent = card.explainerTitle || ('How we get to ' + card.label);
+  const bodyEl = document.getElementById('benefitModalBody');
+  if (card.rationale) {
+    bodyEl.innerHTML =
+      '<div class="lever-rationale">' +
+        '<div class="lr-col">' +
+          '<div class="lr-head">Equinix wins vs. on-prem / self-build</div>' +
+          '<p class="lr-text">' + card.rationale.build + '</p>' +
+        '</div>' +
+        '<div class="lr-col">' +
+          '<div class="lr-head">Equinix wins vs. public cloud</div>' +
+          '<p class="lr-text">' + card.rationale.cloud + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<p class="lr-note">Indicative rationale for discussion - to be validated with Equinix solution specialists.</p>';
+  } else {
+    bodyEl.textContent = card.explainer || '';
+  }
+  overlay.classList.add('open');
+}
+function closeBenefitModal() {
+  document.getElementById('benefitModalOverlay').classList.remove('open');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const overlay = document.getElementById('benefitModalOverlay');
+  if (overlay) {
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeBenefitModal(); });
+    document.getElementById('benefitModalClose').addEventListener('click', closeBenefitModal);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBenefitModal(); });
+  }
+});
+
+function renderStep4() {
+  const arch = getArchetype(state.revenue);
+  const itSpendPct = effectiveItSpendPct();
+  const scopePct = effectiveScopePct();
+  const inScopeItSpend = state.revenue * itSpendPct * scopePct;
+
+  // 1. Cost curves
+  const costs = buildCostCurves(inScopeItSpend);
+
+  // 2. Hours unlocked - derive Cloud/Build totals from per-task EQX x scaling factors
+  const hours = computeHoursTotals(state.solution, arch);
+  const hVsCloud = [hours.Cloud[0] - hours.EQX[0], hours.Cloud[1] - hours.EQX[1]];
+  const hVsBuild = [hours.Build[0] - hours.EQX[0], hours.Build[1] - hours.EQX[1]];
+
+  // 3. Time to compliance - same per-task scaling-factor model
+  const ttc = computeTtcTotals(state.solution, arch);
+  const tVsCloud = [ttc.Cloud[0] - ttc.EQX[0], ttc.Cloud[1] - ttc.EQX[1]];
+  const tVsBuild = [ttc.Build[0] - ttc.EQX[0], ttc.Build[1] - ttc.EQX[1]];
+
+  // 4. Downtime savings (Ops res only)
+  let downtime = null;
+  if (state.solution === 'ops_resilience') {
+    const outage = state.assumptions.outageCostPerHr[arch];
+    const baseHrs = state.assumptions.baselineOutageHrs;
+    const reduction = state.assumptions.downtimeReduction;
+    const annual = baseHrs * outage * reduction;
+    downtime = {
+      annual: annual,
+      annualLow: Math.round(annual * 0.9 / 1e5) * 1e5,
+      annualHigh: Math.round(annual * 1.1 / 1e5) * 1e5,
+      fiveYear: annual * 5,
+      outage, baseHrs, reduction
+    };
+  }
+
+  // 5. Savings ranges (vs Cloud and vs Build, 5-yr cumulative, rounded ±10%)
+  const savingsVsCloud = costs.Cloud.cumulative[5] - costs.EQX.cumulative[5];
+  const savingsVsBuild = costs.Build.cumulative[5] - costs.EQX.cumulative[5];
+  const round100k = v => Math.round(v / 1e5) * 1e5;
+  const cloudLow = round100k(savingsVsCloud * 0.9);
+  const cloudHigh = round100k(savingsVsCloud * 1.1);
+  const buildLow = round100k(savingsVsBuild * 0.9);
+  const buildHigh = round100k(savingsVsBuild * 1.1);
+
+  const solShort = SOLUTIONS[state.solution].short;
+  const c = getCurrency();
+
+  // ---- BENEFIT CARDS ----
+  // Two groups: HARD savings (cost + downtime) first, SOFT benefits (hours + TTC) second.
+  // Each card is clickable and reveals a prose paragraph about the levers behind it.
+  const hardCards = [];
+  const softCards = [];
+
+  // Cost savings (always shown)
+  hardCards.push({
+    kind: 'hard',
+    badge: 'Cost savings',
+    label: '5-year cost savings vs Cloud',
+    value: fmtRange(cloudLow, cloudHigh, fmtMoney),
+    unit: `cumulative ${arch.toLowerCase()} archetype`,
+    details: [
+      ['IT spend in scope', fmtMoney(inScopeItSpend)],
+      ['Crossover year',    describeCrossover(costs.crossCloud, true)]
+    ],
+    explainerTitle: 'Cost savings over five years',
+    explainer:
+      `In this scenario, the savings come from running ${solShort} on Equinix instead of public cloud over five years. The model takes your in-scope IT spend (revenue x IT spend % x scope %) and applies year-by-year cost rates for Equinix and cloud across capex, infrastructure, data movement, facility and operations. Equinix is more capex-heavy in year 0 but its annual opex stays meaningfully lower, so the cumulative cost curve crosses the cloud curve ${describeCrossover(costs.crossCloud)} and continues to widen from there. The number you see is the cumulative gap after five years, presented as a +/-10% range.`,
+    rationale: {
+      build: 'Equinix is less expensive than self-build because customers avoid major capital investments in land, facilities, power and operations while still gaining dedicated infrastructure and global reach.',
+      cloud: 'Equinix can be less expensive than cloud for steady-state, data-intensive workloads by reducing exposure to variable charges such as egress, data transfer and consumption-based pricing.'
+    }
+  });
+
+  // Downtime savings card (Ops res only)
+  if (downtime) {
+    hardCards.push({
+      kind: 'hard',
+      badge: 'Downtime savings',
+      label: 'Annual downtime revenue protection',
+      value: fmtRange(downtime.annualLow, downtime.annualHigh, fmtMoney),
+      unit: `per year (${Math.round(downtime.reduction*100)}% downtime reduction)`,
+      details: [
+        ['Outage cost / hr',  fmtMoney(downtime.outage)],
+        ['Baseline hrs / yr', `${downtime.baseHrs}`]
+      ],
+      explainerTitle: 'Downtime / resilience risk reduction',
+      explainer:
+        `For a ${arch.toLowerCase()} business operating ${solShort.toLowerCase()}, the downtime story is driven by three levers: how often outages happen, how expensive each hour is, and how much Equinix shortens both versus cloud. Your peer-group outage cost lands around ${fmtMoney(downtime.outage)} per hour and baseline outage exposure averages ${downtime.baseHrs} hours per year. Equinix's redundant power, network and physical isolation typically reduce that exposure by about ${Math.round(downtime.reduction*100)}%, which converts directly into the annual savings figure shown.`,
+      rationale: {
+        build: 'Equinix improves resilience versus a self-managed build through geographically distributed sites, redundant infrastructure and operational expertise without requiring customers to run another facility.',
+        cloud: 'Downtime performance is generally comparable and significant downtime-related savings versus cloud are not typically expected.'
+      }
+    });
+  }
+
+  // Hours unlocked (soft)
+  if (hVsCloud[1] > 0 || hVsBuild[1] > 0) {
+    softCards.push({
+      kind: 'soft',
+      badge: 'Hours unlocked',
+      label: 'Internal hours freed each year',
+      value: hVsBuild[1] > 0
+        ? fmtRange(hVsBuild[0], hVsBuild[1], v => Math.round(v).toLocaleString())
+        : fmtRange(hVsCloud[0], hVsCloud[1], v => Math.round(v).toLocaleString()),
+      unit: 'hours / year vs on-prem build',
+      details: [
+        ['vs Cloud', hVsCloud[1] > 0 ? fmtRange(hVsCloud[0], hVsCloud[1], v => Math.round(v).toLocaleString()) : 'Comparable'],
+        ['vs Build', fmtRange(hVsBuild[0], hVsBuild[1], v => Math.round(v).toLocaleString())]
+      ],
+      explainerTitle: 'Internal hours unlocked',
+      explainer:
+        `In this use case, the hours come from the work your team would otherwise spend running the underlying environment. The biggest levers are audit and compliance prep, ${state.solution === 'sov_geofencing' ? 'monitoring and governance, and testing and validation' : 'DR testing and validation, infrastructure and facility overhead, and DR orchestration'}. With Equinix carrying the facility, power, connectivity and DR plumbing, those activities either shrink or disappear entirely. The range shown is the per-year delta between Equinix and the alternatives at your ${arch.toLowerCase()} scale.`,
+      rationale: {
+        build: 'Equinix reduces effort for site readiness, facility operations, network integration, DR testing and audit preparation; teams spend less time managing infrastructure and more time validating outcomes.',
+        cloud: 'Cloud removes infrastructure management but still requires effort for data movement, compliance documentation, vendor oversight and hybrid integration; Equinix reduces that effort through private, interconnected and customer-controlled architectures.'
+      }
+    });
+  }
+
+  // TTC (soft)
+  if (tVsBuild[1] > 0.5) {
+    const ttcCloudShow = tVsCloud[1] > 0.5;
+    softCards.push({
+      kind: 'soft',
+      badge: 'Faster network set-up',
+      label: 'Time to set up redundant backup network (incl. ecosystem)',
+      value: fmtRange(Math.round(tVsBuild[0]), Math.round(tVsBuild[1]), v => `${v}`),
+      unit: 'months faster vs on-prem build',
+      details: [
+        ['vs Cloud', ttcCloudShow ? fmtRange(Math.round(tVsCloud[0]), Math.round(tVsCloud[1]), v => `${v} mo`) : 'Equivalent'],
+        ['vs Build', fmtRange(Math.round(tVsBuild[0]), Math.round(tVsBuild[1]), v => `${v} mo`)]
+      ],
+      explainerTitle: 'Time to set up redundant backup network (including ecosystem)',
+      explainer:
+        `Set-up time is driven by how much of the readiness stack already exists when you start. ${state.solution === 'sov_geofencing' ? 'For geofencing, the levers are infrastructure setup, connectivity design, control implementation, audit and validation, and testing and certification' : 'For this scenario, the levers are infrastructure readiness, connectivity and data architecture, security and compliance implementation, and audit, testing and approval'}. On Equinix, the data center, power and carrier-neutral connectivity are already built and certified, so most of the early-phase work is removed. The result is the month range you see versus building it yourself.`,
+      rationale: {
+        build: 'Equinix avoids the time and complexity of building new sites, network paths and operating models from scratch; customers can establish resilient, sovereign or compliant network architectures faster using existing facilities, private connectivity and ecosystem access.',
+        cloud: 'Cloud and Equinix are often similar in deployment speed. Equinix can be faster when customers need private connectivity, hybrid integration, sovereign routing controls or compliance-ready infrastructure that would otherwise require additional cloud design and validation work.'
+      }
+    });
+  }
+
+  // Render with banners
+  function cardHtml(b, idx, kind) {
+    return `<div class="benefit-card ${kind}" data-benefit-idx="${idx}" tabindex="0" role="button" aria-expanded="false" title="Click for the levers behind this number">
+      <div class="badge">${b.badge}</div>
+      <div class="b-label">${b.label}</div>
+      <div class="b-value">${b.value}</div>
+      <div class="b-unit">${b.unit}</div>
+      <div class="b-detail" style="flex-direction:column; gap:6px;">
+        ${b.details.map(d => `<div style="display:flex; justify-content:space-between; width:100%;"><span>${d[0]}</span><span>${d[1]}</span></div>`).join('')}
+      </div>
+      <div class="b-more">Click for the levers behind this number &rarr;</div>
+    </div>`;
+  }
+
+  const benefitGrid = document.getElementById('benefitGrid');
+  // Stash all cards (in render order) for click lookups
+  const allCards = [...hardCards, ...softCards];
+  let i = 0;
+  benefitGrid.innerHTML = `
+    <div class="benefit-group hard">
+      <div class="benefit-group-banner hard">Dollar-quantified benefits</div>
+      <div class="benefit-row">
+        ${hardCards.map((b) => cardHtml(b, i++, 'hard')).join('')}
+      </div>
+    </div>
+    <div class="benefit-group soft">
+      <div class="benefit-group-banner soft">Operational and strategic upside</div>
+      <div class="benefit-row">
+        ${softCards.map((b) => cardHtml(b, i++, 'soft')).join('')}
+      </div>
+    </div>
+  `;
+
+  // Wire up clickable behavior to reveal/hide the prose explanation modal
+  benefitGrid.querySelectorAll('.benefit-card').forEach(el => {
+    const idx = +el.dataset.benefitIdx;
+    el.addEventListener('click', () => openBenefitModal(allCards[idx]));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBenefitModal(allCards[idx]); }
+    });
+  });
+
+  // ---- STRATEGIC LEVERS (now includes Regulatory compliance) ----
+  // APAC currently uses EMEA-leaning copy as a sensible default until APAC content is finalized.
+  const regionKey = VALUE_LEVERS[state.solution][state.region] ? state.region : 'EMEA';
+  const levers = (VALUE_LEVERS[state.solution][regionKey] || []).slice();
+
+  // Build a Regulatory compliance lever from REGULATIONS and append it.
+  // APAC currently has no curated regulatory list, so the card is intentionally
+  // omitted rather than falling back to another region's regulations.
+  if (state.region !== 'APAC') {
+    const regs = REGULATIONS[state.solution][state.region] || [];
+    if (regs.length) {
+      const regsBody = regs.map(r => `<strong>${r.name}:</strong> ${r.body}`).join(' &nbsp;|&nbsp; ');
+      levers.push({
+        title: 'Regulatory compliance',
+        body:  regsBody,
+        isReg: true
+      });
+    }
+  }
+
+  document.getElementById('strategicGrid').innerHTML = levers.map(l => `
+    <div class="strategic-card${l.isReg ? ' reg' : ''}">
+      <div class="title">${l.title}</div>
+      <div class="body">${l.body}</div>
+    </div>
+  `).join('');
+
+  // ---- CHARTS ----
+  drawCharts(costs);
+
+  // Crossover callout under chart 2 (cloud only - build crossover removed per spec)
+  const callouts = [{
+    text: `Equinix becomes lower-cost than cloud ${describeCrossover(costs.crossCloud)}`,
+    warn: costs.crossCloud === null
+  }];
+  document.getElementById('crossoverCallouts').innerHTML = callouts.map(c => `
+    <span class="crossover-tag${c.warn ? ' warn' : ''}"><span class="dot"></span>${c.text}</span>
+  `).join('');
+
+  // ---- SAVINGS ROW ----
+  document.getElementById('savingsRow').innerHTML = `
+    <div class="savings-card">
+      <div class="lbl">5-year savings vs Cloud</div>
+      <div class="val">${fmtRange(cloudLow, cloudHigh, fmtMoney)}</div>
+      <div class="desc">Cumulative cost avoidance over 5 years compared to running this workload in public cloud.</div>
+    </div>
+    <div class="savings-card vs-build">
+      <div class="lbl">5-year savings vs On-prem build</div>
+      <div class="val">${fmtRange(buildLow, buildHigh, fmtMoney)}</div>
+      <div class="desc">Cumulative cost avoidance over 5 years compared to standing up an on-prem build from scratch.</div>
+    </div>
+  `;
+
+  // ---- DETAIL ----
+  renderDetail(costs, inScopeItSpend, itSpendPct, arch);
+}
+
+/* ============================================================
+   STEP 5 (Executive Summary) - synthesizes the results page
+   onto a single, leave-behind page format.
+   ============================================================ */
+function renderStep5() {
+  const arch = getArchetype(state.revenue);
+  const itSpendPct = effectiveItSpendPct();
+  const scopePct   = effectiveScopePct();
+  const inScopeItSpend = state.revenue * itSpendPct * scopePct;
+
+  const costs = buildCostCurves(inScopeItSpend);
+  const hours = computeHoursTotals(state.solution, arch);
+  const ttc   = computeTtcTotals(state.solution, arch);
+  const hVsCloud = [hours.Cloud[0] - hours.EQX[0], hours.Cloud[1] - hours.EQX[1]];
+  const hVsBuild = [hours.Build[0] - hours.EQX[0], hours.Build[1] - hours.EQX[1]];
+  const tVsBuild = [ttc.Build[0]   - ttc.EQX[0],   ttc.Build[1]   - ttc.EQX[1]];
+  const tVsCloud = [ttc.Cloud[0]   - ttc.EQX[0],   ttc.Cloud[1]   - ttc.EQX[1]];
+
+  let downtime = null;
+  if (state.solution === 'ops_resilience') {
+    const outage   = state.assumptions.outageCostPerHr[arch];
+    const baseHrs  = state.assumptions.baselineOutageHrs;
+    const reduction = state.assumptions.downtimeReduction;
+    const annual = baseHrs * outage * reduction;
+    downtime = {
+      annual, reduction, outage, baseHrs,
+      annualLow:  Math.round(annual * 0.9 / 1e5) * 1e5,
+      annualHigh: Math.round(annual * 1.1 / 1e5) * 1e5,
+      fiveYear:   annual * 5
+    };
+  }
+
+  const savingsVsCloud = costs.Cloud.cumulative[5] - costs.EQX.cumulative[5];
+  const round100k = v => Math.round(v / 1e5) * 1e5;
+  const cloudLow  = round100k(savingsVsCloud * 0.9);
+  const cloudHigh = round100k(savingsVsCloud * 1.1);
+
+  const solShort = SOLUTIONS[state.solution].short;
+  const c = getCurrency();
+
+  document.getElementById('execSub').textContent =
+    `${solShort} - ${state.region} (${c.code}) - ${arch} archetype - in-scope IT spend: ${fmtMoney(inScopeItSpend)}`;
+
+  // KPI tiles
+  const metrics = [];
+  metrics.push({
+    kind: 'hard',
+    label: '5-yr savings vs Cloud',
+    value: fmtRange(cloudLow, cloudHigh, fmtMoney),
+    unit: 'cumulative cost avoidance'
+  });
+  if (downtime) {
+    metrics.push({
+      kind: 'hard',
+      label: 'Annual downtime savings',
+      value: fmtRange(downtime.annualLow, downtime.annualHigh, fmtMoney),
+      unit: `${Math.round(downtime.reduction*100)}% reduction in outage exposure`
+    });
+  }
+  if (hVsCloud[1] > 0 || hVsBuild[1] > 0) {
+    metrics.push({
+      kind: 'soft',
+      label: 'Hours unlocked / yr',
+      value: hVsBuild[1] > 0
+        ? fmtRange(hVsBuild[0], hVsBuild[1], v => Math.round(v).toLocaleString())
+        : fmtRange(hVsCloud[0], hVsCloud[1], v => Math.round(v).toLocaleString()),
+      unit: hVsBuild[1] > 0 ? 'vs on-prem build' : 'vs cloud'
+    });
+  }
+  if (tVsBuild[1] > 0.5) {
+    metrics.push({
+      kind: 'soft',
+      label: 'Faster network set-up',
+      value: fmtRange(Math.round(tVsBuild[0]), Math.round(tVsBuild[1]), v => `${v} mo`),
+      unit: 'to redundant backup network vs on-prem build'
+    });
+  }
+  document.getElementById('execMetrics').innerHTML = metrics.map(m => `
+    <div class="exec-metric ${m.kind}">
+      <div class="em-label">${m.label}</div>
+      <div class="em-value">${m.value}</div>
+      <div class="em-unit">${m.unit}</div>
+    </div>
+  `).join('');
+
+  // Chart + boxes (cloned from chart2 + total-spend box)
+  if (chartExecInstance) chartExecInstance.destroy();
+  const xyPairs = (arr) => arr.map((v, i) => ({ x: i, y: v }));
+  chartExecInstance = new Chart(document.getElementById('chartExec'), {
+    type: 'line',
+    data: {
+      datasets: [
+        { label: 'Equinix', data: xyPairs(costs.EQX.cumulative),   borderColor: '#DA291C', borderWidth: 3, pointRadius: 3, tension: 0.25 },
+        { label: 'Cloud',   data: xyPairs(costs.Cloud.cumulative), borderColor: '#0078A3', borderWidth: 3, pointRadius: 3, tension: 0.25, borderDash: [6,4] },
+        { label: 'Build',   data: xyPairs(costs.Build.cumulative), borderColor: '#7A4F9E', borderWidth: 3, pointRadius: 3, tension: 0.25, borderDash: [2,4] }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11, weight: '600' }, padding: 10, usePointStyle: true, pointStyle: 'line' } },
+        tooltip: {
+          backgroundColor: '#00263A', padding: 10, cornerRadius: 8,
+          callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y)}`, title: (items) => items.length ? `Year ${items[0].parsed.x}` : '' }
+        }
+      },
+      scales: {
+        x: { type: 'linear', min: 0, max: 5, grid: { display: false }, ticks: { stepSize: 1, callback: v => `Y${v}`, font: { weight: '600' } } },
+        y: { grid: { color: '#E6E8EB' }, ticks: { callback: v => fmtMoney(v), font: { size: 10 } } }
+      }
+    }
+  });
+
+  document.getElementById('execTotalSpend').textContent = fmtMoney(costs.EQX.cumulative[5]);
+  const ecb = document.getElementById('execCrossoverBox');
+  if (costs.crossCloud !== null) {
+    const years = Math.max(1, Math.ceil(costs.crossCloud - 0.001));
+    document.getElementById('execCrossoverYears').textContent = years.toString();
+    ecb.querySelector('.cco-unit').textContent = years === 1 ? 'year' : 'years';
+    ecb.style.display = '';
+  } else {
+    ecb.style.display = 'none';
+  }
+
+  // Narrative
+  const narr = [];
+  narr.push(`At your ${arch.toLowerCase()} scale, running ${solShort.toLowerCase()} on Equinix delivers a 5-year cost advantage of ${fmtRange(cloudLow, cloudHigh, fmtMoney)} versus public cloud, with Equinix becoming the lower-cost option ${describeCrossover(costs.crossCloud)}.`);
+  if (downtime) {
+    narr.push(`On the resilience side, Equinix reduces outage exposure by about ${Math.round(downtime.reduction*100)}%, translating into roughly ${fmtRange(downtime.annualLow, downtime.annualHigh, fmtMoney)} of avoided downtime cost every year.`);
+  }
+  if (hVsBuild[1] > 0 || hVsCloud[1] > 0) {
+    const hRange = hVsBuild[1] > 0
+      ? fmtRange(hVsBuild[0], hVsBuild[1], v => Math.round(v).toLocaleString())
+      : fmtRange(hVsCloud[0], hVsCloud[1], v => Math.round(v).toLocaleString());
+    const ttcStr = tVsBuild[1] > 0.5
+      ? ` and stands up your redundant backup network (including ecosystem) ${fmtRange(Math.round(tVsBuild[0]), Math.round(tVsBuild[1]), v => `${v}`)} months sooner than building it yourself`
+      : '';
+    narr.push(`Operationally, your team gets back ${hRange} hours per year that would otherwise go to audit, DR, infrastructure and orchestration${ttcStr}.`);
+  }
+  document.getElementById('execNarrative').innerHTML = narr.map(t => `<li>${t}</li>`).join('');
+
+  // Strategic + regulatory
+  const regionKey = VALUE_LEVERS[state.solution][state.region] ? state.region : 'EMEA';
+  const levers = (VALUE_LEVERS[state.solution][regionKey] || []).slice(0, 3); // top 3 for the one-pager
+  // Skip the regulatory card entirely for APAC (no curated list yet).
+  const regs = state.region === 'APAC'
+    ? []
+    : (REGULATIONS[state.solution][state.region] || []);
+  const regBody = regs.length
+    ? regs.map(r => r.name).join(' &middot; ')
+    : '';
+  let stratHtml = levers.map(l => `
+    <div class="strategic-card">
+      <div class="title">${l.title}</div>
+      <div class="body">${l.body}</div>
+    </div>
+  `).join('');
+  if (regBody) {
+    stratHtml += `
+      <div class="strategic-card reg">
+        <div class="title">Regulatory compliance</div>
+        <div class="body">${regBody}</div>
+      </div>
+    `;
+  }
+  document.getElementById('execStrategic').innerHTML = stratHtml;
+}
+
+function buildCostCurves(inScopeItSpend) {
+  const cm = state.assumptions.costModel;
+
+  function modelYear(model, year) {
+    const capex = (year === 0) ? (model.capex.land + model.capex.hardware) : 0;
+    const opex  = (year === 0) ? 0 : (model.opex.infra + model.opex.dataMovement + model.opex.facility + model.opex.ops);
+    return (capex + opex) * inScopeItSpend;
+  }
+
+  function curve(model) {
+    const annual = [0,1,2,3,4,5].map(y => modelYear(model, y));
+    const cumulative = [];
+    let sum = 0;
+    annual.forEach(v => { sum += v; cumulative.push(sum); });
+    return { annual, cumulative };
+  }
+
+  const EQX = curve(cm.EQX);
+  const Cloud = curve(cm.Cloud);
+  const Build = curve(cm.Build);
+
+  function crossover(eqxCum, otherCum) {
+    // First year where eqx <= other AND was previously > other
+    // If eqx <= other at y=0 already, return 0
+    if (eqxCum[0] <= otherCum[0]) return 0;
+    for (let y = 1; y <= 5; y++) {
+      if (eqxCum[y] <= otherCum[y]) {
+        // interpolate fractional year
+        const prevDiff = eqxCum[y-1] - otherCum[y-1];
+        const currDiff = eqxCum[y]   - otherCum[y];
+        const frac = (currDiff === prevDiff) ? 0 : prevDiff / (prevDiff - currDiff);
+        return (y - 1) + frac;
+      }
+    }
+    return null;
+  }
+
+  return {
+    EQX, Cloud, Build,
+    crossCloud: crossover(EQX.cumulative, Cloud.cumulative),
+    crossBuild: crossover(EQX.cumulative, Build.cumulative)
+  };
+}
+
+function describeCrossover(y, short) {
+  if (y === null) return short ? '-' : 'beyond the modeled period (no crossover within 5 years)';
+  if (y === 0) return short ? 'Year 0' : 'from Year 0';
+  const yr = Math.ceil(y - 0.001);
+  return short ? `Year ${yr}` : `in Year ${yr}`;
+}
+
+/* Update the cloud-crossover summary box that lives in the chart footer.
+   The box is no longer floating/draggable - it sits beside the
+   "Total Equinix spend" box in the bottom strip below chart 2. */
+function updateCloudCrossoverBox(crossCloud) {
+  const box = document.getElementById('cloudCrossoverBox');
+  if (!box) return;
+  if (crossCloud === null || crossCloud === undefined) {
+    box.style.display = 'none';
+    return;
+  }
+  const years = Math.max(1, Math.ceil(crossCloud - 0.001));
+  const yearsLabel = document.getElementById('cloudCrossoverYears');
+  if (yearsLabel) yearsLabel.textContent = years.toString();
+  const unit = box.querySelector('.cco-unit');
+  if (unit) unit.textContent = years === 1 ? 'year' : 'years';
+  box.style.display = '';
+}
+
+function updateTotalSpendBox(costs) {
+  const valueEl = document.getElementById('totalSpendValue');
+  if (valueEl) valueEl.textContent = fmtMoney(costs.EQX.cumulative[5]);
+}
+
+function drawCharts(costs) {
+  const moneyFmt = (v) => fmtMoney(v);
+  const labels = ['Y0 Capex','Y1','Y2','Y3','Y4','Y5','Total'];
+
+  if (chart1Instance) chart1Instance.destroy();
+  if (chart2Instance) chart2Instance.destroy();
+
+  const baseScales = {
+    x: { grid: { display: false }, ticks: { color: '#7A7A7A', font: { size: 12, weight: '600' } } },
+    y: {
+      grid: { color: '#E6E8EB' },
+      ticks: {
+        color: '#7A7A7A',
+        font: { size: 11 },
+        callback: (val) => moneyFmt(val)
+      }
+    }
+  };
+
+  const tooltipCommon = {
+    callbacks: {
+      label: (ctx) => `${ctx.dataset.label}: ${moneyFmt(ctx.parsed.y)}`
+    },
+    backgroundColor: '#00263A',
+    padding: 10,
+    cornerRadius: 8,
+    titleFont: { weight: '700' }
+  };
+
+  // --- CHART 1: Waterfall (Equinix capex Y0 + opex Y1..Y5, plus a Total bar) ---
+  // Implemented with a stacked bar chart where the "spacer" dataset shifts each
+  // bar to start where the previous one ended.
+  const eqxAnnual = costs.EQX.annual.slice(0, 6); // 6 values y0..y5
+  const totals = [];
+  eqxAnnual.reduce((acc, v) => { const next = acc + v; totals.push(next); return next; }, 0);
+  // running totals[i] = cumulative cost through year i
+  const spacers = [0, ...totals.slice(0, 5), 0]; // last column shows the full total bar
+  const bars    = [...eqxAnnual, totals[5]];
+  // Color scheme: CAPEX (purple), OPEX (single red), TOTAL (green) - matches the
+  // legend in the top-right corner of the chart card.
+  const CAPEX_COLOR = '#7E1BE6';
+  const OPEX_COLOR  = '#DA291C';
+  const TOTAL_COLOR = '#10b981';
+  const barColors = [
+    CAPEX_COLOR,                                                  // Y0 capex
+    OPEX_COLOR, OPEX_COLOR, OPEX_COLOR, OPEX_COLOR, OPEX_COLOR,   // Y1..Y5 opex (5 years)
+    TOTAL_COLOR                                                    // 5-year total
+  ];
+
+  // Inline plugin: draws the dollar amount above each visible bar.
+  const dataLabelsPlugin = {
+    id: 'wfDataLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(1); // the visible "Cost" dataset
+      if (!meta || !meta.data) return;
+      ctx.save();
+      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = '#14141C';
+      meta.data.forEach((bar, i) => {
+        const value = chart.data.datasets[1].data[i];
+        if (value == null || value === 0) return;
+        const x = bar.x;
+        // bar.y is the TOP of the visible bar (stacked above its spacer).
+        const y = bar.y - 4;
+        ctx.fillText(moneyFmt(value), x, y);
+      });
+      ctx.restore();
+    }
+  };
+
+  chart1Instance = new Chart(document.getElementById('chart1'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          // Invisible "spacer" pushes each bar up so the floating bars stack visually
+          label: '_spacer',
+          data: spacers,
+          backgroundColor: 'rgba(0,0,0,0)',
+          borderColor: 'rgba(0,0,0,0)',
+          stack: 'wf',
+          // Hide from tooltip
+          tooltip: { enabled: false }
+        },
+        {
+          label: 'Cost',
+          data: bars,
+          backgroundColor: barColors,
+          borderColor: barColors,
+          borderWidth: 0,
+          borderRadius: 4,
+          stack: 'wf'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      // Leave headroom at the top so data labels above the tallest bar are not clipped.
+      layout: { padding: { top: 22, right: 4 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...tooltipCommon,
+          filter: (item) => item.dataset.label !== '_spacer',
+          callbacks: {
+            label: (ctx) => {
+              const lbl = ctx.label;
+              const v = ctx.parsed.y;
+              if (lbl === 'Y0 Capex') return `Year 0 capex: ${moneyFmt(v)}`;
+              if (lbl === 'Total')    return `5-year total: ${moneyFmt(v)}`;
+              return `${lbl} opex: ${moneyFmt(v)}`;
+            }
+          }
+        }
+      },
+      scales: baseScales
+    },
+    plugins: [dataLabelsPlugin]
+  });
+
+  // --- CHART 2: Equinix vs Cloud vs Build cumulative cost; ONLY cloud crossover ---
+  const xyPairs = (arr) => arr.map((v, i) => ({ x: i, y: v }));
+
+  function pointAt(cum, y) {
+    if (y == null) return null;
+    if (Number.isInteger(y)) return cum[y];
+    const lo = Math.floor(y), hi = Math.ceil(y), frac = y - lo;
+    return cum[lo] + (cum[hi] - cum[lo]) * frac;
+  }
+
+  const crossDatasets = [];
+  if (costs.crossCloud !== null) {
+    const yVal = pointAt(costs.EQX.cumulative, costs.crossCloud);
+    crossDatasets.push({
+      label: 'Crossover vs Cloud',
+      data: [{ x: costs.crossCloud, y: yVal }],
+      type: 'scatter',
+      pointRadius: 9,
+      pointStyle: 'rectRot',
+      pointBackgroundColor: '#7E1BE6',
+      pointBorderColor: 'white',
+      pointBorderWidth: 3,
+      showLine: false
+    });
+  }
+
+  chart2Instance = new Chart(document.getElementById('chart2'), {
+    type: 'line',
+    data: {
+      datasets: [
+        {
+          label: 'Equinix',
+          data: xyPairs(costs.EQX.cumulative),
+          borderColor: '#DA291C',
+          backgroundColor: 'rgba(218, 41, 28, 0.06)',
+          tension: 0.25,
+          pointRadius: 4,
+          pointBackgroundColor: '#DA291C',
+          borderWidth: 3,
+          fill: false
+        },
+        {
+          label: 'Cloud',
+          data: xyPairs(costs.Cloud.cumulative),
+          borderColor: '#0078A3',
+          backgroundColor: 'rgba(0, 120, 163, 0.06)',
+          tension: 0.25,
+          pointRadius: 4,
+          pointBackgroundColor: '#0078A3',
+          borderWidth: 3,
+          fill: false,
+          borderDash: [6, 4]
+        },
+        {
+          label: 'On-prem build',
+          data: xyPairs(costs.Build.cumulative),
+          borderColor: '#7A4F9E',
+          backgroundColor: 'rgba(122, 79, 158, 0.06)',
+          tension: 0.25,
+          pointRadius: 4,
+          pointBackgroundColor: '#7A4F9E',
+          borderWidth: 3,
+          fill: false,
+          borderDash: [2, 4]
+        },
+        ...crossDatasets
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#1B1B1B', font: { size: 12, weight: '600' }, usePointStyle: true, pointStyle: 'line', padding: 14 }
+        },
+        tooltip: {
+          ...tooltipCommon,
+          callbacks: {
+            ...tooltipCommon.callbacks,
+            title: (items) => items.length ? `Year ${items[0].parsed.x}` : ''
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          min: 0,
+          max: 5,
+          grid: { display: false },
+          ticks: {
+            stepSize: 1,
+            color: '#7A7A7A',
+            font: { size: 12, weight: '600' },
+            callback: (v) => `Y${v}`
+          }
+        },
+        y: baseScales.y
+      }
+    }
+  });
+
+  // Update the chart-footer boxes (total spend + crossover summary)
+  updateCloudCrossoverBox(costs.crossCloud);
+  updateTotalSpendBox(costs);
+}
+
+function renderDetail(costs, inScopeItSpend, itSpendPct, arch) {
+  const c = getCurrency();
+  const years = ['Y0','Y1','Y2','Y3','Y4','Y5'];
+
+  function row(label, arr) {
+    return `<tr><td>${label}</td>${arr.map(v => `<td>${fmtMoney(v)}</td>`).join('')}</tr>`;
+  }
+
+  const html = `
+    <h4>Inputs</h4>
+    <table>
+      <tr><th>Annual revenue</th><td>${fmtMoney(state.revenue)}</td><th>Archetype</th><td>${arch}</td></tr>
+      <tr><th>IT spend %</th><td>${(itSpendPct*100).toFixed(2)}% (${state.itSpendMode})</td><th>Scope %</th><td>${(effectiveScopePct()*100).toFixed(1)}%</td></tr>
+      <tr><th>In-scope IT spend</th><td colspan="3"><strong>${fmtMoney(inScopeItSpend)}</strong></td></tr>
+    </table>
+
+    <h4>Cumulative cost by model</h4>
+    <table>
+      <tr><th></th>${years.map(y => `<th>${y}</th>`).join('')}</tr>
+      ${row('Equinix', costs.EQX.cumulative)}
+      ${row('Cloud',   costs.Cloud.cumulative)}
+      ${row('On-prem build', costs.Build.cumulative)}
+    </table>
+
+    <h4>Annual cost by model</h4>
+    <table>
+      <tr><th></th>${years.map(y => `<th>${y}</th>`).join('')}</tr>
+      ${row('Equinix', costs.EQX.annual)}
+      ${row('Cloud',   costs.Cloud.annual)}
+      ${row('On-prem build', costs.Build.annual)}
+    </table>
+
+    <h4>Notes</h4>
+    <div style="color: var(--ink-2); font-size: 12.5px;">
+      Cost lines are expressed as a percentage of your in-scope IT spend per year and are drawn from Equinix's industry benchmarks.
+      Equinix opex includes infrastructure (1.0%), data movement (0.25%), facility (0.3%) and operations (0.2%).
+      Building it yourself adds Year-0 capex for land, construction and power (4.25%) plus hardware (1.75%); cloud is opex-only.
+    </div>
+  `;
+  document.getElementById('detailContent').innerHTML = html;
+}
+
+document.getElementById('detailToggle').addEventListener('click', () => {
+  const el = document.getElementById('detailContent');
+  el.classList.toggle('open');
+  document.getElementById('detailChev').textContent = el.classList.contains('open') ? '▴' : '▾';
+});
+
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+/* ============================================================
+   STEP NAVIGATION (general)
+   ============================================================ */
+document.querySelectorAll('[data-goto]').forEach(b => {
+  b.addEventListener('click', () => goToStep(parseInt(b.dataset.goto, 10)));
+});
+
+document.querySelectorAll('.progress .step').forEach(s => {
+  s.addEventListener('click', () => {
+    const target = parseInt(s.dataset.step, 10);
+    if (target <= state.step || canGoToStep(target)) goToStep(target);
+  });
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  if (!confirm('Start over? Your inputs will be cleared.')) return;
+  Object.assign(state, {
+    step: 1, solution: null, region: null, currencyCode: null,
+    revenue: 6_000_000_000,
+    itSpendMode: null, customItSpendPct: 0.15,
+    customScopePct: 0,
+    assumptions: deepClone(DEFAULT_ASSUMPTIONS)
+  });
+  document.querySelectorAll('.select-card, .pill, .option-card').forEach(e => e.classList.remove('selected'));
+  document.getElementById('archetypeTag').style.display = 'none';
+  document.querySelectorAll('.cur-sym').forEach(e => e.textContent = '$');
+  const tray = document.getElementById('currencyTray');
+  if (tray) tray.hidden = true;
+  initRevenueSlider();
+  updateNext1();
+  goToStep(1);
+});
+
+/* ============================================================
+   EDIT MODE - make on-screen text editable, persist to browser,
+   and (optionally) auto-save back to the source HTML file
+   ============================================================ */
+const EDIT_STORAGE_KEY = 'sov-roi-calc-v3-edits';
+const EDITABLE_SELECTORS = [
+  /* Header */
+  'header .title-block h1',
+  'header .title-block p',
+  /* Progress steps */
+  '.progress .step > .label',
+  /* Screen titles & supporting text */
+  '.screen-title',
+  '.screen-subtitle',
+  '.section-title',
+  /* Solution cards */
+  '.select-card .label',
+  '.select-card .desc',
+  /* Input card labels */
+  '.input-card-label > span:first-of-type',
+  /* IT spend & scope option cards */
+  '.opt-title',
+  '.opt-desc',
+  '.opt-value-display .v-label',
+  /* Nudge banner */
+  '.nudge',
+  /* Buttons (CTA wording) */
+  '#next1', '#next2', '#next3',
+  '.btn[data-goto]',
+  '#resetAssumptions',
+  '#printBtn',
+  /* Results page static text */
+  '.results-hero h2',
+  '.results-hero .hero-line',
+  '.results-section > h3',
+  '.results-section > .sec-sub',
+  '.chart-title',
+  '.chart-sub',
+  '.detail-toggle > span:first-child',
+  /* Dynamic-but-still-text content on the results page */
+  '.benefit-card .label',
+  '.benefit-card .subtext',
+  '.strategic-card .label',
+  '.strategic-card .desc',
+  '.savings-card .label',
+  '.savings-card .subtext',
+  '.detail-content h4'
+];
+
+let editMode = false;
+let fileHandle = null;
+let _refreshScheduled = false;
+
+function stableEditId(el) {
+  /* Build a stable identifier from anchor ancestors so the same
+     piece of content gets the same ID across reloads and re-renders. */
+  const parts = [];
+  let cur = el;
+  while (cur && cur !== document.body) {
+    const tag = cur.tagName.toLowerCase();
+    let token = tag;
+    if (cur.id) {
+      parts.unshift('#' + cur.id);
+      break;
+    }
+    if (cur.className && typeof cur.className === 'string') {
+      const cls = cur.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.');
+      if (cls) token += '.' + cls;
+    }
+    const parent = cur.parentNode;
+    if (parent && parent.children) {
+      const sameType = Array.from(parent.children).filter(c =>
+        c.tagName === cur.tagName && c.className === cur.className);
+      if (sameType.length > 1) token += ':' + sameType.indexOf(cur);
+    }
+    parts.unshift(token);
+    cur = parent;
+  }
+  return parts.join('>');
+}
+
+function getStoredEdits() {
+  /* Merge edits that travel with the file (embedded JSON) with edits
+     that live only in this browser (localStorage). localStorage wins
+     so an editor's in-progress changes override what's in the file. */
+  let embedded = {};
+  const node = document.getElementById('embeddedEdits');
+  if (node) {
+    try { embedded = JSON.parse(node.textContent || '{}'); } catch (e) {}
+  }
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem(EDIT_STORAGE_KEY) || '{}'); } catch (e) {}
+  return Object.assign({}, embedded, local);
+}
+function setStoredEdits(map) {
+  localStorage.setItem(EDIT_STORAGE_KEY, JSON.stringify(map));
+  /* Mirror to the embedded JSON block so a "Save to file" or
+     "Download HTML" carries the edits into the saved file. */
+  const node = document.getElementById('embeddedEdits');
+  if (node) node.textContent = JSON.stringify(map);
+}
+
+function findEditableElements() {
+  const set = new Set();
+  EDITABLE_SELECTORS.forEach(sel => {
+    document.querySelectorAll(sel).forEach(el => set.add(el));
+  });
+  /* Filter out elements that contain other editable elements to avoid nesting */
+  const all = Array.from(set);
+  return all.filter(el => !all.some(other => other !== el && el.contains(other)));
+}
+
+function tagAndApplyEdits() {
+  const edits = getStoredEdits();
+  const elements = findEditableElements();
+  elements.forEach(el => {
+    const id = stableEditId(el);
+    el.setAttribute('data-edit-id', id);
+    if (edits[id] !== undefined && edits[id] !== el.textContent) {
+      el.textContent = edits[id];
+    }
+    if (editMode) {
+      el.setAttribute('contenteditable', 'plaintext-only');
+      el.spellcheck = false;
+    } else {
+      el.removeAttribute('contenteditable');
+    }
+  });
+}
+
+function scheduleEditableRefresh() {
+  if (_refreshScheduled) return;
+  _refreshScheduled = true;
+  requestAnimationFrame(() => {
+    _refreshScheduled = false;
+    tagAndApplyEdits();
+  });
+}
+
+/* Hook: re-tag after any screen navigation (renderStep2/3/4 mutate the DOM) */
+const _origGoToStep = goToStep;
+goToStep = function(n) {
+  _origGoToStep(n);
+  scheduleEditableRefresh();
+};
+
+function setEditMode(on) {
+  editMode = !!on;
+  document.body.classList.toggle('edit-mode', editMode);
+  document.getElementById('editModeBtn').textContent = editMode ? '✓ Exit edit mode' : '✎ Edit text';
+  tagAndApplyEdits();
+  if (editMode) flashStatus('Auto-saving to browser');
+}
+
+function flashStatus(text, kind) {
+  const s = document.getElementById('editStatus');
+  if (!s) return;
+  s.textContent = text;
+  s.className = 'eb-status' + (kind ? ' ' + kind : '');
+}
+
+/* Persist edits as the user types */
+document.addEventListener('input', (e) => {
+  if (!editMode) return;
+  const t = e.target;
+  if (!t || !t.getAttribute || !t.getAttribute('data-edit-id')) return;
+  const id = t.getAttribute('data-edit-id');
+  const edits = getStoredEdits();
+  edits[id] = t.textContent;
+  setStoredEdits(edits);
+  flashStatus('Saved locally', 'saved');
+  /* Debounced auto-save to file if connected */
+  if (fileHandle) debouncedFileSave();
+});
+
+/* Prevent pasted formatting */
+document.addEventListener('paste', (e) => {
+  if (!editMode) return;
+  const t = e.target;
+  if (!t || !t.closest || !t.closest('[data-edit-id]')) return;
+  e.preventDefault();
+  const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, text);
+});
+
+/* While in edit mode, swallow clicks that would change selections */
+['click', 'mousedown'].forEach(evt => {
+  document.addEventListener(evt, (e) => {
+    if (!editMode) return;
+    const card = e.target.closest('.select-card, .pill, .option-card');
+    const onEditable = e.target.closest('[data-edit-id]');
+    if (card && !onEditable) { e.preventDefault(); e.stopPropagation(); }
+    if (card && onEditable) { e.stopPropagation(); }
+  }, true);
+});
+
+/* ---- File save (File System Access API where available) ---- */
+let _fileSaveTimer = null;
+function debouncedFileSave() {
+  clearTimeout(_fileSaveTimer);
+  _fileSaveTimer = setTimeout(saveToFile, 600);
+}
+
+function serializeDocument() {
+  /* Clone the doc, strip edit-mode artifacts, return HTML string */
+  const clone = document.documentElement.cloneNode(true);
+  clone.classList.remove('edit-mode');
+  const bodyClone = clone.querySelector('body');
+  if (bodyClone) bodyClone.classList.remove('edit-mode');
+  clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+  clone.querySelectorAll('[spellcheck]').forEach(el => el.removeAttribute('spellcheck'));
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+
+async function saveToFile() {
+  if (!fileHandle) return;
+  try {
+    const writable = await fileHandle.createWritable();
+    await writable.write(serializeDocument());
+    await writable.close();
+    flashStatus('Saved to ' + fileHandle.name, 'connected');
+  } catch (e) {
+    console.error(e);
+    flashStatus('File save failed', '');
+  }
+}
+
+async function connectFile() {
+  if (!window.showOpenFilePicker) {
+    alert('Your browser doesn\'t support direct file save.\n\nUse the "Download HTML" button to save a copy, or open this file in Chrome / Edge to enable auto-save.');
+    return;
+  }
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      types: [{ description: 'HTML', accept: { 'text/html': ['.html', '.htm'] } }],
+      excludeAcceptAllOption: false
+    });
+    let perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') perm = await handle.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') { alert('Write permission was denied.'); return; }
+    fileHandle = handle;
+    await saveToFile();
+  } catch (e) {
+    if (e && e.name !== 'AbortError') console.error(e);
+  }
+}
+
+function downloadHtml() {
+  const blob = new Blob([serializeDocument()], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Sov_Value_Calculator_7.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  flashStatus('Downloaded copy', 'saved');
+}
+
+function resetEdits() {
+  if (!confirm('Reset every text edit and reload the page?')) return;
+  localStorage.removeItem(EDIT_STORAGE_KEY);
+  const node = document.getElementById('embeddedEdits');
+  if (node) node.textContent = '{}';
+  if (fileHandle) saveToFile();
+  location.reload();
+}
+
+/* ---- Wire up the toolbar ---- */
+document.getElementById('editModeBtn').addEventListener('click', () => setEditMode(!editMode));
+document.getElementById('ebDone').addEventListener('click',     () => setEditMode(false));
+document.getElementById('ebConnect').addEventListener('click',  connectFile);
+document.getElementById('ebDownload').addEventListener('click', downloadHtml);
+document.getElementById('ebReset').addEventListener('click',    resetEdits);
+
+/* ============================================================
+   INITIAL STATE
+   ============================================================ */
+goToStep(1);
+updateNext1();
+tagAndApplyEdits();
+</script>
+
+</body>
+</html>
