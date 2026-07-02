@@ -4,16 +4,26 @@ Decomposed from the single-file `FSI-Sales-Play-Hub.html` (321 MB) into a
 standard static web package (~183 MB on disk, with pages now loading in
 kilobytes instead of hundreds of megabytes).
 
-The hub landing page is an immersive WebGL experience: a Three.js
-"interconnection globe" (dotted globe of financial metros, pulsing hub
-nodes, bezier arcs carrying animated data pulses, starfield and nebula
-glows) that parallaxes with the pointer and drifts between scroll
-keyframes, layered under a dark glassmorphic UI with scroll-choreographed
-reveals, animated counters, 3D-tilting play cards and a circular
-clip-path transition into each playbook. All content — trends, plays,
-tools and downloads — is unchanged. Everything degrades gracefully:
-no WebGL falls back to the CSS gradient background, and
-`prefers-reduced-motion` renders a static scene with no animations.
+The hub is a fully embedded immersive web app. The landing page is a
+Three.js WebGL experience — an "interconnection globe" (dotted globe of
+financial metros, pulsing hub nodes, bezier arcs carrying animated data
+pulses, starfield and nebula glows) that parallaxes with the pointer and
+drifts between scroll keyframes — under a dark glassmorphic UI with
+scroll-choreographed reveals, animated counters and 3D-tilting play
+cards.
+
+The playbooks do NOT open as separate pages: the play engine
+(`js/hub/play-engine.js`) fetches each play's own HTML + JS at runtime,
+decomposes them (content sections, ribbon tabs, slide maps, slide
+titles, tool files, download configs, case studies, industry lists) and
+re-renders everything natively inside the dark shell with the globe
+still alive behind it — one seamless experience with deep-linkable
+`#play/<key>/<tab>` routing and browser-back support. The standalone
+pages in `plays/` remain fully functional and are the single source of
+truth for all content. Everything degrades gracefully: no WebGL falls
+back to the CSS gradient background, `prefers-reduced-motion` renders a
+static scene, and if fetch is unavailable (`file://`) plays open in the
+legacy iframe overlay instead.
 
 ## Structure
 
@@ -96,9 +106,25 @@ auto-sizing of inline embedded tools.
   sliding indicator, staggered trend-list renders, animated stat counters,
   scroll-spy section dots, reveal-on-scroll, 3D tilt + glare tracking on
   the play cards and the pointer glow.
-- `js/hub/play-overlay.js` opens each play in the full-screen iframe via a
-  circular clip-path reveal expanding from the click point, with a loading
-  sweep until the playbook's iframe finishes loading.
+- `js/hub/play-engine.js` renders the playbooks natively: it fetches the
+  play's HTML and its `js/play/*.js` files, extracts `SLIDE_TITLES`,
+  `TAB_SLIDES`, `INDUSTRY_MAP`, `INDUSTRY_SLIDES`, `CASE_STUDIES`, `SOL`,
+  `TOOL_FILES`, the pptx config and the `<main>` content, rewrites URLs to
+  the hub root, and rebuilds the full playbook UI inside `#playView` with
+  feature parity — tab ribbon, slide viewers with thumbnails and keyboard
+  navigation, lightbox, industry-aware pitch deck, solution-tile slide
+  jumps, customer-reference popups, inline tool embeds with auto-sizing,
+  tool modal, ROI notice, per-tab .pptx subset downloads (JSZip +
+  pptx-subset lazy-loaded) and full-deck download. Plays are prefetched in
+  the background for instant opens; the view opens through a circular
+  clip-path reveal from the click point while the globe swells and dims
+  into focus mode.
+- `css/play-immersive.css` re-skins the playbook markup vocabulary
+  (info cards, progression cards, toolkit grid, viewers, ribbons, popups)
+  onto the dark glass design system, with a per-play accent color.
+- `js/hub/play-overlay.js` is the fallback only: when fetch is
+  unavailable (e.g. `file://`), plays open in the legacy full-screen
+  iframe overlay.
 - The playbook pages get an additive motion layer (`css/play-motion.css` +
   `js/play/motion.js`): tab-switch sweeps, scroll-in reveals, hover lifts
   and slide-change pops. No playbook content or behavior was modified.

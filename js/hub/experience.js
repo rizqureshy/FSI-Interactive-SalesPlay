@@ -294,11 +294,19 @@
     var t = (p - a.p) / span;
     t = t * t * (3 - 2 * t); // smoothstep between keyframes
     var narrow = window.innerWidth < 900 ? 0.25 : 1;
-    drift.position.x = (a.x + (b.x - a.x) * t) * narrow;
-    drift.position.y = a.y + (b.y - a.y) * t;
-    var s = a.s + (b.s - a.s) * t;
+    drift.position.x = (a.x + (b.x - a.x) * t) * narrow * (1 - focusT);
+    drift.position.y = (a.y + (b.y - a.y) * t) * (1 - focusT);
+    var s = (a.s + (b.s - a.s) * t) * (1 - focusT) + 1.45 * focusT;
     drift.scale.set(s, s, s);
   }
+
+  /* ---------- focus mode (a playbook is open) ---------- */
+  // The globe slows, swells and settles while a play is read natively
+  // on top of it; the canvas itself is dimmed via body.play-open CSS.
+  var focusTarget = 0, focusT = 0;
+  window.FSIExperience = {
+    focus: function (on) { focusTarget = on ? 1 : 0; }
+  };
 
   /* ---------- pointer parallax ---------- */
   var mx = 0, my = 0, tx = 0, ty = 0;
@@ -316,7 +324,8 @@
     var dt = Math.min(clock.getDelta(), 0.05);
     var t = clock.elapsedTime;
 
-    spin.rotation.y += dt * 0.055;
+    focusT += (focusTarget - focusT) * 0.035;
+    spin.rotation.y += dt * 0.055 * (1 - 0.65 * focusT);
     if (stars) stars.rotation.y += dt * 0.004;
 
     tx += (my * 0.13 - tx) * 0.045;
