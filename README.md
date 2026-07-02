@@ -12,18 +12,21 @@ drifts between scroll keyframes — under a dark glassmorphic UI with
 scroll-choreographed reveals, animated counters and 3D-tilting play
 cards.
 
-The playbooks do NOT open as separate pages: the play engine
-(`js/hub/play-engine.js`) fetches each play's own HTML + JS at runtime,
-decomposes them (content sections, ribbon tabs, slide maps, slide
-titles, tool files, download configs, case studies, industry lists) and
-re-renders everything natively inside the dark shell with the globe
-still alive behind it — one seamless experience with deep-linkable
-`#play/<key>/<tab>` routing and browser-back support. The standalone
-pages in `plays/` remain fully functional and are the single source of
-truth for all content. Everything degrades gracefully: no WebGL falls
-back to the CSS gradient background, `prefers-reduced-motion` renders a
-static scene, and if fetch is unavailable (`file://`) plays open in the
-legacy iframe overlay instead.
+The playbooks do NOT open as separate pages, and nothing hides behind
+tabs or menus: the play engine (`js/hub/play-engine.js`) fetches each
+play's own HTML + JS at runtime, decomposes them (content sections,
+journey steps, slide maps, slide titles, tool files, download configs,
+case studies, industry lists) and re-renders everything natively inside
+the dark shell — as ONE continuous, explorable canvas. Every section is
+visible in a numbered chapter journey; a sticky scroll-spy rail shows
+the whole map at once and a reading progress bar tracks the scroll.
+Deep-linkable `#play/<key>/<section>` routing with browser-back
+support. The standalone pages in `plays/` remain fully functional and
+are the single source of truth for all content. Everything degrades
+gracefully: no WebGL falls back to the CSS gradient background,
+`prefers-reduced-motion` renders a static scene, and if fetch is
+unavailable (`file://`) plays open in the legacy iframe overlay
+instead.
 
 ## Structure
 
@@ -110,15 +113,18 @@ auto-sizing of inline embedded tools.
   play's HTML and its `js/play/*.js` files, extracts `SLIDE_TITLES`,
   `TAB_SLIDES`, `INDUSTRY_MAP`, `INDUSTRY_SLIDES`, `CASE_STUDIES`, `SOL`,
   `TOOL_FILES`, the pptx config and the `<main>` content, rewrites URLs to
-  the hub root, and rebuilds the full playbook UI inside `#playView` with
-  feature parity — tab ribbon, slide viewers with thumbnails and keyboard
+  the hub root, and rebuilds the full playbook UI inside `#playView` as a
+  one-canvas journey: sections are re-ordered to the designed narrative,
+  separated by numbered chapter dividers with customer/seller badges, and
+  ALL visible at once — the sticky rail is a scroll-spy map, never a gate.
+  Full feature parity: slide viewers with thumbnails and keyboard
   navigation, lightbox, industry-aware pitch deck, solution-tile slide
-  jumps, customer-reference popups, inline tool embeds with auto-sizing,
-  tool modal, ROI notice, per-tab .pptx subset downloads (JSZip +
-  pptx-subset lazy-loaded) and full-deck download. Plays are prefetched in
-  the background for instant opens; the view opens through a circular
-  clip-path reveal from the click point while the globe swells and dims
-  into focus mode.
+  jumps, customer-reference popups, inline tool embeds (lazy-loaded as
+  they approach the viewport, auto-sized), tool modal, ROI notice,
+  per-section .pptx subset downloads (JSZip + pptx-subset lazy-loaded) and
+  full-deck download. Plays are prefetched in the background for instant
+  opens; the view opens through a circular clip-path reveal from the click
+  point while the globe swells and dims into focus mode.
 - `css/play-immersive.css` re-skins the playbook markup vocabulary
   (info cards, progression cards, toolkit grid, viewers, ribbons, popups)
   onto the dark glass design system, with a per-play accent color.

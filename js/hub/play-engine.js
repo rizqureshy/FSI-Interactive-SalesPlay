@@ -8,14 +8,16 @@
    industry lists — and re-renders everything inside the dark immersive
    shell (#playView) with the WebGL globe still alive behind it.
 
-   Feature parity with the standalone pages: tab ribbon (scroll, arrows,
-   wheel, auto-center), slide viewers (thumbs, captions, keyboard),
-   lightbox, industry-aware pitch deck, solution-tile slide jumps,
-   customer-reference popups, inline tool embeds with auto-sizing, tool
-   modal, ROI notice, per-tab .pptx subset downloads and full-deck
-   download. Deep-linkable via #play/<key>/<tab> with browser-back
-   support. Falls back to the iframe overlay if fetch is unavailable
-   (e.g. file://).
+   Instead of hiding sections behind tabs, the playbook is ONE continuous
+   scrollable canvas: every section is visible in a numbered journey with
+   chapter dividers, a sticky scroll-spy rail (orientation, not gates)
+   and a reading progress bar. Feature parity with the standalone pages:
+   slide viewers (thumbs, captions, keyboard), lightbox, industry-aware
+   pitch deck, solution-tile slide jumps, customer-reference popups,
+   inline tool embeds (lazy-loaded, auto-sized), tool modal, ROI notice,
+   per-section .pptx subset downloads and full-deck download.
+   Deep-linkable via #play/<key>/<section> with browser-back support.
+   Falls back to the iframe overlay if fetch is unavailable (file://).
    ===================================================================== */
 (function () {
   'use strict';
@@ -181,13 +183,16 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function pad2(n) { return ('0' + n).slice(-2); }
+
   function shellHTML(data) {
     var m = META[data.key];
-    var pillsHTML = data.pills.map(function (p) {
-      return '<button type="button" class="pv-pill pv-pill-' + p.side + (p.tab === 'overview' ? ' active' : '') +
+    var railHTML = data.pills.map(function (p, i) {
+      return '<button type="button" class="pv-rail-item pv-rail-' + p.side + (p.tab === 'overview' ? ' active' : '') +
         '" data-tab="' + esc(p.tab) + '">' +
-        '<span class="pv-pill-icon" aria-hidden="true">' + p.icon + '</span>' +
-        '<span class="pv-pill-label">' + esc(p.label) + '</span></button>';
+        '<span class="pv-rail-num">' + pad2(i + 1) + '</span>' +
+        '<span class="pv-rail-ic" aria-hidden="true">' + p.icon + '</span>' +
+        '<span class="pv-rail-label">' + esc(p.label) + '</span></button>';
     }).join('');
 
     return '' +
@@ -204,14 +209,15 @@
       '      <span>Full playbook (.pptx)</span></button>' +
       '    <button type="button" class="pv-close" id="pvClose" aria-label="Close playbook">&#10005;</button>' +
       '  </div>' +
-      '  <div class="pv-ribbon">' +
-      '    <button type="button" class="pv-rarrow pv-rarrow-l" id="pvArrowL" aria-label="Scroll tabs left"><svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg></button>' +
-      '    <div class="pv-ribbon-scroll" id="pvRibbonScroll">' + pillsHTML + '</div>' +
-      '    <button type="button" class="pv-rarrow pv-rarrow-r" id="pvArrowR" aria-label="Scroll tabs right"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button>' +
-      '    <div class="pv-legend" aria-hidden="true"><span class="pv-l-cust">Customer-facing</span><span class="pv-l-sell">Seller-facing</span></div>' +
-      '  </div>' +
+      '  <div class="pv-progress" aria-hidden="true"><span id="pvProgress"></span></div>' +
       '</div>' +
-      '<div class="pv-body" id="pvBody"><div class="pv-main">' + data.mainHTML + '</div></div>' +
+      '<div class="pv-body" id="pvBody"><div class="pv-layout">' +
+      '  <nav class="pv-rail" id="pvRail" aria-label="Playbook journey">' +
+      '    <div class="pv-rail-head">The full journey</div>' + railHTML +
+      '    <div class="pv-legend" aria-hidden="true"><span class="pv-l-cust">Customer-facing</span><span class="pv-l-sell">Seller-facing</span></div>' +
+      '  </nav>' +
+      '  <div class="pv-main">' + data.mainHTML + '</div>' +
+      '</div></div>' +
 
       '<div class="pv-lb" id="pvLb" role="dialog" aria-modal="true">' +
       '  <button class="pv-lb-arrow pv-lb-prev" id="pvLbPrev" type="button" aria-label="Previous slide">&lsaquo;</button>' +
@@ -336,7 +342,15 @@
     root.querySelectorAll('.viewer-thumb').forEach(function (t) {
       var active = +t.dataset.slide === n;
       t.classList.toggle('active', active);
-      if (active) t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      if (active) {
+        // Center horizontally within the strip only — never scroll the page
+        // vertically (every viewer is visible on the one-canvas journey).
+        var strip = t.parentElement;
+        strip.scrollTo({
+          left: t.offsetLeft - strip.clientWidth / 2 + t.offsetWidth / 2,
+          behavior: 'smooth'
+        });
+      }
     });
   }
 
@@ -389,50 +403,76 @@
   }
 
   /* =================================================================
-     Tabs + ribbon
+     One-canvas journey: chapters, scroll-spy rail, progress bar.
+     All sections are visible in sequence — the rail orients, it never
+     hides content.
      ================================================================= */
-  function tabIds() {
-    return Array.prototype.map.call(ROOT.querySelectorAll('.pv-pill[data-tab]'), function (p) {
-      return p.dataset.tab;
+  var currentSection = 'overview';
+
+  function organizeSections(data) {
+    var main = ROOT.querySelector('.pv-main');
+    if (!main) return;
+    data.pills.forEach(function (pill, i) {
+      var sec = main.querySelector('#tab-' + pill.tab);
+      if (!sec) return;
+      var ch = document.createElement('div');
+      ch.className = 'pv-chapter pv-ch-' + pill.side;
+      ch.id = 'ch-' + pill.tab;
+      ch.setAttribute('data-for', pill.tab);
+      ch.innerHTML =
+        '<span class="pv-ch-num">' + pad2(i + 1) + '</span>' +
+        '<span class="pv-ch-ic" aria-hidden="true">' + pill.icon + '</span>' +
+        '<span class="pv-ch-label">' + esc(pill.label) + '</span>' +
+        '<span class="pv-ch-line"></span>' +
+        (pill.side === 'home' ? '' :
+          '<span class="pv-ch-side">' + (pill.side === 'customer' ? 'Customer-facing' : 'Seller-facing') + '</span>');
+      // Re-append in journey order with the chapter divider in front.
+      main.appendChild(ch);
+      main.appendChild(sec);
+      sec.classList.add('active');
     });
   }
 
-  function selectTab(id, silent) {
-    if (tabIds().indexOf(id) === -1) id = 'overview';
-    ROOT.querySelectorAll('.pv-pill[data-tab]').forEach(function (p) {
-      p.classList.toggle('active', p.dataset.tab === id);
-    });
-    ROOT.querySelectorAll('.pv-main section.tab').forEach(function (s) {
-      s.classList.toggle('active', s.id === 'tab-' + id);
-    });
+  function selectTab(id, instant) {
     var body = ROOT.querySelector('#pvBody');
-    if (body) body.scrollTo({ top: 0, behavior: 'auto' });
-    initEmbeds(id);
-    centerPill(ROOT.querySelector('.pv-pill[data-tab="' + id + '"]'));
-    if (!silent && current) {
-      history.replaceState(null, '', '#play/' + current + '/' + id);
+    var target = ROOT.querySelector('#ch-' + id) || ROOT.querySelector('#tab-' + id);
+    if (!body) return;
+    if (id === 'overview' || !target) {
+      body.scrollTo({ top: 0, behavior: instant ? 'auto' : 'smooth' });
+      return;
     }
+    // On narrow layouts the rail is a sticky horizontal strip that floats
+    // over the content — offset the scroll target so it lands below it.
+    var rail = ROOT.querySelector('.pv-rail');
+    var railOffset = (rail && window.innerWidth < 1100) ? rail.offsetHeight + 18 : 0;
+    var top = target.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 10 - railOffset;
+    body.scrollTo({ top: Math.max(0, top), behavior: instant ? 'auto' : 'smooth' });
   }
-  function activeTab() {
-    var p = ROOT.querySelector('.pv-pill.active');
-    return p ? p.dataset.tab : 'overview';
-  }
+  function activeTab() { return currentSection; }
 
-  function centerPill(pill) {
-    var scroller = ROOT.querySelector('#pvRibbonScroll');
-    if (!scroller || !pill) return;
-    var sRect = scroller.getBoundingClientRect();
-    var pRect = pill.getBoundingClientRect();
-    scroller.scrollBy({ left: (pRect.left + pRect.width / 2) - (sRect.left + sRect.width / 2), behavior: 'smooth' });
-  }
-  function updateArrows() {
-    var scroller = ROOT.querySelector('#pvRibbonScroll');
-    if (!scroller) return;
-    var overflowing = scroller.scrollWidth > scroller.clientWidth + 2;
-    var max = scroller.scrollWidth - scroller.clientWidth - 1;
-    var l = ROOT.querySelector('#pvArrowL'), r = ROOT.querySelector('#pvArrowR');
-    if (l) { l.style.display = overflowing ? '' : 'none'; l.classList.toggle('disabled', scroller.scrollLeft <= 0); }
-    if (r) { r.style.display = overflowing ? '' : 'none'; r.classList.toggle('disabled', scroller.scrollLeft >= max); }
+  function updateSpy() {
+    var body = ROOT.querySelector('#pvBody');
+    if (!body || !current) return;
+    var bRect = body.getBoundingClientRect();
+    var chapters = ROOT.querySelectorAll('.pv-chapter');
+    var active = 'overview';
+    chapters.forEach(function (ch) {
+      if (ch.getBoundingClientRect().top - bRect.top <= body.clientHeight * 0.35) {
+        active = ch.getAttribute('data-for');
+      }
+    });
+    if (active !== currentSection) {
+      currentSection = active;
+      ROOT.querySelectorAll('.pv-rail-item').forEach(function (it) {
+        it.classList.toggle('active', it.dataset.tab === active);
+      });
+      history.replaceState(null, '', '#play/' + current + '/' + active);
+    }
+    var prog = ROOT.querySelector('#pvProgress');
+    if (prog) {
+      var max = body.scrollHeight - body.clientHeight;
+      prog.style.width = (max > 0 ? (body.scrollTop / max) * 100 : 0) + '%';
+    }
   }
 
   /* =================================================================
@@ -462,17 +502,31 @@
     } catch (e) {}
   }
 
-  function initEmbeds(tabId) {
-    var section = ROOT.querySelector('#tab-' + tabId);
-    if (!section) return;
-    section.querySelectorAll('iframe[data-embed-inline]').forEach(function (frame) {
-      if (frame.getAttribute('src')) return; // already initialized
+  // Inline embeds load lazily as they approach the viewport, so the
+  // one-canvas journey stays fast even with every section visible.
+  function watchEmbeds() {
+    var body = ROOT.querySelector('#pvBody');
+    var frames = ROOT.querySelectorAll('iframe[data-embed-inline]');
+    function boot(frame) {
+      if (frame.getAttribute('src')) return;
       var tool = play.toolFiles[frame.dataset.embedInline];
       if (!tool || !tool.embedSrc) return;
       frame.setAttribute('scrolling', 'no');
       frame.addEventListener('load', function () { fitFrame(frame); });
       frame.src = tool.embedSrc;
-    });
+    }
+    if (!('IntersectionObserver' in window)) {
+      frames.forEach(boot);
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        boot(en.target);
+      });
+    }, { root: body, rootMargin: '700px 0px' });
+    frames.forEach(function (f) { io.observe(f); });
   }
 
   function openTool(key) {
@@ -607,7 +661,35 @@
   function hydrate(data) {
     play = data;
     viewers = {};
+    currentSection = 'overview';
+    organizeSections(data);
     ROOT.querySelectorAll('.viewer[data-viewer]').forEach(buildViewer);
+    watchEmbeds();
+
+    // Scroll-spy + progress + gentle chapter reveals
+    var body = ROOT.querySelector('#pvBody');
+    if (body) {
+      var ticking = false;
+      body.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () { ticking = false; updateSpy(); });
+      }, { passive: true });
+    }
+    if ('IntersectionObserver' in window) {
+      var rio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add('pv-in');
+            rio.unobserve(en.target);
+          }
+        });
+      }, { root: body, threshold: 0.02 });
+      ROOT.querySelectorAll('.pv-chapter, .pv-main section.tab').forEach(function (el) {
+        el.classList.add('pv-watch');
+        rio.observe(el);
+      });
+    }
 
     // Static single-slide images
     ROOT.querySelectorAll('img[data-static-slide]').forEach(function (img) {
@@ -632,20 +714,6 @@
         syncSolTiles();
       });
       syncSolTiles();
-    }
-
-    // Ribbon scroller behaviors
-    var scroller = ROOT.querySelector('#pvRibbonScroll');
-    if (scroller) {
-      scroller.addEventListener('scroll', updateArrows, { passive: true });
-      scroller.addEventListener('wheel', function (e) {
-        if (scroller.scrollWidth <= scroller.clientWidth) return;
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-          scroller.scrollLeft += e.deltaY;
-          e.preventDefault();
-        }
-      }, { passive: false });
-      updateArrows();
     }
   }
 
@@ -747,9 +815,7 @@
     if (t('#pvBack') || t('#pvClose')) { requestClose(); return; }
     if (t('#pvDlFull')) { downloadFullDeck(); return; }
 
-    if ((el = t('.pv-pill[data-tab]'))) { selectTab(el.dataset.tab); return; }
-    if ((el = t('#pvArrowL'))) { pageRibbon(-1); return; }
-    if ((el = t('#pvArrowR'))) { pageRibbon(1); return; }
+    if ((el = t('.pv-rail-item[data-tab]'))) { selectTab(el.dataset.tab); return; }
 
     if ((el = t('[data-dl-tab]'))) { e.preventDefault(); onTabDownload(el); return; }
 
@@ -783,11 +849,6 @@
     if ((el = t('.pv-pop')) && e.target === el) { el.classList.remove('open'); return; }
   });
 
-  function pageRibbon(dir) {
-    var scroller = ROOT.querySelector('#pvRibbonScroll');
-    if (scroller) scroller.scrollBy({ left: dir * scroller.clientWidth * 0.7, behavior: 'smooth' });
-  }
-
   // Keyboard: Escape closes (popups first), arrows drive the active viewer.
   document.addEventListener('keydown', function (e) {
     if (!current) return;
@@ -807,11 +868,11 @@
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.isContentEditable)) return;
     var dir = e.key === 'ArrowLeft' ? -1 : 1;
     if (lb && lb.classList.contains('open')) { e.preventDefault(); lbStep(dir); return; }
-    var active = ROOT.querySelector('.pv-main section.tab.active .viewer[data-viewer]');
+    // Drive the viewer of the section the reader is currently in.
+    var active = ROOT.querySelector('#tab-' + currentSection + ' .viewer[data-viewer]') ||
+      ROOT.querySelector('.pv-main section.tab .viewer[data-viewer]');
     if (active) { e.preventDefault(); stepViewer(active.dataset.viewer, dir); }
   });
-
-  window.addEventListener('resize', updateArrows);
 
   // Deep link on load + background prefetch for instant opens.
   var m = location.hash.match(/^#play\/(\w+)(?:\/([\w-]+))?/);
