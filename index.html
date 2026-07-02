@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>FSI Sales Play Hub - All plays included</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#03060c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ed1c24'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2303060c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/hub.css">
 
 <!--[if gte mso 9]><xml>
@@ -13,141 +15,180 @@
 <mso:_dlc_DocIdUrl msdt:dt="string">https://mckinsey.sharepoint.com/sites/spe-ext-szjvb1a5zta/_layouts/15/DocIdRedir.aspx?ID=AXM7NQYESHW7-183538169-99, AXM7NQYESHW7-183538169-99</mso:_dlc_DocIdUrl>
 </mso:CustomDocumentProperties>
 </xml><![endif]-->
-
 </head>
 <body>
 
-  <header class="hub-hero">
-    <div class="hub-hero-inner">
-      <div class="hub-eyebrow">Equinix GVA FSI Knowledge Spine</div>
-      <div class="hub-title-row">
-        <h1>Financial Service Industry<br>Sales Play Hub</h1>
-        <p class="hub-sub">Key market trends are reshaping how banks, capital markets firms, and payment companies build and operate their technology foundations and where Equinix plays. Explore the trends by subvertical, then dive into the FSI specific sales plays that address them.</p>
-      </div>
+<!-- WebGL interconnection globe -->
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<!-- ===================== TOP BAR ===================== -->
+<header class="topbar" id="topbar">
+  <span class="eqx-logo" aria-label="Equinix">
+    <svg viewBox="0 0 855.18 470.45" xmlns="http://www.w3.org/2000/svg">
+      <polygon class="st0" points="360.02,0 288.02,25.08 288.02,402.81 240.02,386.11 240.02,41.88 96.02,92.17 96.02,335.82 48.04,319.05 48.04,108.9 0,125.7 0,353.16 144.01,403.42 144.01,126.23 192.04,109.49 192.04,420.19 336.04,470.45 336.04,59.19 360.02,50.82 384.01,59.19 384.01,470.45 528.07,420.19 528.07,109.49 576,126.23 576,403.42 720,353.16 720,125.7 671.99,108.9 671.99,319.05 624.04,335.82 624.04,92.17 480.01,41.88 480.01,386.11 431.98,402.81 431.98,25.08"/>
+      <path class="st0" d="M811.93,337.24c24.12,0,43.24-19.94,43.24-43.49v-0.28c0-23.61-18.9-43.27-43.24-43.27c-24.11,0-43.23,19.92-43.23,43.55v0.21C768.7,317.57,787.57,337.24,811.93,337.24 M811.93,332.49c-21.85,0-38.25-17.37-38.25-38.52v-0.21c0-21.14,16.62-38.78,38.25-38.78c21.86,0,38.26,17.37,38.26,38.5v0.28C850.19,314.83,833.55,332.49,811.93,332.49 M794.04,315.34h10.92v-14.15h6.97l9.71,14.15h13.17l-11.44-16.14c5.98-2,9.95-6.69,9.95-13.89c0-10.18-7.73-14.95-18.15-14.95h-21.12V315.34z M804.96,292.24v-12.43h9.46c4.69,0,7.72,2.26,7.72,6.2c0,3.74-2.74,6.23-7.72,6.23H804.96z"/>
+    </svg>
+  </span>
+  <span class="tb-word">FSI Sales Play Hub <em>&middot; GVA Knowledge Spine</em></span>
+  <span class="tb-spacer"></span>
+  <nav class="tb-links" aria-label="Sections">
+    <button type="button" class="tb-link" data-scroll="trends">Market trends</button>
+    <button type="button" class="tb-link" data-scroll="plays">Sales plays</button>
+    <button type="button" class="tb-link" data-scroll="cxo">CxO document</button>
+  </nav>
+</header>
+
+<!-- ===================== SECTION DOTS ===================== -->
+<nav class="dots" aria-label="Page sections">
+  <button type="button" class="dot active" data-scroll="hero" data-label="Top"></button>
+  <button type="button" class="dot" data-scroll="trends" data-label="Market trends"></button>
+  <button type="button" class="dot" data-scroll="plays" data-label="Sales plays"></button>
+  <button type="button" class="dot" data-scroll="cxo" data-label="CxO document"></button>
+</nav>
+
+<div class="stage">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="sec hero" id="hero">
+    <div class="hero-eyebrow"><span class="pulse-dot"></span>Equinix GVA FSI Knowledge Spine</div>
+    <h1 aria-label="Financial Services, Sales Play Hub">
+      <span class="hl"><span class="hl-in">Financial</span></span>
+      <span class="hl"><span class="hl-in">Services</span></span>
+      <span class="hl"><span class="hl-in grad">Sales Play Hub</span></span>
+    </h1>
+    <p class="hero-sub">Key market trends are reshaping how <strong>banks, capital markets firms, and payment companies</strong> build and operate their technology foundations - and where Equinix plays. Explore the trends by subvertical, then dive into the FSI-specific sales plays that address them.</p>
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary" data-scroll="plays">
+        Explore the five plays
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <button type="button" class="btn btn-ghost" data-scroll="trends">See what's driving FSI</button>
     </div>
-  </header>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" data-count="5">0</div><div class="stat-label">Sales plays</div></div>
+      <div class="stat"><div class="stat-num" data-count="3">0</div><div class="stat-label">Subverticals</div></div>
+      <div class="stat"><div class="stat-num" data-count="27">0</div><div class="stat-label">Market trends</div></div>
+      <div class="stat"><div class="stat-num" data-count="200" data-suffix="+">0</div><div class="stat-label">Deck slides</div></div>
+    </div>
+    <div class="scroll-cue"><span class="wheel"></span>Scroll</div>
+  </section>
 
-  <main class="hub-main">
-
-    <!-- ===================== LEFT: MARKET TRENDS (by subvertical) ===================== -->
-    <section class="col-trends">
-
-      <h2 class="col-head">Market trends</h2>
-      <p class="trends-caption">Key financial services trends impacting Banking, Capital Markets and Payments. Toggle a subvertical to see what&rsquo;s driving its infrastructure decisions.</p>
-
-      <div class="seg" id="svSeg" role="tablist" aria-label="Subvertical">
-        <button class="seg-btn active" data-sv="banking" role="tab" aria-selected="true">Banking</button>
-        <button class="seg-btn" data-sv="capmarkets" role="tab" aria-selected="false">Capital Markets</button>
-        <button class="seg-btn" data-sv="payments" role="tab" aria-selected="false">Payments</button>
+  <!-- ===================== MARKET TRENDS ===================== -->
+  <section class="sec" id="trends">
+    <div class="trends-grid">
+      <div class="trends-left">
+        <div class="sec-eyebrow" data-reveal>Signals from the market</div>
+        <h2 class="sec-title" data-reveal style="--rd:1">Market trends</h2>
+        <p class="sec-sub" data-reveal style="--rd:2">Key financial services trends impacting Banking, Capital Markets and Payments. Toggle a subvertical to see what&rsquo;s driving its infrastructure decisions.</p>
+        <div class="seg" id="svSeg" role="tablist" aria-label="Subvertical" data-reveal style="--rd:3">
+          <span class="seg-ind" id="segInd" aria-hidden="true"></span>
+          <button class="seg-btn active" data-sv="banking" role="tab" aria-selected="true">Banking</button>
+          <button class="seg-btn" data-sv="capmarkets" role="tab" aria-selected="false">Capital Markets</button>
+          <button class="seg-btn" data-sv="payments" role="tab" aria-selected="false">Payments</button>
+        </div>
+        <div class="trend-meta" data-reveal style="--rd:4"><strong id="trendSvName">Banking</strong> &middot; <span class="count" id="trendCount">9 trends</span></div>
       </div>
+      <ul class="trend-list theme-red" id="trendList" data-reveal style="--rd:2"></ul>
+    </div>
+  </section>
 
-      <div class="trend-meta"><strong id="trendSvName">Banking</strong> &middot; <span id="trendCount">9 trends</span></div>
-      <ul class="trend-list theme-red" id="trendList"></ul>
-      <!-- CXO-VIEWER-START -->
-      <div class="cxo-block">
-        <h2 class="col-head">CxO document</h2>
-        <button type="button" class="cxo-dl" id="cxoDownload">
-          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download CxO document (.pptx)
-        </button>
+  <!-- ===================== SALES PLAYS ===================== -->
+  <section class="sec" id="plays">
+    <div class="plays-head">
+      <div class="sec-eyebrow" data-reveal>The playbook library</div>
+      <h2 class="sec-title" data-reveal style="--rd:1">Five FSI sales plays</h2>
+      <p class="sec-sub" data-reveal style="--rd:2">Interactive playbooks that apply across all FSI industries - each with a pitch deck, persona maps, objection handling, competitive battlecards and downloadable slides.</p>
+    </div>
+    <div class="plays-grid">
+
+      <a class="play-card" href="plays/play-net.html" data-play="net" data-reveal>
+        <div class="pc-top"><span class="pc-letter">A</span><span class="pc-num">Play 01</span></div>
+        <div class="pc-title">Interconnecting a network foundation</div>
+        <p class="pc-desc">Reframe network modernization toward a neutral, software-defined private interconnection foundation.</p>
+        <div class="pc-foot">Open playbook <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+
+      <a class="play-card" href="plays/play-hybrid.html" data-play="hybrid" data-reveal style="--rd:1">
+        <div class="pc-top"><span class="pc-letter">B</span><span class="pc-num">Play 02</span></div>
+        <div class="pc-title">Building scalable hybrid infrastructure</div>
+        <p class="pc-desc">Workload placement, cloud-to-cloud data mobility, distributed AI, sovereignty and ecosystem connectivity.</p>
+        <div class="pc-foot">Open playbook <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+
+      <a class="play-card" href="plays/play-eco.html" data-play="eco" data-reveal style="--rd:2">
+        <div class="pc-top"><span class="pc-letter">C</span><span class="pc-num">Play 03</span></div>
+        <div class="pc-title">Leveraging financial ecosystem at scale</div>
+        <p class="pc-desc">Ecosystem connectivity beyond the market-exchange magnet - into line-of-business growth.</p>
+        <div class="pc-foot">Open playbook <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+
+      <a class="play-card" href="plays/play-sov.html" data-play="sov" data-reveal style="--rd:3">
+        <div class="pc-top"><span class="pc-letter">D</span><span class="pc-num">Play 04</span></div>
+        <div class="pc-title">Ensuring sovereignty &amp; resilience for financial services</div>
+        <p class="pc-desc">Control, choice, expansion, connectivity and auditability - under DORA, SEC and board-level scrutiny.</p>
+        <div class="pc-foot">Open playbook <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+
+      <a class="play-card" href="plays/play-ai.html" id="playbookLink" data-play="ai" data-reveal style="--rd:4">
+        <div class="pc-top"><span class="pc-letter">E</span><span class="pc-num">Play 05</span></div>
+        <div class="pc-title">Building scalable AI infrastructure</div>
+        <p class="pc-desc">Inference economics, distributed AI architectures, sovereignty and ecosystem connectivity for AI in production.</p>
+        <div class="pc-foot">Open playbook <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ===================== CXO DOCUMENT ===================== -->
+  <section class="sec" id="cxo">
+    <!-- CXO-VIEWER-START -->
+    <div class="cxo-panel" data-reveal>
+      <div class="cxo-copy">
+        <div class="sec-eyebrow">Executive conversations</div>
+        <h3>CxO document</h3>
+        <p>The executive-level deck for board and C-suite conversations - the FSI story across all five plays, ready to present or leave behind.</p>
       </div>
-      <!-- CXO-VIEWER-END -->
-    </section>
+      <button type="button" class="btn btn-primary" id="cxoDownload">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download CxO document (.pptx)
+      </button>
+    </div>
+    <!-- CXO-VIEWER-END -->
 
-    <!-- ===================== RIGHT: SALES PLAYS (apply across all FSI industries) ===================== -->
-    <aside class="col-plays">
-      <h2 class="col-head">Five FSI sales plays</h2>
+    <footer class="footer">
+      <span class="eqx-logo" aria-hidden="true">
+        <svg viewBox="0 0 855.18 470.45" xmlns="http://www.w3.org/2000/svg">
+          <polygon class="st0" points="360.02,0 288.02,25.08 288.02,402.81 240.02,386.11 240.02,41.88 96.02,92.17 96.02,335.82 48.04,319.05 48.04,108.9 0,125.7 0,353.16 144.01,403.42 144.01,126.23 192.04,109.49 192.04,420.19 336.04,470.45 336.04,59.19 360.02,50.82 384.01,59.19 384.01,470.45 528.07,420.19 528.07,109.49 576,126.23 576,403.42 720,353.16 720,125.7 671.99,108.9 671.99,319.05 624.04,335.82 624.04,92.17 480.01,41.88 480.01,386.11 431.98,402.81 431.98,25.08"/>
+        </svg>
+      </span>
+      <span>Equinix GVA FSI Knowledge Spine &middot; Financial Service Industry Sales Play Hub</span>
+      <span>5 plays &middot; 3 subverticals &middot; 27 trends</span>
+    </footer>
+  </section>
 
-      <!-- 01 -->
-      <a class="play-card live" href="#" data-play="net">
-        <span class="play-icon"><span class="play-letter">A</span></span>
-        <div class="play-body">
-          <div class="play-eyebrow">FSI sales play 1</div>
-          <div class="play-title">Interconnecting a network foundation</div>
-        </div>
-        <div class="play-aff">
-          <span class="status-chip live">Open &#8599;</span>
-          <span class="play-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-        </div>
-      </a>
+</div>
 
-      <!-- 02 -->
-      <a class="play-card live" href="#" data-play="hybrid">
-        <span class="play-icon"><span class="play-letter">B</span></span>
-        <div class="play-body">
-          <div class="play-eyebrow">FSI sales play 2</div>
-          <div class="play-title">Building scalable hybrid infrastructure</div>
-        </div>
-        <div class="play-aff">
-          <span class="status-chip live">Open &#8599;</span>
-          <span class="play-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-        </div>
-      </a>
+<!-- ===================== PLAY OVERLAY ===================== -->
+<div class="play-overlay" id="playOverlay" aria-hidden="true">
+  <div class="po-bar">
+    <button type="button" class="po-back" id="poBack">&#8592; FSI playbook hub</button>
+    <span class="po-title" id="poTitle"></span>
+    <button type="button" class="po-close" id="poClose" aria-label="Close">&#10005;</button>
+    <div class="po-loader" aria-hidden="true"></div>
+  </div>
+  <iframe class="po-frame" id="poFrame" title="FSI sales playbook"></iframe>
+</div>
 
-      <!-- 03 -->
-      <a class="play-card live" href="#" data-play="eco">
-        <span class="play-icon"><span class="play-letter">C</span></span>
-        <div class="play-body">
-          <div class="play-eyebrow">FSI sales play 3</div>
-          <div class="play-title">Leveraging financial ecosystem at scale</div>
-        </div>
-        <div class="play-aff">
-          <span class="status-chip live">Open &#8599;</span>
-          <span class="play-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-        </div>
-      </a>
-
-      <!-- 04 -->
-      <a class="play-card live" href="#" data-play="sov">
-        <span class="play-icon"><span class="play-letter">D</span></span>
-        <div class="play-body">
-          <div class="play-eyebrow">FSI sales play 4</div>
-          <div class="play-title">Ensuring sovereignty &amp; resilience for financial services</div>
-        </div>
-        <div class="play-aff">
-          <span class="status-chip live">Open &#8599;</span>
-          <span class="play-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-        </div>
-      </a>
-
-      <!-- 05 : LIVE - links to the latest AI playbook. The href is the no-JS / right-click
-           fallback; playbook-link.js below resolves the actual file at click time so version
-           bumps, renames and case differences don't break the link, and shows guidance if it
-           can't be found (e.g. opened from a cloud preview). Update PLAYBOOK_PRIMARY if renamed. -->
-      <a class="play-card live" id="playbookLink"
-         href="#" data-play="ai">
-        <span class="play-icon"><span class="play-letter">E</span></span>
-        <div class="play-body">
-          <div class="play-eyebrow">FSI sales play 5</div>
-          <div class="play-title">Building scalable AI infrastructure</div>
-        </div>
-        <div class="play-aff">
-          <span class="status-chip live">Open &#8599;</span>
-          <span class="play-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-        </div>
-      </a>
-
-    </aside>
-  </main>
-
-  <script src="js/hub/core.js"></script>
+<script src="js/lib/three.min.js"></script>
+<script src="js/hub/experience.js"></script>
+<script src="js/hub/core.js"></script>
 
 <!-- CXO-JS-START -->
-  
-  <script src="js/hub/cxo-download.js"></script>
+<script src="js/hub/cxo-download.js"></script>
 <!-- CXO-JS-END -->
 
-  <!-- ===== embedded playbooks (base64) ===== -->
-
-  <div class="play-overlay" id="playOverlay" aria-hidden="true">
-    <div class="po-bar">
-      <button type="button" class="po-back" id="poBack">&#8592; FSI playbook hub</button>
-      <span class="po-title" id="poTitle"></span>
-      <button type="button" class="po-close" id="poClose" aria-label="Close">&#10005;</button>
-    </div>
-    <iframe class="po-frame" id="poFrame" title="FSI sales playbook"></iframe>
-  </div>
-
-  <script src="js/hub/play-overlay.js"></script>
+<script src="js/hub/play-overlay.js"></script>
 </body>
 </html>

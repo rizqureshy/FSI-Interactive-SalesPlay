@@ -1,0 +1,87 @@
+/* =====================================================================
+   Play motion layer — additive animation polish for the playbook pages.
+   Loaded after play-main*.css; touches no layout, only motion/hover.
+   All effects are gated behind prefers-reduced-motion: no-preference,
+   and initial hidden states only apply once JS marks <body class="m-ready">
+   (so content is never hidden if scripting is unavailable).
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- tab switches: content sweeps in ---------- */
+  main section.tab.active {
+    animation: mTabIn 0.5s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  }
+  @keyframes mTabIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ---------- scroll-in reveals (driven by motion.js) ---------- */
+  body.m-ready .m-watch {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.7s cubic-bezier(0.22, 0.9, 0.24, 1),
+      transform 0.7s cubic-bezier(0.22, 0.9, 0.24, 1);
+    transition-delay: calc(var(--md, 0) * 70ms);
+  }
+  body.m-ready .m-watch.m-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- interactive lifts ---------- */
+  .tk-tile,
+  .cust-ref-tile,
+  .play-glance,
+  .info-tile.clickable,
+  .dl-slides-btn,
+  .ghost-btn,
+  .ribbon-pill {
+    transition: transform 0.35s cubic-bezier(0.22, 0.9, 0.24, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 0.9, 0.24, 1);
+    will-change: transform;
+  }
+  .tk-tile:hover,
+  .cust-ref-tile:hover,
+  .info-tile.clickable:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px -14px rgba(15, 23, 42, 0.28);
+  }
+  .play-glance:hover {
+    transform: translateY(-4px) scale(1.005);
+    box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.32);
+  }
+  .dl-slides-btn:hover,
+  .ghost-btn:hover {
+    transform: translateY(-2px);
+  }
+  .ribbon-pill:hover {
+    transform: translateY(-2px);
+  }
+
+  /* ---------- viewer: slide image pops on change ---------- */
+  .viewer img.m-img-pop {
+    animation: mImgPop 0.45s cubic-bezier(0.22, 0.9, 0.24, 1);
+  }
+  @keyframes mImgPop {
+    from { opacity: 0.15; transform: scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ---------- thumbnails glide ---------- */
+  .viewer-thumb {
+    transition: transform 0.3s cubic-bezier(0.22, 0.9, 0.24, 1), opacity 0.3s ease;
+  }
+  .viewer-thumb:hover { transform: translateY(-3px); }
+
+  /* ---------- modals / popups ease in ---------- */
+  .tool-modal.open .tool-modal-frame,
+  .ref-popup.open .ref-popup-card,
+  .alert-popup.open .alert-popup-card {
+    animation: mPopIn 0.4s cubic-bezier(0.22, 0.9, 0.24, 1);
+  }
+  @keyframes mPopIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+}
